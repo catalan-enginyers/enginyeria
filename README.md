@@ -9,6 +9,8 @@ index.html          Portada con pestañas por temática y buscador
 herramientas.js     Listado de herramientas (título, temática, archivo, estado)
 herramientas/       Una página HTML por calculadora
   canal.html        Cálculo de canales (Manning)
+  caudales-temez.html  Caudales de cuenca por Témez (mapa ICGC, MDT, SIOSE, lluvias ACA)
+  viga-continua.html   Vigas continuas
 .nojekyll           Indica a GitHub Pages que publique los archivos tal cual
 ```
 
