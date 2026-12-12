@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caudales de cuenca · Témez (Catalunya)</title>
+<meta name="claude:search" content="Calculadora hidrológica sobre un mapa de Catalunya: se marca un punto en un cauce, se delimita la cuenca vertiente a partir del modelo digital del terreno y se calculan los caudales de avenida por el método racional modificado de Témez para periodos de retorno de 2 a 500 años. Panel lateral con lluvia diaria máxima, umbral de escorrentía, tabla de caudales, curvas IDF e informe técnico imprimible.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1820);--ink:light-dark(#0f1c24,#e4eef3);--mut:light-dark(#53636d,#9db0bb);--line:light-dark(#d9e2e7,#24363f);--soft:light-dark(#eef4f7,#14242d);--water:light-dark(#0c4a6e,#7cc4ea);--teal:#0e7490;--acc:#e8590c;--ok:#15803d;--bad:#b91c1c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+input,select{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#0c4a6e;color:#fff;flex-wrap:wrap}
+header h1{font-size:22px;font-weight:700}
+header p{margin:0;font-size:13px;opacity:.85}
+header .sp{flex:1}
+.btn{border:0;border-radius:7px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:600;background:var(--soft);color:var(--ink)}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.wat{background:var(--water);color:var(--bg)}
+.btn.on{outline:3px solid var(--acc)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+header .btn{background:#fff;color:#0c4a6e}
+header .btn.pri{background:var(--acc);color:#fff}
+</style>
+<header>
+  <div><h1>Caudales de cuenca · Témez</h1><p>Marca un punto en un cauce de Catalunya, delimita su cuenca sobre el MDT del ICGC y obtén los caudales para T = 2 a 500 años.</p></div>
+  <div class="sp"></div>
+  <a class="btn" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">← Herramientas</a>
+  <button class="btn" id="bGeo" type="button">Exportar cuenca (GeoJSON)</button>
+  <button class="btn pri" id="bRep" type="button" disabled>Generar informe técnico</button>
+</header>
+
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr) 430px;height:calc(100vh - 66px);min-height:560px}
+#map{height:100%;background:#cfdde4}
+#panel{overflow-y:auto;border-left:1px solid var(--line);background:var(--bg)}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);height:auto}#map{height:62vh}#panel{border-left:0}}
+.sec{padding:16px 18px;border-bottom:1px solid var(--line)}
+.sec h2{font-size:18px;margin-bottom:10px;color:var(--water)}
+.sec h3{font-size:14px;margin:12px 0 6px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}
+label{display:block;font-size:13px;color:var(--mut)}
+label input,label select{margin-top:3px;color:var(--ink)}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin-top:10px}
+.kv div{background:var(--soft);border-radius:6px;padding:6px 9px}
+.kv b{display:block;font-size:17px;font-family:"Inter Tight",sans-serif}
+.kv span{font-size:12px;color:var(--mut)}
+.prog{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;background:var(--acc)}
+#stat{font-size:13px;margin-top:6px;color:var(--mut)}
+#stat.err{color:var(--bad)}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-bottom:8px}
+.seg label{flex:1;margin:0;text-align:center;padding:9px 4px;cursor:pointer;font-size:13px;color:var(--ink)}
+.seg input{display:none}
+.seg label:has(input:checked){background:var(--water);color:var(--bg);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mut);font-weight:600}
+.big td:last-child{font-weight:700;font-size:16px;color:var(--water)}
+#sres{background:var(--soft)}
+.qbar{height:8px;background:var(--acc);border-radius:2px;display:block;margin-top:3px}
+.flag{background:light-dark(#fff4e5,#3a2812);border-left:3px solid var(--acc);padding:7px 10px;font-size:13px;margin-top:8px;border-radius:4px}
+#sr{position:relative}
+#srl{position:absolute;z-index:1000;left:0;right:0;top:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;margin:2px 0 0;padding:0;list-style:none;max-height:240px;overflow:auto;display:none}
+#srl li{padding:9px 10px;cursor:pointer;font-size:14px}
+#srl li:hover,#srl li:focus{background:var(--soft)}
+.cnr{display:grid;grid-template-columns:minmax(0,1.8fr) 64px 70px 36px;gap:6px;margin-bottom:6px;align-items:end}
+.cnr button{min-height:38px;padding:0;border-radius:6px}
+.cnr .src{grid-column:1/-1;font-size:12px;color:var(--mut);margin-top:-2px}
+#tsio{font-size:13px;margin:6px 0 10px}#tsio i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+#idf{width:100%;height:220px;display:block}
+.pin{width:22px;height:22px;border-radius:50% 50% 50% 0;background:var(--acc);transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 1px 4px #0006}
+.leaflet-container{font:13px Inter,sans-serif}
+.crosshair .leaflet-container,.crosshair #map{cursor:crosshair}
+</style>
+<main class="app">
+  <div id="map" aria-label="Mapa de Catalunya"></div>
+  <aside id="panel">
+
+    <section class="sec">
+      <h2>Punto de estudio</h2>
+      <div id="sr"><label>Buscar municipio, pueblo, río o carretera<input id="q" type="search" autocomplete="off" placeholder="p. ej. riera de Caldes, Sabadell, C-17"></label><ul id="srl" role="listbox"></ul></div>
+      <div class="bar"><button class="btn wat" id="bPick" type="button">Marcar punto en el mapa</button></div>
+      <h3>O introduce coordenadas UTM (ETRS89, huso 31N)</h3>
+      <div class="row3"><label>X (m)<input id="ux" inputmode="decimal"></label><label>Y (m)<input id="uy" inputmode="decimal"></label><label>&nbsp;<button class="btn" id="bGo" type="button" style="width:100%">Situar</button></label></div>
+      <p class="hint" id="ptxt">Ningún punto marcado. Pulsa «Marcar punto en el mapa» y haz clic sobre el cauce.</p>
+    </section>
+
+    <section class="sec">
+      <h2>Cuenca vertiente</h2>
+      <div class="row3">
+        <label>Ajuste al cauce (m)<input id="snap" type="number" value="60" min="0" step="10"></label>
+        <label>Red drenaje (km²)<input id="thr" type="number" value="0.10" min="0.01" step="0.05"></label>
+        <label>Resolución<select id="res"><option value="14">Máxima</option><option value="13">≈15 m</option><option value="12">≈30 m</option></select></label>
+      </div>
+      <div class="bar"><button class="btn pri" id="bDel" type="button" disabled>Delimitar cuenca (MDT ICGC)</button></div>
+      <div class="prog"><i id="pg"></i></div>
+      <div id="stat">El modelo digital del terreno se descarga del ICGC al delimitar.</div>
+      <div class="kv" id="kvb"></div>
+      <h3>Parámetros para el cálculo (editables)</h3>
+      <div class="row3">
+        <label>Área A (km²)<input id="A" type="number" step="any" min="0"></label>
+        <label>Long. cauce L (km)<input id="L" type="number" step="any" min="0"></label>
+        <label>Pendiente J (m/m)<input id="J" type="number" step="any" min="0"></label>
+      </div>
+      <p class="hint">Se rellenan al delimitar. Puedes corregirlos o escribirlos a mano si ya conoces la cuenca.</p>
+    </section>
+
+    <section class="sec">
+      <h2>Lluvia diaria máxima</h2>
+      <div class="seg"><label><input type="radio" name="rm" value="aca" checked>Pd de los mapas ACA</label><label><input type="radio" name="rm" value="mop">P̄ y Cv (Máx. lluvias diarias)</label></div>
+      <div id="rmAca">
+        <div class="row3">
+          <label>Pd T10 (mm)<input id="p10" type="number" step="any"></label>
+          <label>Pd T25<input id="p25" type="number" step="any"></label>
+          <label>Pd T50<input id="p50" type="number" step="any"></label>
+          <label>Pd T100<input id="p100" type="number" step="any"></label>
+          <label>Pd T200<input id="p200" type="number" step="any"></label>
+          <label>Pd T500<input id="p500" type="number" step="any"></label>
+        </div>
+        <p class="hint">Valores medios sobre la cuenca leídos en los mapas de isoyetas de Pd del ACA (Recomanacions tècniques per als estudis d'inundabilitat d'àmbit local). T2 y T5, que esos mapas no dan, se obtienen ajustando la ley SQRT-ETmax a los valores introducidos.</p>
+      </div>
+      <div id="rmMop" hidden>
+        <div class="row"><label>P̄ media máx. diaria (mm)<input id="pm" type="number" step="any" value="70"></label><label>Coef. variación Cv<input id="cv" type="number" step="0.01" value="0.40"></label></div>
+        <div class="bar"><button class="btn" id="bIgn" type="button">Consultar P̄ orientativa (IGN)</button></div>
+        <p class="hint">Mapa «Máximas lluvias diarias en la España peninsular» (Ministerio de Fomento, 1999), base de los mapas del ACA. Los valores iniciales son de ejemplo: sustitúyelos por los de tu cuenca.</p>
+      </div>
+      <div id="fit" class="hint"></div>
+      <div class="row" style="margin-top:8px"><label>Índice de torrencialidad I1/Id<input id="i1" type="number" step="0.5" value="11"></label><div></div></div>
+      <div class="scroll" style="margin-top:8px"><table id="tpd"></table></div>
+    </section>
+
+    <section class="sec">
+      <h2>Umbral de escorrentía</h2>
+      <div class="seg"><label><input type="radio" name="pm0" value="cnw" checked>CN por usos</label><label><input type="radio" name="pm0" value="cn">CN único</label><label><input type="radio" name="pm0" value="p0">P0 directo</label></div>
+      <div id="m_cnw">
+        <div class="row3"><label>Puntos de muestreo<input id="nsio" type="number" value="300" min="50" max="1500" step="50"></label><label>Grupo de suelo por defecto<select id="gdef"><option value="0">A</option><option value="1">B</option><option value="2" selected>C</option><option value="3">D</option></select></label><label>&nbsp;<button class="btn wat" id="bSio" type="button" style="width:100%" disabled>Leer SIOSE</button></label></div>
+        <div class="prog"><i id="pgs"></i></div>
+        <p class="hint" id="sstat">Al delimitar la cuenca, los usos del suelo se leen automáticamente del SIOSE AR (IGN). Después puedes modificar cualquier fila.</p>
+        <div class="scroll"><table id="tsio"></table></div>
+        <div id="cnrows"></div><div class="bar"><button class="btn" id="bAddCn" type="button">Añadir uso del suelo</button></div></div>
+      <div id="m_cn" hidden><label>Número de curva CN (condición II)<input id="cn" type="number" value="75" min="30" max="100"></label></div>
+      <div id="m_p0" hidden><label>P0 (mm)<input id="p0" type="number" value="17" step="any"></label></div>
+      <div class="row" style="margin-top:8px"><label>Coef. corrector regional β<input id="beta" type="number" value="1.3" step="0.05"></label><div class="kv" style="margin:0"><div><span>P0 corregido β·P0</span><b id="p0c">–</b></div></div></div>
+      <p class="hint">P0 = 5000/CN − 50 (mm). β = 1,3 según la guía técnica del ACA; ajústalo si tu estudio usa otro valor.</p>
+    </section>
+
+    <section class="sec" id="sres">
+      <h2>Caudales de cálculo</h2>
+      <div class="kv" id="kvh"></div>
+      <div class="scroll" style="margin-top:10px"><table id="tq" class="big"></table></div>
+      <div id="warn"></div>
+      <h3>Curvas intensidad–duración</h3>
+      <svg id="idf" role="img" aria-label="Curvas IDF"></svg>
+    </section>
+
+    <section class="sec">
+      <h2>Datos del informe</h2>
+      <label>Proyecto / obra<input id="proj" placeholder="Nombre del proyecto"></label>
+      <div class="row" style="margin-top:8px"><label>Punto / estructura<input id="pid" placeholder="p. ej. ODT-3, PK 2+350"></label><label>Autor<input id="aut"></label></div>
+      <label style="margin-top:8px">Localización (municipio)<input id="loc"></label>
+    </section>
+  </aside>
+</main>
+
+<style>
+#rep{position:fixed;inset:0;z-index:5000;background:#0009;display:none;overflow:auto;padding:20px}
+#rep.open{display:block}
+#repbar{position:sticky;top:0;display:flex;gap:8px;justify-content:flex-end;max-width:900px;margin:0 auto 10px;flex-wrap:wrap}
+#repdoc{max-width:900px;margin:0 auto;background:#fff;color:#111;padding:40px 48px;border-radius:4px;font:14px/1.5 Inter,sans-serif}
+#repdoc h1{font-size:26px;margin-bottom:4px}
+#repdoc h2{font-size:17px;margin:26px 0 8px;color:#0c4a6e;border-bottom:2px solid #0c4a6e;padding-bottom:3px}
+#repdoc table{font-size:13px;margin:6px 0}
+#repdoc th,#repdoc td{border-bottom:1px solid #ccd;color:#111}
+#repdoc .f{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:#f3f6f8;padding:8px 10px;border-radius:4px;white-space:pre-wrap}
+#repdoc .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:700px){#repdoc{padding:20px}#repdoc .two{grid-template-columns:minmax(0,1fr)}}
+@media print{body>*:not(#rep){display:none!important}#rep{position:static;background:none;padding:0;display:block}#repbar{display:none}#repdoc{max-width:none;padding:0;border-radius:0}#repdoc h2{break-after:avoid}#repdoc svg,#repdoc table{break-inside:avoid}}
+</style>
+<div id="rep" role="dialog" aria-modal="true" aria-label="Informe técnico">
+  <div id="repbar"><button class="btn pri" id="bPrint" type="button">Imprimir / guardar PDF</button><button class="btn" id="bDl" type="button">Descargar informe (.html)</button><button class="btn" id="bClose" type="button">Cerrar</button></div>
+  <div id="repdoc"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+<script id="core">
+/* ====== Núcleo de cálculo (sin dependencias) ====== */
+var HY = (function(){
+  // Factor de amplificación Kt (SQRT-ETmax). "Máximas lluvias diarias en la España peninsular", DGC 1999
+  const KT_T=[2,5,10,25,50,100,200,500];
+  const KT=[
+  [0.30,0.935,1.194,1.377,1.625,1.823,2.022,2.251,2.541],[0.31,0.932,1.198,1.385,1.640,1.854,2.068,2.296,2.602],
+  [0.32,0.929,1.202,1.400,1.671,1.884,2.098,2.342,2.663],[0.33,0.927,1.209,1.415,1.686,1.915,2.144,2.388,2.724],
+  [0.34,0.924,1.213,1.423,1.717,1.930,2.174,2.434,2.785],[0.35,0.921,1.217,1.438,1.732,1.961,2.220,2.480,2.831],
+  [0.36,0.919,1.225,1.446,1.747,1.991,2.251,2.525,2.892],[0.37,0.917,1.232,1.461,1.778,2.022,2.281,2.571,2.953],
+  [0.38,0.914,1.240,1.469,1.793,2.052,2.327,2.617,3.014],[0.39,0.912,1.243,1.484,1.808,2.083,2.357,2.663,3.067],
+  [0.40,0.909,1.247,1.492,1.839,2.113,2.403,2.708,3.128],[0.41,0.906,1.255,1.507,1.854,2.144,2.434,2.754,3.189],
+  [0.42,0.904,1.259,1.514,1.884,2.174,2.480,2.800,3.250],[0.43,0.901,1.263,1.534,1.900,2.205,2.510,2.846,3.311],
+  [0.44,0.898,1.270,1.541,1.915,2.220,2.556,2.892,3.372],[0.45,0.896,1.274,1.549,1.945,2.251,2.586,2.937,3.433],
+  [0.46,0.894,1.278,1.564,1.961,2.281,2.632,2.983,3.494],[0.47,0.892,1.286,1.579,1.991,2.312,2.663,3.044,3.555],
+  [0.48,0.890,1.289,1.595,2.007,2.342,2.708,3.098,3.616],[0.49,0.887,1.293,1.603,2.022,2.373,2.739,3.128,3.677],
+  [0.50,0.885,1.297,1.610,2.052,2.403,2.785,3.189,3.738],[0.51,0.883,1.301,1.625,2.068,2.434,2.815,3.220,3.799],
+  [0.52,0.881,1.308,1.640,2.098,2.464,2.861,3.281,3.860]];
+  function kt(cv,T){
+    const c=Math.min(0.52,Math.max(0.30,cv));
+    let i=Math.min(KT.length-2,Math.floor((c-0.30)/0.01+1e-9));
+    const a=KT[i],b=KT[i+1],f=(c-a[0])/(b[0]-a[0]),j=KT_T.indexOf(T)+1;
+    return a[j]+(b[j]-a[j])*f;
+  }
+  function fit(pairs){
+    let best=null;
+    for(let k=0;k<=220;k++){
+      const cv=0.30+k*0.001; let sk=0,skk=0;
+      for(const p of pairs){const q=kt(cv,p.T);sk+=p.P*q;skk+=q*q;}
+      const pm=sk/skk; let e=0;
+      for(const p of pairs){const d=p.P-pm*kt(cv,p.T);e+=d*d;}
+      if(!best||e<best.e-1e-12)best={cv,pm,e};
+    }
+    best.rmse=Math.sqrt(best.e/pairs.length);return best;
+  }
+  // ---- Témez / método racional modificado ----
+  const tc=(L,J)=>0.3*Math.pow(L/Math.pow(J,0.25),0.76);
+  const ka=A=>A<1?1:1-Math.log10(A)/15;
+  const fint=(r,t)=>Math.pow(r,(Math.pow(28,0.1)-Math.pow(t,0.1))/(Math.pow(28,0.1)-1));
+  const coefC=(P,P0)=>{if(!(P>P0)||P0<=0)return P0<=0?1:0;const r=P/P0;return (r-1)*(r+23)/((r+11)*(r+11));};
+  const kunif=t=>{const a=Math.pow(t,1.25);return 1+a/(a+14);};
+  function temez(o){
+    const Tc=tc(o.L,o.J),KA=ka(o.A),K=kunif(Tc),P0c=o.P0*o.beta,F=fint(o.I1,Tc);
+    const rows=o.T.map(T=>{const Pd=o.Pd[T],Pdp=Pd*KA,Id=Pdp/24,I=Id*F,C=coefC(Pdp,P0c),Q=C*I*o.A*K/3.6;return{T,Pd,Pdp,Id,I,C,Q};});
+    return{Tc,KA,K,P0c,F,rows};
+  }
+  // ---- Hidrología digital (rejilla) ----
+  const DX=[1,1,0,-1,-1,-1,0,1],DY=[0,1,1,1,0,-1,-1,-1];
+  function fill(z,W,H){ // priority-flood + epsilon (Barnes 2014)
+    const N=W*H,f=Float64Array.from(z),cl=new Uint8Array(N);
+    const hi=new Int32Array(N),hp=new Float64Array(N);let hn=0;
+    const pq=new Int32Array(N);let ph=0,pt=0;
+    function push(ix,pr){let k=hn++;while(k>0){const q=(k-1)>>1;if(hp[q]<=pr)break;hi[k]=hi[q];hp[k]=hp[q];k=q;}hi[k]=ix;hp[k]=pr;}
+    function pop(){const top=hi[0],n=--hn;if(n>0){const li=hi[n],lp=hp[n];let k=0;for(;;){let c=2*k+1;if(c>=n)break;if(c+1<n&&hp[c+1]<hp[c])c++;if(hp[c]>=lp)break;hi[k]=hi[c];hp[k]=hp[c];k=c;}hi[k]=li;hp[k]=lp;}return top;}
+    for(let r=0;r<H;r++)for(let c=0;c<W;c++){
+      const i=r*W+c;if(f[i]!==f[i]){cl[i]=1;continue;}
+      let seed=(r===0||c===0||r===H-1||c===W-1);
+      if(!seed)for(let k=0;k<8;k++){const n=(r+DY[k])*W+c+DX[k];if(f[n]!==f[n]){seed=true;break;}}
+      if(seed){cl[i]=1;push(i,f[i]);}
+    }
+    const EPS=1e-5;
+    while(hn>0||ph<pt){
+      const c=ph<pt?pq[ph++]:pop();const r=(c/W)|0,cc=c-r*W,fc=f[c];
+      for(let k=0;k<8;k++){const nr=r+DY[k],nc=cc+DX[k];if(nr<0||nc<0||nr>=H||nc>=W)continue;const n=nr*W+nc;if(cl[n])continue;cl[n]=1;
+        if(f[n]<=fc+EPS){f[n]=fc+EPS;pq[pt++]=n;}else push(n,f[n]);}
+      if(ph===pt){ph=0;pt=0;}
+    }
+    return f;
+  }
+  function d8(f,W,H){
+    const N=W*H,dir=new Int8Array(N);
+    for(let r=0;r<H;r++)for(let c=0;c<W;c++){
+      const i=r*W+c,z=f[i];if(z!==z){dir[i]=-2;continue;}
+      let best=0,bk=-1;
+      for(let k=0;k<8;k++){const nr=r+DY[k],nc=c+DX[k];if(nr<0||nc<0||nr>=H||nc>=W)continue;const zn=f[nr*W+nc];if(zn!==zn)continue;
+        const s=(z-zn)/((k&1)?1.41421356:1);if(s>best){best=s;bk=k;}}
+      dir[i]=bk;
+    }
+    return dir;
+  }
+  function acc(dir,W,H){
+    const N=W*H,a=new Uint32Array(N),deg=new Uint8Array(N),q=new Int32Array(N);let qh=0,qt=0;
+    const dn=i=>{const k=dir[i];if(k<0)return -1;const r=(i/W)|0,c=i-r*W;return (r+DY[k])*W+c+DX[k];};
+    for(let i=0;i<N;i++){const d=dn(i);if(d>=0)deg[d]++;}
+    for(let i=0;i<N;i++){if(dir[i]!==-2)a[i]=1;if(deg[i]===0)q[qt++]=i;}
+    while(qh<qt){const i=q[qh++],d=dn(i);if(d<0)continue;a[d]+=a[i];if(--deg[d]===0)q[qt++]=d;}
+    return a;
+  }
+  function down(dir,W,i){const k=dir[i];if(k<0)return -1;const r=(i/W)|0,c=i-r*W;return (r+DY[k])*W+c+DX[k];}
+  function snap(a,W,H,i,rad){
+    const r0=(i/W)|0,c0=i-r0*W;let best=i,bv=a[i];
+    for(let r=Math.max(0,r0-rad);r<=Math.min(H-1,r0+rad);r++)for(let c=Math.max(0,c0-rad);c<=Math.min(W-1,c0+rad);c++){
+      if((r-r0)*(r-r0)+(c-c0)*(c-c0)>rad*rad)continue;const j=r*W+c;if(a[j]>bv){bv=a[j];best=j;}}
+    return best;
+  }
+  function basin(dir,W,H,out){
+    const N=W*H,m=new Uint8Array(N),ord=new Int32Array(N);let n=0;m[out]=1;ord[n++]=out;let edge=false;
+    for(let h=0;h<n;h++){const c=ord[h],r=(c/W)|0,cc=c-r*W;if(r===0||cc===0||r===H-1||cc===W-1)edge=true;
+      for(let k=0;k<8;k++){const nr=r+DY[k],nc=cc+DX[k];if(nr<0||nc<0||nr>=H||nc>=W)continue;const j=nr*W+nc;if(!m[j]&&dir[j]===((k+4)&7)){m[j]=1;ord[n++]=j;}}}
+    return{mask:m,order:ord.subarray(0,n),n,edge};
+  }
+  function flowLen(dir,W,b,scale){ // scale(row) -> metros por celda
+    const d=new Float64Array(W*(b.mask.length/W));let head=b.order[0],mx=0;
+    for(let h=1;h<b.n;h++){const c=b.order[h],dn=down(dir,W,c),r=(c/W)|0;d[c]=d[dn]+scale(r)*((dir[c]&1)?Math.SQRT2:1);if(d[c]>mx){mx=d[c];head=c;}}
+    const path=[];let c=head,g=0;while(c>=0&&g++<1e7){path.push(c);if(c===b.order[0])break;c=down(dir,W,c);}
+    return{L:mx,head,path};
+  }
+  function outline(m,W,H){ // anillos en coordenadas de esquina de celda
+    const V=W+1,E=new Map();let ne=0;
+    const add=(a,b)=>{let l=E.get(a);if(!l){l=[];E.set(a,l);}l.push(b);ne++;};
+    const inn=(r,c)=>r>=0&&c>=0&&r<H&&c<W&&m[r*W+c];
+    for(let r=0;r<H;r++)for(let c=0;c<W;c++){if(!m[r*W+c])continue;
+      if(!inn(r-1,c))add(r*V+c,r*V+c+1);
+      if(!inn(r,c+1))add(r*V+c+1,(r+1)*V+c+1);
+      if(!inn(r+1,c))add((r+1)*V+c+1,(r+1)*V+c);
+      if(!inn(r,c-1))add((r+1)*V+c,r*V+c);}
+    const rings=[];
+    while(ne>0){let s=null;for(const [k,l] of E){if(l.length){s=k;break;}}if(s===null)break;
+      const ring=[s];let cur=s;for(let g=0;g<4*W*H+8;g++){const l=E.get(cur);const nx=l.pop();ne--;if(nx===s)break;ring.push(nx);cur=nx;if(!E.get(cur)||!E.get(cur).length)break;}
+      const pts=ring.map(k=>[k%V,(k/V)|0]),out=[];
+      for(let i=0;i<pts.length;i++){const p=pts[(i-1+pts.length)%pts.length],q=pts[i],n=pts[(i+1)%pts.length];
+        if((q[0]-p[0])*(n[1]-q[1])-(q[1]-p[1])*(n[0]-q[0])!==0)out.push(q);}
+      let ar=0;for(let i=0;i<out.length;i++){const a=out[i],b=out[(i+1)%out.length];ar+=a[0]*b[1]-b[0]*a[1];}
+      if(out.length>=3)rings.push({pts:out,area:ar/2});}
+    rings.sort((a,b)=>Math.abs(b.area)-Math.abs(a.area));
+    return rings;
+  }
+  function streams(dir,a,m,W,H,thr,order){
+    const N=W*H,ch=new Uint8Array(N),up=new Uint8Array(N),seen=new Uint8Array(N),lines=[];
+    for(const i of order)if(a[i]>=thr)ch[i]=1;
+    for(const i of order){if(!ch[i])continue;const d=down(dir,W,i);if(d>=0&&ch[d])up[d]=1;}
+    for(const i of order){if(!ch[i]||up[i])continue;const ln=[];let c=i;
+      while(c>=0&&m[c]){ln.push(c);if(seen[c])break;seen[c]=1;c=down(dir,W,c);}
+      if(ln.length>1)lines.push(ln);}
+    return lines;
+  }
+  return{KT_T,kt,fit,tc,ka,fint,coefC,kunif,temez,fill,d8,acc,down,snap,basin,flowLen,outline,streams,DX,DY};
+})();
+</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const TT=[2,5,10,25,50,100,500];
+const fmt=(v,d=2)=>v==null||!isFinite(v)?'–':v.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tick=()=>new Promise(r=>setTimeout(r,0));
+const S={pt:null,dem:null,bas:null,res:null,src:''};
+
+/* ---------- UTM ETRS89 huso 31 ---------- */
+const UTM=(function(){
+  const a=6378137,f=1/298.257222101,e2=f*(2-f),ep2=e2/(1-e2),k0=0.9996,l0=3*Math.PI/180;
+  const M=p=>a*((1-e2/4-3*e2*e2/64-5*e2**3/256)*p-(3*e2/8+3*e2*e2/32+45*e2**3/1024)*Math.sin(2*p)+(15*e2*e2/256+45*e2**3/1024)*Math.sin(4*p)-(35*e2**3/3072)*Math.sin(6*p));
+  function fwd(lat,lon){const p=lat*Math.PI/180,l=lon*Math.PI/180,N=a/Math.sqrt(1-e2*Math.sin(p)**2),T=Math.tan(p)**2,C=ep2*Math.cos(p)**2,A=Math.cos(p)*(l-l0);
+    const x=k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep2)*A**5/120)+500000;
+    const y=k0*(M(p)+N*Math.tan(p)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep2)*A**6/720));return[x,y];}
+  function inv(x,y){const m=y/k0,mu=m/(a*(1-e2/4-3*e2*e2/64-5*e2**3/256)),e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2));
+    const p1=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1*e1/16-55*e1**4/32)*Math.sin(4*mu)+(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu);
+    const N1=a/Math.sqrt(1-e2*Math.sin(p1)**2),T1=Math.tan(p1)**2,C1=ep2*Math.cos(p1)**2,R1=a*(1-e2)/Math.pow(1-e2*Math.sin(p1)**2,1.5),D=(x-500000)/(N1*k0);
+    const lat=p1-(N1*Math.tan(p1)/R1)*(D*D/2-(5+3*T1+10*C1-4*C1*C1-9*ep2)*D**4/24+(61+90*T1+298*C1+45*T1*T1-252*ep2-3*C1*C1)*D**6/720);
+    const lon=l0+(D-(1+2*T1+C1)*D**3/6+(5-2*C1+28*T1-3*C1*C1+8*ep2+24*T1*T1)*D**5/120)/Math.cos(p1);return[lat*180/Math.PI,lon*180/Math.PI];}
+  return{fwd,inv};
+})();
+
+/* ---------- Mapa ---------- */
+const map=L.map('map',{zoomControl:true,preferCanvas:true}).setView([41.75,1.75],8);
+const topo=L.tileLayer('https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/topografic/MON3857NW/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© <a href="https://www.icgc.cat">ICGC</a>'}).addTo(map);
+const orto=L.tileLayer.wms('https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms',{layers:'ortofoto_color_vigent',format:'image/jpeg',maxZoom:20,attribution:'© ICGC'});
+const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
+const hidro=L.tileLayer.wms('https://geoserveis.ide.cat/servei/catalunya/inspire-hidrografia/wms',{layers:'HY.PhysicalWaters.Waterbodies,HY.PhysicalWaters.Wetland',format:'image/png',transparent:true,version:'1.3.0',opacity:.9,attribution:'Hidrografia © IDEC/ICGC'}).addTo(map);
+const ombra=L.tileLayer.wms('https://geoserveis.icgc.cat/icgc_mdt2m/wms/service',{layers:'OMB2m',format:'image/png',transparent:true,opacity:.35,attribution:'MDT © ICGC'});
+const gS=L.layerGroup().addTo(map);
+L.control.layers({'Topográfico ICGC':topo,'Ortofoto ICGC':orto,'OpenStreetMap':osm},{'Red hidrográfica (INSPIRE Catalunya)':hidro,'Relieve sombreado (MDT 2 m)':ombra,'Puntos de muestreo SIOSE':gS},{collapsed:window.innerWidth<900}).addTo(map);
+L.control.scale({imperial:false}).addTo(map);
+const gB=L.layerGroup().addTo(map);
+const pin=L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[22,22],iconAnchor:[3,25]});
+let mk=null,picking=false;
+
+function setPoint(lat,lon,center){
+  S.pt={lat,lon};if(mk)mk.setLatLng([lat,lon]);else{mk=L.marker([lat,lon],{icon:pin,draggable:true}).addTo(map);mk.on('dragend',e=>{const p=e.target.getLatLng();setPoint(p.lat,p.lng);});}
+  const [x,y]=UTM.fwd(lat,lon);$('ux').value=x.toFixed(0);$('uy').value=y.toFixed(0);
+  $('ptxt').textContent=`Punto: ${lat.toFixed(5)}°, ${lon.toFixed(5)}° · UTM31 X ${x.toFixed(0)} · Y ${y.toFixed(0)}`;
+  $('bDel').disabled=false;gB.clearLayers();gS.clearLayers();S.bas=null;S.grid=null;$('bSio').disabled=true;
+  if(center)map.setView([lat,lon],Math.max(map.getZoom(),15));
+  revGeo(lat,lon);save();
+}
+$('bPick').onclick=()=>{picking=!picking;$('bPick').classList.toggle('on',picking);$('bPick').textContent=picking?'Haz clic en el mapa…':'Marcar punto en el mapa';document.body.classList.toggle('crosshair',picking);};
+map.on('click',e=>{if(!picking)return;picking=false;$('bPick').classList.remove('on');$('bPick').textContent='Marcar punto en el mapa';document.body.classList.remove('crosshair');setPoint(e.latlng.lat,e.latlng.lng);});
+$('bGo').onclick=()=>{const x=+$('ux').value,y=+$('uy').value;if(!(x>200000&&x<700000&&y>4400000&&y<4800000)){$('ptxt').textContent='Coordenadas fuera de Catalunya (huso 31N, ETRS89).';return;}const [la,lo]=UTM.inv(x,y);setPoint(la,lo,true);};
+
+/* ---------- Buscador ICGC ---------- */
+let qt=null;
+$('q').addEventListener('input',()=>{clearTimeout(qt);const t=$('q').value.trim();if(t.length<3){$('srl').style.display='none';return;}qt=setTimeout(()=>search(t),300);});
+async function search(t){
+  const ul=$('srl');
+  try{const r=await fetch('https://eines.icgc.cat/geocodificador/autocompletar?text='+encodeURIComponent(t)+'&size=8');const j=await r.json();
+    const fs=(j.features||[]).filter(f=>f.geometry&&f.geometry.coordinates);
+    ul.innerHTML=fs.length?fs.map((f,i)=>`<li role="option" tabindex="0" data-i="${i}">${esc(f.properties.label||f.properties.name)}</li>`).join(''):'<li>Sin resultados</li>';
+    ul.style.display='block';
+    ul.querySelectorAll('li[data-i]').forEach(li=>{const go=()=>{const f=fs[+li.dataset.i],[lo,la]=f.geometry.coordinates;map.setView([la,lo],15);ul.style.display='none';$('q').value=f.properties.label||'';};li.onclick=go;li.onkeydown=e=>{if(e.key==='Enter')go();};});
+  }catch(e){ul.innerHTML='<li>El buscador del ICGC no responde. Navega por el mapa o usa coordenadas.</li>';ul.style.display='block';}
+}
+document.addEventListener('click',e=>{if(!$('sr').contains(e.target))$('srl').style.display='none';});
+async function revGeo(lat,lon){
+  try{const r=await fetch(`https://eines.icgc.cat/geocodificador/invers?lat=${lat}&lon=${lon}&size=1`);const j=await r.json();const p=j.features&&j.features[0]&&j.features[0].properties;
+    const m=p&&(p.municipi||p.locality||p.localadmin||p.county||p.label);if(m&&!$('loc').dataset.user)$('loc').value=m;}catch(e){}
+}
+$('loc').addEventListener('input',()=>{$('loc').dataset.user='1';});
+
+/* ---------- MDT: teselas de elevación ---------- */
+const ICGC_DEM='https://tilemaps.icgc.cat/tileserver/tileserver/terreny-5m-30m-rgb-extent/{z}/{x}/{y}.png';
+const AWS_DEM='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+const cvs=document.createElement('canvas'),ctx=cvs.getContext('2d',{willReadFrequently:true});
+async function getPx(url){
+  const r=await fetch(url);if(!r.ok)throw new Error(r.status);const b=await r.blob();
+  const im=await createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'});
+  cvs.width=im.width;cvs.height=im.height;ctx.clearRect(0,0,im.width,im.height);ctx.drawImage(im,0,0);
+  return{w:im.width,d:ctx.getImageData(0,0,im.width,im.height).data};
+}
+async function tile(z,x,y){
+  let out=null,src='';
+  try{const {w,d}=await getPx(ICGC_DEM.replace('{z}',z).replace('{x}',x).replace('{y}',y));
+    const h=new Float32Array(w*w);let ok=0;
+    for(let i=0;i<w*w;i++){if(d[4*i+3]<250){h[i]=NaN;continue;}const v=-10000+(d[4*i]*65536+d[4*i+1]*256+d[4*i+2])*0.1;h[i]=v;ok++;}
+    if(ok>0){out={w,h,ok};src='icgc';}}catch(e){}
+  if(!out||out.ok<out.w*out.w){
+    try{const {w,d}=await getPx(AWS_DEM.replace('{z}',z).replace('{x}',x).replace('{y}',y));
+      const h=new Float32Array(w*w);for(let i=0;i<w*w;i++)h[i]=d[4*i]*256+d[4*i+1]+d[4*i+2]/256-32768;
+      if(!out){out={w,h,ok:w*w};src='aws';}
+      else{const W=out.w;for(let r=0;r<W;r++)for(let c=0;c<W;c++){const i=r*W+c;if(out.h[i]!==out.h[i])out.h[i]=h[Math.floor(r*w/W)*w+Math.floor(c*w/W)];}src='icgc+aws';}
+    }catch(e){}
+  }
+  return out?{...out,src}:null;
+}
+let TP=null; // píxeles por tesela del servicio ICGC
+async function probe(lat,lon){
+  if(TP)return TP;const z=12,n=2**z,x=Math.floor((lon+180)/360*n),y=Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n);
+  const t=await tile(z,x,y);TP=t?t.w:256;return TP;
+}
+function gpx(lat,lon,z,tp){const n=tp*2**z;return[(lon+180)/360*n,(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n];}
+const MAXC=1792;
+function pickZoom(lat,R,zmax,tp){
+  for(let z=zmax;z>=8;z--){const tg=40075016.686*Math.cos(lat*Math.PI/180)/2**z;const n=Math.ceil(2*R/tg)+1;if(n*tp<=MAXC)return z;}return 8;
+}
+async function loadDEM(lat,lon,R,z,tp,prog){
+  const [px,py]=gpx(lat,lon,z,tp),rp=R/(40075016.686*Math.cos(lat*Math.PI/180)/(tp*2**z));
+  const x0=Math.floor((px-rp)/tp),x1=Math.floor((px+rp)/tp),y0=Math.floor((py-rp)/tp),y1=Math.floor((py+rp)/tp);
+  const nx=x1-x0+1,ny=y1-y0+1,W=nx*tp,H=ny*tp,z64=new Float64Array(W*H).fill(NaN);
+  const jobs=[];for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)jobs.push([tx,ty]);
+  let done=0;const cnt={icgc:0,aws:0,mix:0,fail:0};
+  async function worker(){while(jobs.length){const [tx,ty]=jobs.shift();const t=await tile(z,tx,ty);
+    if(!t)cnt.fail++;else{cnt[t.src==='icgc'?'icgc':t.src==='aws'?'aws':'mix']++;const ox=(tx-x0)*tp,oy=(ty-y0)*tp;
+      for(let r=0;r<tp;r++){const sr=Math.floor(r*t.w/tp);for(let c=0;c<tp;c++)z64[(oy+r)*W+ox+c]=t.h[sr*t.w+Math.floor(c*t.w/tp)];}}
+    prog(++done/(nx*ny));}}
+  await Promise.all(Array.from({length:8},worker));
+  return{z,tp,x0:x0*tp,y0:y0*tp,W,H,z64,cnt};
+}
+function g2ll(dem,gx,gy){const n=dem.tp*2**dem.z,px=dem.x0+gx,py=dem.y0+gy;return[Math.atan(Math.sinh(Math.PI*(1-2*py/n)))*180/Math.PI,px/n*360-180];}
+function rowScale(dem){const n=dem.tp*2**dem.z,res=40075016.686/n;const s=new Float64Array(dem.H);for(let r=0;r<dem.H;r++){const lat=Math.atan(Math.sinh(Math.PI*(1-2*(dem.y0+r+.5)/n)));s[r]=res*Math.cos(lat);}return s;}
+
+function setStat(t,err){$('stat').textContent=t;$('stat').className=err?'err':'';}
+function setProg(f){$('pg').style.width=(f*100).toFixed(0)+'%';}
+
+$('bDel').onclick=async()=>{
+  if(!S.pt)return;const bt=$('bDel');bt.disabled=true;gB.clearLayers();gS.clearLayers();
+  try{
+    const {lat,lon}=S.pt;let R=1500,zmaxICGC=+$('res').value;const tp=await probe(lat,lon);
+    for(let it=0;it<6;it++){
+      const z=pickZoom(lat,R,zmaxICGC,tp);
+      setStat(`Descargando MDT (zoom ${z}, ventana ±${(R/1000).toFixed(1)} km)…`);setProg(0);
+      const dem=await loadDEM(lat,lon,R,z,tp,f=>setProg(f*.6));
+      if(dem.cnt.icgc+dem.cnt.mix===0&&dem.cnt.aws>0&&z>11&&zmaxICGC>11){zmaxICGC=z-1;it--;continue;}
+      if(dem.cnt.icgc+dem.cnt.mix+dem.cnt.aws===0)throw new Error('No se ha podido descargar el MDT. Comprueba la conexión (la página debe abrirse desde tu web o desde el ordenador, no dentro de una vista previa).');
+      setStat('Rellenando depresiones del MDT…');setProg(.65);await tick();
+      const W=dem.W,H=dem.H,f=HY.fill(dem.z64,W,H);
+      setStat('Direcciones de flujo y acumulación…');setProg(.75);await tick();
+      const dir=HY.d8(f,W,H),a=HY.acc(dir,W,H),sc=rowScale(dem);
+      const [px,py]=gpx(lat,lon,z,tp),gx=Math.floor(px-dem.x0),gy=Math.floor(py-dem.y0),i0=gy*W+gx;
+      const rad=Math.max(0,Math.round(+$('snap').value/sc[gy]));
+      const out=HY.snap(a,W,H,i0,rad);
+      setStat('Delimitando la cuenca…');setProg(.85);await tick();
+      const b=HY.basin(dir,W,H,out);
+      if(b.edge&&it<5){R*=2.5;dem.z64=null;continue;}
+      setProg(.95);await tick();
+      finish(dem,f,dir,a,b,sc,out);
+      setProg(1);
+      if(b.edge)setStat('Atención: la cuenca supera la ventana máxima analizable (>~150 km). Resultado incompleto; Témez no es aplicable a cuencas tan grandes.',true);
+      return;
+    }
+  }catch(e){setStat(e.message||String(e),true);setProg(0);}
+  finally{bt.disabled=false;}
+};
+
+function finish(dem,f,dir,a,b,sc,out){
+  const W=dem.W,H=dem.H,z=dem.z64;let area=0,zmax=-1e9,zs=0,sl=0,nsl=0;const el=[];
+  for(const c of b.order){const r=(c/W)|0,s=sc[r];area+=s*s;const v=z[c];if(v===v){if(v>zmax)zmax=v;zs+=v;el.push(v);}
+    const cc=c-r*W;if(r>0&&cc>0&&r<H-1&&cc<W-1){const zx=(z[c+1]-z[c-1])/(2*s),zy=(z[c+W]-z[c-W])/(2*s);const g=Math.hypot(zx,zy);if(g===g){sl+=g;nsl++;}}}
+  el.sort((p,q)=>p-q);
+  const fl=HY.flowLen(dir,W,b,r=>sc[r]);
+  const zout=z[out],zhead=z[fl.head],Lkm=fl.L/1000,J=Math.max(1e-4,(zhead-zout)/fl.L);
+  const rings=HY.outline(b.mask,W,H);let per=0;
+  const toLL=p=>g2ll(dem,p[0],p[1]);
+  for(const rg of rings.slice(0,1)){const P=rg.pts;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],s=sc[Math.min(H-1,p[1])];per+=Math.hypot(q[0]-p[0],q[1]-p[1])*s;}}
+  const thr=Math.max(2,Math.round(+$('thr').value*1e6/(sc[(out/W)|0]**2)));
+  const sts=HY.streams(dir,a,b.mask,W,H,thr,b.order);
+  const ctr=c=>{const r=(c/W)|0;return[c-r*W+.5,r+.5];};
+  const hyp=[];for(let k=0;k<=20;k++){hyp.push(el[Math.min(el.length-1,Math.floor((1-k/20)*(el.length-1)))]);}
+  const sgn=rings.length?Math.sign(rings[0].area):1;
+  const polys=[];for(const rg of rings){if(Math.sign(rg.area)===sgn)polys.push([rg.pts]);else if(polys.length)polys[0].push(rg.pts);}
+  S.dem={z:dem.z,tp:dem.tp,x0:dem.x0,y0:dem.y0,W,H,cnt:dem.cnt};
+  S.bas={area:area/1e6,per:per/1000,L:Lkm,J,zmax,zmin:zout,zhead,zmean:zs/el.length,slope:nsl?sl/nsl*100:0,cell:sc[(out/W)|0],
+    polys,streams:sts.map(l=>l.map(ctr)),path:fl.path.map(ctr),outlet:ctr(out),hyp,ncell:b.n};
+  const B=S.bas;
+  const llPolys=polys.map(p=>p.map(r=>r.map(toLL)));
+  L.polygon(llPolys,{color:'#e8590c',weight:2.5,fillColor:'#e8590c',fillOpacity:.12}).addTo(gB);
+  L.polyline(B.streams.map(l=>l.map(toLL)),{color:'#0369a1',weight:1.6,opacity:.9}).addTo(gB);
+  L.polyline(B.path.map(toLL),{color:'#0c4a6e',weight:4}).bindTooltip('Cauce principal').addTo(gB);
+  L.circleMarker(toLL(B.outlet),{radius:7,color:'#fff',weight:2,fillColor:'#e8590c',fillOpacity:1}).bindTooltip('Punto de desagüe (ajustado al cauce)').addTo(gB);
+  map.fitBounds(L.polygon(llPolys).getBounds(),{padding:[30,30]});
+  const c=dem.cnt;S.src=c.aws&&!c.icgc&&!c.mix?'Terrarium (AWS, respaldo: el servicio del ICGC no respondió)':(c.aws||c.mix?'MDT ICGC 5 m / 30 m (con teselas de respaldo AWS)':'MDT ICGC 5 m / 30 m (teselas terreny-5m-30m-rgb)');
+  $('A').value=B.area.toFixed(3);$('L').value=B.L.toFixed(3);$('J').value=B.J.toFixed(4);
+  $('kvb').innerHTML=[['Área',fmt(B.area,3)+' km²'],['Perímetro',fmt(B.per,2)+' km'],['Long. cauce principal',fmt(B.L,3)+' km'],['Pendiente cauce',fmt(B.J*100,2)+' %'],['Cota máx. / desagüe',fmt(B.zmax,0)+' / '+fmt(B.zmin,0)+' m'],['Pendiente media cuenca',fmt(B.slope,1)+' %'],['Cota media',fmt(B.zmean,0)+' m'],['Celda MDT',fmt(B.cell,1)+' m']].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');
+  setStat(`Cuenca delimitada (${B.ncell.toLocaleString('es-ES')} celdas). Fuente: ${S.src}.`);
+  S.grid={mask:b.mask,W,H,n:b.n};$('bSio').disabled=false;
+  calc();save();
+  readSiose();
+}
+
+/* ---------- Lluvia ---------- */
+const PIN={10:'p10',25:'p25',50:'p50',100:'p100',200:'p200',500:'p500'};
+function rainMode(){return document.querySelector('input[name=rm]:checked').value;}
+function getPd(){
+  const out={};let info='';
+  if(rainMode()==='aca'){
+    const pairs=[];for(const T in PIN){const v=parseFloat($(PIN[T]).value);if(v>0)pairs.push({T:+T,P:v});}
+    if(pairs.length<2){$('fit').textContent='Introduce al menos dos valores de Pd para poder estimar T2 y T5.';return null;}
+    const ft=HY.fit(pairs);S.fit=ft;
+    for(const T of TT){const g=pairs.find(p=>p.T===T);out[T]=g?g.P:ft.pm*HY.kt(ft.cv,T);}
+    info=`Ajuste SQRT-ETmax: P̄ = ${fmt(ft.pm,1)} mm, Cv = ${fmt(ft.cv,3)} (error cuadrático medio ${fmt(ft.rmse,1)} mm).`+(ft.cv<=0.3001||ft.cv>=0.5199?' Cv en el límite de la tabla: revisa los valores.':'');
+  }else{
+    const pm=parseFloat($('pm').value),cv=parseFloat($('cv').value);if(!(pm>0&&cv>0)){$('fit').textContent='Introduce P̄ y Cv.';return null;}
+    for(const T of TT)out[T]=pm*HY.kt(cv,T);S.fit={pm,cv};
+    info=(cv<0.3||cv>0.52)?'Cv fuera del rango de la tabla (0,30–0,52); se ha limitado.':'';
+  }
+  $('fit').textContent=info;return out;
+}
+document.querySelectorAll('input[name=rm]').forEach(r=>r.onchange=()=>{const a=rainMode()==='aca';$('rmAca').hidden=!a;$('rmMop').hidden=a;calc();save();});
+$('bIgn').onclick=async()=>{
+  let la,lo;if(S.bas&&S.dem){const p=S.bas.polys[0][0];let sx=0,sy=0;for(const q of p){sx+=q[0];sy+=q[1];}[la,lo]=g2ll(S.dem,sx/p.length,sy/p.length);}else if(S.pt){la=S.pt.lat;lo=S.pt.lon;}else{$('fit').textContent='Marca antes un punto.';return;}
+  try{const u=`https://certinco.ign.es/servicios/rest/services/tematicos/Medio_natural/MapServer/1229/query?geometry=${lo},${la}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=interv&returnGeometry=false&f=json`;
+    const j=await (await fetch(u)).json();const s=j.features&&j.features[0]&&j.features[0].attributes.interv;const m=s&&s.match(/(\d+)\D+(\d+)/);
+    if(!m)throw 0;const v=(+m[1]+ +m[2])/2;$('pm').value=v;$('fit').textContent=`IGN: P̄ en el intervalo ${s} mm → se toma ${v} mm (orientativo; confirma con el mapa y fija Cv).`;calc();save();
+  }catch(e){$('fit').textContent='No se ha podido consultar el servicio del IGN desde el navegador. Introduce P̄ y Cv a mano.';}
+};
+
+/* ---------- Umbral de escorrentía ---------- */
+const USOS=[['Bosque, buena cobertura',[30,55,70,77]],['Bosque, cobertura media',[36,60,73,79]],['Bosque claro / matorral pobre',[45,66,77,83]],['Matorral denso',[30,48,65,73]],['Prados y pastos, buena condición',[39,61,74,80]],['Pastos degradados',[68,79,86,89]],['Cultivos en hilera',[67,78,85,89]],['Cereal de secano',[63,75,83,87]],['Frutales, viñedo, olivar',[32,58,72,79]],['Suelo desnudo, roquedo, barbecho',[77,86,91,94]],['Residencial baja densidad',[54,70,80,85]],['Residencial densa',[77,85,90,92]],['Industrial',[81,88,91,93]],['Comercial / casco urbano',[89,92,94,95]],['Viales y superficies impermeables',[98,98,98,98]],['Láminas de agua',[100,100,100,100]]];
+const GRP=['A','B','C','D'];
+let cnr=[{u:1,g:2,p:100}];
+function drawCn(){
+  $('cnrows').innerHTML='<div class="cnr" style="margin-bottom:2px"><label>Uso del suelo</label><label>Grupo</label><label>% área</label><span></span></div>'+cnr.map((r,i)=>`<div class="cnr"><select data-i="${i}" data-k="u" aria-label="Uso">${USOS.map((u,j)=>`<option value="${j}"${j==r.u?' selected':''}>${u[0]}</option>`).join('')}</select><select data-i="${i}" data-k="g" aria-label="Grupo hidrológico">${GRP.map((g,j)=>`<option value="${j}"${j==r.g?' selected':''}>${g}</option>`).join('')}</select><input data-i="${i}" data-k="p" type="number" value="${r.p}" aria-label="% área"><button class="btn" type="button" data-del="${i}" aria-label="Quitar">×</button>${r.src?`<div class="src">SIOSE: ${esc(r.src)}</div>`:''}</div>`).join('')+'<p class="hint" id="cnsum"></p><p class="hint">Grupos hidrológicos de suelo (SCS): A arenoso y muy permeable · B franco-arenoso · C franco-arcilloso · D arcilloso o roca poco permeable.</p>';
+}
+$('cnrows').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)return;cnr[+t.dataset.i][t.dataset.k]=+t.value;calc();save();});
+$('cnrows').addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;cnr.splice(+d,1);if(!cnr.length)cnr=[{u:1,g:2,p:100}];drawCn();calc();save();});
+/* ---------- SIOSE AR (IGN): usos del suelo por muestreo ---------- */
+const SIO={111:['Casco',13],112:['Ensanche',11],113:['Discontinuo',10],114:['Zona verde urbana',4],121:['Instalación agrícola y/o ganadera',10],122:['Instalación forestal',10],123:['Extracción minera',9],130:['Industrial',12],140:['Servicio dotacional',11],150:['Asentamiento agrícola y huerta',10],161:['Red viaria o ferroviaria',14],162:['Puerto',13],163:['Aeropuerto',12],171:['Infraestructura de suministro',12],172:['Infraestructura de residuos',12],
+ 210:['Cultivo herbáceo',7],220:['Invernadero',14],231:['Frutal cítrico',8],232:['Frutal no cítrico',8],233:['Viñedo',8],234:['Olivar',8],235:['Otros cultivos leñosos',8],236:['Combinación de cultivos leñosos',8],240:['Prado',4],250:['Combinación de cultivos',7],260:['Combinación de cultivos con vegetación',8],
+ 311:['Bosque de frondosas',1],312:['Bosque de coníferas',1],313:['Bosque mixto',1],320:['Pastizal o herbazal',4],330:['Matorral',3],340:['Combinación de vegetación',2],351:['Playa, duna o arenal',9],352:['Roquedo',9],353:['Temporalmente desarbolado por incendios',2],354:['Suelo desnudo',9],
+ 411:['Zona húmeda y pantanosa',15],412:['Turbera',15],413:['Marisma',15],414:['Salina',15],511:['Curso de agua',15],512:['Lago o laguna',15],513:['Embalse',15],514:['Lámina de agua artificial',15],515:['Mar',15],516:['Glaciar o nieve perpetua',15]};
+const SCOL={1:'#c0392b',2:'#d9a441',3:'#2e7d32',4:'#7fb3d5',5:'#888'};
+const sioCol=c=>SCOL[String(c)[0]]||'#888';
+const SIO_API='https://api-features.idee.es/collections/landcoverunit/items';
+function inRing(x,y,r){let o=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])o=!o;}return o;}
+function inGeom(x,y,g){if(!g)return false;const P=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
+  for(const p of P){if(inRing(x,y,p[0])&&!p.slice(1).some(h=>inRing(x,y,h)))return true;}return false;}
+async function sioAt(lat,lon){
+  const d=0.00003,u=`${SIO_API}?f=json&limit=20&bbox=${(lon-d).toFixed(6)},${(lat-d).toFixed(6)},${(lon+d).toFixed(6)},${(lat+d).toFixed(6)}`;
+  for(let k=0;k<2;k++){try{const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();const fs=j.features||[];if(!fs.length)return null;
+    const f=fs.find(f=>inGeom(lon,lat,f.geometry))||fs[0];const v=f.properties&&f.properties.landcoverobservation_class;const c=parseInt(String(v).split('/').pop(),10);return isFinite(c)?c:null;}catch(e){}}
+  throw new Error('net');
+}
+let sioRun=0;
+async function readSiose(){
+  if(!S.grid||!S.dem)return;const my=++sioRun;const {mask,W,H,n}=S.grid;
+  const N=Math.max(50,Math.min(1500,+$('nsio').value||300)),st=Math.max(1,Math.round(Math.sqrt(n/N))),o=Math.floor(st/2),pts=[];
+  for(let r=o;r<H;r+=st)for(let c=o;c<W;c+=st)if(mask[r*W+c])pts.push(g2ll(S.dem,c+.5,r+.5));
+  if(!pts.length){const i=S.grid.mask.indexOf(1);pts.push(g2ll(S.dem,i%W+.5,((i/W)|0)+.5));}
+  gS.clearLayers();$('bSio').disabled=true;$('sstat').textContent=`Leyendo SIOSE AR en ${pts.length} puntos de la cuenca…`;$('pgs').style.width='0';
+  const cnt={},q=pts.map((p,i)=>i);let done=0,fail=0,none=0;
+  async function wk(){while(q.length){const i=q.shift();if(my!==sioRun)return;const [la,lo]=pts[i];let c=null;
+    try{c=await sioAt(la,lo);}catch(e){fail++;}
+    if(c!=null){cnt[c]=(cnt[c]||0)+1;L.circleMarker([la,lo],{radius:3,weight:0,fillColor:sioCol(c),fillOpacity:.9}).bindTooltip((SIO[c]?SIO[c][0]:'Código '+c)).addTo(gS);}else if(!fail)none++;
+    done++;$('pgs').style.width=(done/pts.length*100).toFixed(0)+'%';}}
+  await Promise.all(Array.from({length:6},wk));
+  if(my!==sioRun)return;$('bSio').disabled=false;
+  const tot=Object.values(cnt).reduce((a,b)=>a+b,0);
+  if(!tot){$('sstat').textContent='No se ha podido leer el SIOSE (el servicio del IGN no responde desde el navegador o la zona no tiene datos). Introduce los usos a mano.';S.sio=null;return;}
+  const cls=Object.entries(cnt).map(([c,k])=>({c:+c,name:SIO[c]?SIO[c][0]:'Código '+c,u:SIO[c]?SIO[c][1]:2,p:k/tot*100})).sort((a,b)=>b.p-a.p);
+  S.sio={n:pts.length,ok:tot,fail,cls};applySio();
+  $('sstat').textContent=`SIOSE AR leído en ${tot} de ${pts.length} puntos (paso ≈ ${fmt(st*S.bas.cell,0)} m).`+(fail?` ${fail} consultas fallidas.`:'')+' Los usos se han trasladado a la tabla; puedes modificarlos.';
+}
+function applySio(){
+  const s=S.sio;if(!s)return;const g=+$('gdef').value,by={};
+  for(const k of s.cls){(by[k.u]=by[k.u]||{u:k.u,g,p:0,src:[]});by[k.u].p+=k.p;by[k.u].src.push(`${k.name} ${fmt(k.p,0)} %`);}
+  cnr=Object.values(by).sort((a,b)=>b.p-a.p).map(r=>({u:r.u,g:r.g,p:+r.p.toFixed(1),src:r.src.join(', ')}));
+  const r0=document.querySelector('input[name=pm0][value=cnw]');r0.checked=true;$('m_cnw').hidden=false;$('m_cn').hidden=true;$('m_p0').hidden=true;
+  drawSio();drawCn();calc();save();
+}
+function drawSio(){const s=S.sio;$('tsio').innerHTML=s?'<tr><th>Clase SIOSE (CODIIGE)</th><th>% cuenca</th><th>Asignado a</th></tr>'+s.cls.map(k=>`<tr><td><i style="background:${sioCol(k.c)}"></i>${k.c} ${esc(k.name)}</td><td>${fmt(k.p,1)}</td><td>${esc(USOS[k.u][0])}</td></tr>`).join(''):'';}
+$('bSio').onclick=readSiose;
+$('gdef').onchange=()=>{if(S.sio){cnr.forEach(r=>{if(r.src)r.g=+$('gdef').value;});drawCn();calc();save();}};
+$('bAddCn').onclick=()=>{cnr.push({u:0,g:1,p:0});drawCn();calc();save();};
+function p0Mode(){return document.querySelector('input[name=pm0]:checked').value;}
+document.querySelectorAll('input[name=pm0]').forEach(r=>r.onchange=()=>{const m=p0Mode();$('m_cnw').hidden=m!=='cnw';$('m_cn').hidden=m!=='cn';$('m_p0').hidden=m!=='p0';calc();save();});
+function getP0(){
+  const m=p0Mode();let cn=null,P0,note='';
+  if(m==='p0')P0=parseFloat($('p0').value);
+  else{if(m==='cn')cn=parseFloat($('cn').value);else{let s=0,w=0;for(const r of cnr){const v=USOS[r.u][1][r.g];s+=v*r.p;w+=r.p;}cn=w>0?s/w:NaN;const e=$('cnsum');if(e)e.textContent=`CN ponderado = ${fmt(cn,1)} · suma de áreas ${fmt(w,0)} %`+(Math.abs(w-100)>0.5?' (debería ser 100 %)':'');}
+    P0=cn>=100?0:5000/cn-50;}
+  return{P0,cn,m};
+}
+
+/* ---------- Cálculo ---------- */
+function calc(){
+  const A=parseFloat($('A').value),Lk=parseFloat($('L').value),J=parseFloat($('J').value),I1=parseFloat($('i1').value)||11,beta=parseFloat($('beta').value)||1;
+  const Pd=getPd(),p0=getP0();
+  $('tpd').innerHTML=Pd?'<tr><th>T (años)</th>'+TT.map(T=>`<th>${T}</th>`).join('')+'</tr><tr><td>Pd (mm)</td>'+TT.map(T=>`<td>${fmt(Pd[T],1)}</td>`).join('')+'</tr>':'';
+  $('p0c').textContent=isFinite(p0.P0)?fmt(p0.P0*beta,1)+' mm':'–';
+  if(!(A>0&&Lk>0&&J>0&&Pd&&isFinite(p0.P0))){S.res=null;$('bRep').disabled=true;$('tq').innerHTML='<tr><td>Completa el área, la longitud y la pendiente (delimita la cuenca o introdúcelos), la lluvia y el umbral de escorrentía.</td></tr>';$('kvh').innerHTML='';$('warn').innerHTML='';drawIdf();return;}
+  const R=HY.temez({A,L:Lk,J,I1,P0:p0.P0,beta,Pd,T:TT});
+  S.res={...R,A,L:Lk,J,I1,beta,P0:p0.P0,cn:p0.cn,p0m:p0.m,Pd,rm:rainMode()};
+  $('kvh').innerHTML=[['Tiempo de concentración Tc',fmt(R.Tc,2)+' h'],['Coef. uniformidad K',fmt(R.K,3)],['Reducción areal KA',fmt(R.KA,3)],['Factor intensidad Fint',fmt(R.F,2)]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');
+  const qm=Math.max(...R.rows.map(r=>r.Q),1e-9);
+  $('tq').innerHTML='<tr><th>T (años)</th><th>Pd·KA (mm)</th><th>I (mm/h)</th><th>C</th><th>Q (m³/s)</th></tr>'+R.rows.map(r=>`<tr><td>${r.T}</td><td>${fmt(r.Pdp,1)}</td><td>${fmt(r.I,1)}</td><td>${fmt(r.C,3)}</td><td>${fmt(r.Q,2)}<span class="qbar" style="width:${(r.Q/qm*100).toFixed(1)}%"></span></td></tr>`).join('');
+  const w=[];if(R.Tc<0.25)w.push('Tc < 0,25 h: fuera del rango recomendado del método; se recomienda adoptar Tc = 0,25 h o justificarlo.');if(R.Tc>24)w.push('Tc > 24 h: fuera del rango del método.');if(A>1000)w.push('Área > 1.000 km²: fuera del ámbito recomendado por el ACA para el método racional.');if(R.rows.some(r=>r.C===0))w.push('En algún periodo Pd·KA ≤ β·P0: no se genera escorrentía (C = 0).');
+  $('warn').innerHTML=w.map(t=>`<div class="flag">${t}</div>`).join('');
+  $('bRep').disabled=false;drawIdf();
+}
+['A','L','J','i1','beta','p0','cn','pm','cv',...Object.values(PIN)].forEach(id=>$(id).addEventListener('input',()=>{calc();save();}));
+
+/* ---------- Gráfico IDF ---------- */
+const COLS=['#7dd3fc','#38bdf8','#0ea5e9','#0284c7','#0369a1','#0c4a6e','#e8590c'];
+function idfSvg(R,w,h,dark){
+  const ink=dark?'#cfe0ea':'#33424b',grid=dark?'#24363f':'#dde6eb';
+  const m={l:46,r:10,t:10,b:30},iw=w-m.l-m.r,ih=h-m.t-m.b,t0=Math.log10(0.1),t1=Math.log10(24);
+  const Imax=Math.max(...R.rows.map(r=>r.Id*HY.fint(R.I1,0.1)));const ym=Math.pow(10,Math.ceil(Math.log10(Imax)*4)/4);
+  const X=t=>m.l+(Math.log10(t)-t0)/(t1-t0)*iw,Y=v=>m.t+ih-v/ym*ih;let s='';
+  for(const t of [0.1,0.25,0.5,1,2,3,6,12,24])s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${m.t+ih}" stroke="${grid}"/><text x="${X(t)}" y="${h-12}" font-size="11" text-anchor="middle" fill="${ink}">${t}</text>`;
+  for(let k=0;k<=4;k++){const v=ym*k/4;s+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="${grid}"/><text x="${m.l-5}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="${ink}">${Math.round(v)}</text>`;}
+  s+=`<text x="${m.l+iw/2}" y="${h-1}" font-size="11" text-anchor="middle" fill="${ink}">Duración (h)</text><text x="11" y="${m.t+ih/2}" font-size="11" text-anchor="middle" fill="${ink}" transform="rotate(-90 11 ${m.t+ih/2})">I (mm/h)</text>`;
+  R.rows.forEach((r,i)=>{let d='';for(let k=0;k<=60;k++){const t=Math.pow(10,t0+(t1-t0)*k/60);d+=(k?'L':'M')+X(t).toFixed(1)+' '+Y(r.Id*HY.fint(R.I1,t)).toFixed(1);}s+=`<path d="${d}" fill="none" stroke="${COLS[i]}" stroke-width="${r.T===100||r.T===500?2.2:1.5}"/>`;
+    s+=`<text x="${m.l+iw-2}" y="${Y(r.Id*HY.fint(R.I1,24))-3}" font-size="10" text-anchor="end" fill="${COLS[i]}">T${r.T}</text>`;});
+  const tc=Math.min(24,Math.max(0.1,R.Tc));s+=`<line x1="${X(tc)}" x2="${X(tc)}" y1="${m.t}" y2="${m.t+ih}" stroke="#e8590c" stroke-dasharray="4 3" stroke-width="1.5"/><text x="${X(tc)+4}" y="${m.t+12}" font-size="11" fill="#e8590c">Tc = ${fmt(R.Tc,2)} h</text>`;
+  return s;
+}
+function drawIdf(){const sv=$('idf'),w=sv.clientWidth||380,h=220;sv.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+  sv.innerHTML=S.res?idfSvg(S.res,w,h,dark):`<text x="${w/2}" y="${h/2}" text-anchor="middle" font-size="13" fill="#888">Las curvas aparecerán al completar los datos</text>`;}
+const ro=new ResizeObserver(drawIdf);ro.observe($('idf'));
+
+/* ---------- Informe ---------- */
+function planSvg(){
+  const B=S.bas;if(!B)return'';const W=640,H=420;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of B.polys)for(const r of p)for(const q of r){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}
+  const pad=0.06*Math.max(x1-x0,y1-y0),sc=Math.min((W-20)/(x1-x0+2*pad),(H-20)/(y1-y0+2*pad)),ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;
+  const P=q=>((q[0]-x0)*sc+ox).toFixed(1)+' '+((q[1]-y0)*sc+oy).toFixed(1);
+  const poly=B.polys.map(p=>p.map(r=>'M'+r.map(P).join('L')+'Z').join('')).join('');
+  const st=B.streams.map(l=>'M'+l.map(P).join('L')).join('');const mp='M'+B.path.map(P).join('L');
+  const mpc=B.cell/sc;const nice=[50,100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000];let sb=nice[0];for(const n of nice)if(n/mpc<W*0.3)sb=n;
+  const o=B.outlet,op=P(o).split(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="border:1px solid #ccd;background:#fbfdfe"><path d="${poly}" fill="#e8590c" fill-opacity=".10" stroke="#e8590c" stroke-width="2" fill-rule="evenodd"/><path d="${st}" fill="none" stroke="#0369a1" stroke-width="1"/><path d="${mp}" fill="none" stroke="#0c4a6e" stroke-width="2.6"/><circle cx="${op[0]}" cy="${op[1]}" r="6" fill="#e8590c" stroke="#fff" stroke-width="2"/>
+  <g transform="translate(${W-34},18)"><path d="M0 22 L8 0 L16 22 L8 16Z" fill="#111"/><text x="8" y="36" font-size="12" text-anchor="middle">N</text></g>
+  <g transform="translate(16,${H-22})"><rect width="${(sb/mpc).toFixed(1)}" height="6" fill="#111"/><text x="0" y="-5" font-size="11">0</text><text x="${(sb/mpc).toFixed(1)}" y="-5" font-size="11" text-anchor="end">${sb>=1000?sb/1000+' km':sb+' m'}</text></g></svg>
+  <p style="font-size:12px;color:#555;margin:4px 0 0">Contorno de la cuenca (naranja), red de drenaje derivada del MDT (umbral ${fmt(+$('thr').value,2)} km²), cauce principal (azul oscuro) y punto de desagüe.</p>`;
+}
+function hypSvg(){
+  const B=S.bas;if(!B)return'';const W=300,H=200,m={l:44,r:8,t:8,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b,z0=B.hyp[20],z1=B.hyp[0];
+  const X=p=>m.l+p/100*iw,Y=z=>m.t+ih-(z-z0)/((z1-z0)||1)*ih;
+  const d=B.hyp.map((z,k)=>(k?'L':'M')+X(k*5).toFixed(1)+' '+Y(z).toFixed(1)).join('');
+  let ax='';for(let k=0;k<=4;k++){const z=z0+(z1-z0)*k/4;ax+=`<text x="${m.l-4}" y="${Y(z)+4}" font-size="10" text-anchor="end">${Math.round(z)}</text><line x1="${m.l}" x2="${m.l+iw}" y1="${Y(z)}" y2="${Y(z)}" stroke="#e3e8ec"/>`;}
+  for(let k=0;k<=4;k++)ax+=`<text x="${X(k*25)}" y="${H-14}" font-size="10" text-anchor="middle">${k*25}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${ax}<path d="${d}" fill="none" stroke="#0c4a6e" stroke-width="2"/><text x="${m.l+iw/2}" y="${H-1}" font-size="10" text-anchor="middle">% de área por encima de la cota</text></svg>`;
+}
+function report(){
+  const R=S.res;if(!R)return;const B=S.bas;const today=new Date();const fd=today.toLocaleDateString('es-ES');
+  const pt=S.pt,utm=pt?UTM.fwd(pt.lat,pt.lon):null;const ol=B&&S.dem?g2ll(S.dem,B.outlet[0],B.outlet[1]):null;const outU=ol?UTM.fwd(ol[0],ol[1]):null;
+  const t=(rows)=>'<table>'+rows.map((r,i)=>'<tr>'+r.map(c=>i?`<td>${c}</td>`:`<th>${c}</th>`).join('')+'</tr>').join('')+'</table>';
+  const kv=(rows)=>'<table>'+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</table>';
+  const rmTxt=R.rm==='aca'?`Pd obtenida de los mapas de isoyetas de precipitación diaria máxima del ACA (valores introducidos para T = ${Object.keys(PIN).filter(T=>parseFloat($(PIN[T]).value)>0).join(', ')} años). Los periodos no disponibles en dichos mapas se han estimado ajustando la ley SQRT-ETmax (DGC, 1999): P̄ = ${fmt(S.fit.pm,1)} mm, Cv = ${fmt(S.fit.cv,3)}.`:`Pd obtenida mediante la ley SQRT-ETmax («Máximas lluvias diarias en la España peninsular», DGC 1999), base de los mapas del ACA: P̄ = ${fmt(S.fit.pm,1)} mm, Cv = ${fmt(S.fit.cv,3)}; Pd(T) = Kt(T, Cv)·P̄.`;
+  const p0Txt=R.p0m==='p0'?`P0 introducido directamente: ${fmt(R.P0,1)} mm.`:R.p0m==='cn'?`Número de curva CN = ${fmt(R.cn,1)} → P0 = 5000/CN − 50 = ${fmt(R.P0,1)} mm.`:(S.sio?`Usos del suelo obtenidos del SIOSE AR 2017 (IGN, colección «landcoverunit» del servicio OGC API-Features de la IDEE) mediante muestreo regular de ${S.sio.ok} puntos dentro de la cuenca, y revisados por el usuario:`+t([['Clase SIOSE (CODIIGE)','% cuenca','Asignado a']].concat(S.sio.cls.map(k=>[k.c+' '+esc(k.name),fmt(k.p,1),esc(USOS[k.u][0])]))):'')+'CN ponderado según usos del suelo y grupo hidrológico:'+t([['Uso del suelo','Grupo','CN','% área']].concat(cnr.map(r=>[esc(USOS[r.u][0]),GRP[r.g],USOS[r.u][1][r.g],fmt(r.p,1)])))+`CN ponderado = ${fmt(R.cn,1)} → P0 = 5000/CN − 50 = ${fmt(R.P0,1)} mm.`;
+  const h=`
+<h1>Estudio hidrológico · Cálculo de caudales de avenida</h1>
+<p style="margin:0;color:#444">${esc($('proj').value||'Proyecto sin título')}${$('pid').value?' · '+esc($('pid').value):''}</p>
+<p style="margin:2px 0 0;color:#666;font-size:13px">${esc($('loc').value||'')}${$('loc').value?' · ':''}Fecha: ${fd}${$('aut').value?' · Autor: '+esc($('aut').value):''}</p>
+<h2>Resumen de caudales</h2>
+${t([['T (años)'].concat(R.rows.map(r=>r.T)),['Q (m³/s)'].concat(R.rows.map(r=>'<b>'+fmt(r.Q,2)+'</b>'))])}
+<p>Cuenca de ${fmt(R.A,3)} km², tiempo de concentración ${fmt(R.Tc,2)} h. Método racional modificado de Témez según las recomendaciones técnicas del ACA y la Instrucción 5.2-IC.</p>
+<h2>1. Punto de estudio</h2>
+${kv([['Coordenadas del punto marcado (ETRS89)',pt?`${pt.lat.toFixed(5)}° N, ${pt.lon.toFixed(5)}° E`:'—'],['UTM huso 31N (ETRS89)',utm?`X = ${utm[0].toFixed(0)} m · Y = ${utm[1].toFixed(0)} m`:'—'],['Punto de desagüe ajustado al cauce',outU?`X = ${outU[0].toFixed(0)} m · Y = ${outU[1].toFixed(0)} m`:'—'],['Localización',esc($('loc').value||'—')]])}
+<h2>2. Delimitación de la cuenca</h2>
+${B?`<p>La cuenca se ha delimitado automáticamente a partir del modelo digital del terreno del ICGC (fuente: ${esc(S.src)}; celda ≈ ${fmt(B.cell,1)} m). Proceso: relleno de depresiones (priority-flood), direcciones de flujo D8, acumulación de flujo, ajuste del punto al cauce en un radio de ${esc($('snap').value)} m y trazado de la divisoria aguas arriba.</p>${planSvg()}
+<div class="two"><div>${kv([['Área A',fmt(B.area,3)+' km²'],['Perímetro',fmt(B.per,2)+' km'],['Longitud cauce principal',fmt(B.L,3)+' km'],['Cota origen cauce',fmt(B.zhead,1)+' m'],['Cota desagüe',fmt(B.zmin,1)+' m'],['Cota máxima / media',fmt(B.zmax,0)+' / '+fmt(B.zmean,0)+' m'],['Pendiente media del cauce J',fmt(B.J,4)+' m/m'],['Pendiente media de la cuenca',fmt(B.slope,1)+' %']])}</div><div>${hypSvg()}<p style="font-size:12px;color:#555;margin:0">Curva hipsométrica</p></div></div>`:'<p>Cuenca no delimitada con el MDT: parámetros introducidos manualmente.</p>'}
+${kv([['Parámetros adoptados en el cálculo','A = '+fmt(R.A,3)+' km² · L = '+fmt(R.L,3)+' km · J = '+fmt(R.J,4)+' m/m']])}
+<h2>3. Precipitación diaria máxima</h2>
+<p>${rmTxt}</p>
+${t([['T (años)'].concat(TT),['Pd (mm)'].concat(TT.map(T=>fmt(R.Pd[T],1)))])}
+<h2>4. Umbral de escorrentía</h2>
+<p>${p0Txt} Coeficiente corrector regional β = ${fmt(R.beta,2)} → P0' = β·P0 = ${fmt(R.P0c,1)} mm.</p>
+<h2>5. Cálculo hidrológico (Témez)</h2>
+<div class="f">Tc = 0,3 · (L / J^0,25)^0,76 = ${fmt(R.Tc,3)} h
+KA = 1 − log10(A)/15 (A ≥ 1 km²) = ${fmt(R.KA,3)}
+Id = Pd · KA / 24
+I(Tc) = Id · (I1/Id)^((28^0,1 − Tc^0,1)/(28^0,1 − 1)),  I1/Id = ${fmt(R.I1,1)}  → Fint = ${fmt(R.F,3)}
+C = (Pd·KA/P0' − 1)(Pd·KA/P0' + 23) / (Pd·KA/P0' + 11)²   si Pd·KA > P0'
+K = 1 + Tc^1,25 / (Tc^1,25 + 14) = ${fmt(R.K,3)}
+Q = C · I · A · K / 3,6   (Q en m³/s, I en mm/h, A en km²)</div>
+${t([['T (años)','Pd (mm)','Pd·KA (mm)','Id (mm/h)','I(Tc) (mm/h)','C','Q (m³/s)']].concat(R.rows.map(r=>[r.T,fmt(r.Pd,1),fmt(r.Pdp,1),fmt(r.Id,2),fmt(r.I,2),fmt(r.C,3),'<b>'+fmt(r.Q,2)+'</b>'])))}
+<svg viewBox="0 0 640 240" width="100%">${idfSvg(R,640,240,false)}</svg>
+<p style="font-size:12px;color:#555;margin:0">Curvas intensidad–duración para cada periodo de retorno y tiempo de concentración de la cuenca.</p>
+<h2>6. Observaciones</h2>
+<ul>${[...document.querySelectorAll('#warn .flag')].map(e=>`<li>${esc(e.textContent)}</li>`).join('')}
+<li>La delimitación automática depende de la resolución del MDT y del ajuste del punto al cauce; conviene contrastarla con la cartografía, especialmente en zonas llanas, urbanas o con obras de drenaje.</li>
+<li>Los valores de Pd, Cv, CN y β deben verificarse con la documentación vigente del ACA para la cuenca estudiada.</li>
+<li>El método racional modificado es aplicable a cuencas predominantemente rurales de hasta 1.000 km² con 0,25 h ≤ Tc ≤ 24 h.</li></ul>
+<p style="font-size:12px;color:#777;margin-top:24px">Referencias: ACA (2003) Recomanacions tècniques per als estudis d'inundabilitat d'àmbit local. · Ministerio de Fomento (2016) Instrucción 5.2-IC Drenaje superficial. · DGC (1999) Máximas lluvias diarias en la España peninsular. · Cartografía y MDT: Institut Cartogràfic i Geològic de Catalunya (CC BY 4.0).</p>`;
+  $('repdoc').innerHTML=h;$('rep').classList.add('open');$('bClose').focus();
+}
+$('bRep').onclick=report;
+$('bClose').onclick=()=>$('rep').classList.remove('open');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('rep').classList.remove('open');});
+$('bPrint').onclick=()=>{try{window.print();}catch(e){}};
+function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+const slug=()=>($('proj').value||'cuenca').normalize('NFD').replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-').toLowerCase()||'cuenca';
+$('bDl').onclick=()=>{const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
+  dl('informe-hidrologico-'+slug()+'.html',`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Informe hidrológico</title><style>body{font:14px/1.5 Inter,Arial,sans-serif;margin:0;background:#fff}${css}</style></head><body><div id="rep" class="open" style="position:static;background:none"><div id="repdoc">${$('repdoc').innerHTML}</div></div></body></html>`,'text/html');};
+$('bGeo').onclick=()=>{
+  const B=S.bas;if(!B||!S.dem){setStat('Primero delimita una cuenca.',true);return;}
+  const ll=p=>{const [la,lo]=g2ll(S.dem,p[0],p[1]);return[+lo.toFixed(7),+la.toFixed(7)];};
+  const fc={type:'FeatureCollection',features:[
+    {type:'Feature',properties:{tipo:'cuenca',area_km2:+B.area.toFixed(4),perimetro_km:+B.per.toFixed(3),L_km:+B.L.toFixed(3),J:+B.J.toFixed(5),...(S.res?Object.fromEntries(S.res.rows.map(r=>['Q'+r.T,+r.Q.toFixed(3)])):{})},geometry:{type:'MultiPolygon',coordinates:B.polys.map(p=>p.map(r=>{const c=r.map(ll);c.push(c[0]);return c;}))}},
+    {type:'Feature',properties:{tipo:'cauce principal'},geometry:{type:'LineString',coordinates:B.path.map(ll)}},
+    {type:'Feature',properties:{tipo:'desague'},geometry:{type:'Point',coordinates:ll(B.outlet)}}]};
+  dl('cuenca-'+slug()+'.geojson',JSON.stringify(fc),'application/geo+json');
+};
+
+/* ---------- Guardado local ---------- */
+const KEYS=['nsio','gdef','A','L','J','i1','beta','p0','cn','pm','cv','snap','thr','res','proj','pid','aut','loc',...Object.values(PIN)];
+function save(){try{const o={};KEYS.forEach(k=>o[k]=$(k).value);o.rm=rainMode();o.pm0=p0Mode();o.cnr=cnr;o.pt=S.pt;o.sio=S.sio;localStorage.setItem('temez-cat-v1',JSON.stringify(o));}catch(e){}}
+['nsio','snap','thr','res','proj','pid','aut','loc'].forEach(id=>$(id).addEventListener('change',save));
+try{const o=JSON.parse(localStorage.getItem('temez-cat-v1')||'null');if(o){KEYS.forEach(k=>{if(o[k]!=null&&o[k]!=='')$(k).value=o[k];});if(o.cnr&&o.cnr.length)cnr=o.cnr;
+  if(o.rm){const r=document.querySelector(`input[name=rm][value=${o.rm}]`);if(r){r.checked=true;$('rmAca').hidden=o.rm!=='aca';$('rmMop').hidden=o.rm==='aca';}}
+  if(o.pm0){const r=document.querySelector(`input[name=pm0][value=${o.pm0}]`);if(r){r.checked=true;$('m_cnw').hidden=o.pm0!=='cnw';$('m_cn').hidden=o.pm0!=='cn';$('m_p0').hidden=o.pm0!=='p0';}}
+  if(o.loc)$('loc').dataset.user='1';if(o.sio)S.sio=o.sio;
+  if(o.pt){S.pt=o.pt;mk=L.marker([o.pt.lat,o.pt.lon],{icon:pin,draggable:true}).addTo(map);mk.on('dragend',e=>{const p=e.target.getLatLng();setPoint(p.lat,p.lng);});const [x,y]=UTM.fwd(o.pt.lat,o.pt.lon);$('ux').value=x.toFixed(0);$('uy').value=y.toFixed(0);$('ptxt').textContent=`Punto: ${o.pt.lat.toFixed(5)}°, ${o.pt.lon.toFixed(5)}° · UTM31 X ${x.toFixed(0)} · Y ${y.toFixed(0)}`;$('bDel').disabled=false;}
+}}catch(e){}
+drawCn();drawSio();calc();
+}
+</script>
+</body>
+</html>
