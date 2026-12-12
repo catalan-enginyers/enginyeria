@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de vigas continuas de acero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5f7; --card:#ffffff; --ink:#1b2430; --muted:#5d6878; --line:#dfe3e9;
+  --accent:#1f5f99; --accent-soft:#e6eff8; --ok:#1e7d4f; --ok-soft:#e3f3ea;
+  --ko:#b3261e; --ko-soft:#fbe9e7; --warn:#9a6700; --warn-soft:#fdf3d8;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'IBM Plex Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--ink);color:#fff;padding:22px 24px}
+header .wrap{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+header h1{margin:0;font-size:22px;font-weight:600}
+header p{margin:2px 0 0;color:#b9c3d0;font-size:13.5px}
+.tag{font-family:var(--mono);font-size:12px;color:#b9c3d0;border:1px solid #3a4656;border-radius:4px;padding:3px 8px}
+main{max-width:1280px;margin:0 auto;padding:20px 16px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;align-items:end}
+.cfg label{display:block;font-size:13px;color:var(--muted)}
+@media (max-width:800px){.grid2{grid-template-columns:1fr}}
+input[type=number],select{width:100%;font:14px var(--mono);padding:6px 8px;border:1px solid #c9d0da;border-radius:5px;background:#fff;color:var(--ink)}
+select{font-family:'IBM Plex Sans',sans-serif}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.chk{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink)!important;min-height:34px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:500 13.5px 'IBM Plex Sans',sans-serif;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:8px 12px;border-radius:5px;cursor:pointer}
+button.sec{background:#fff;color:var(--accent)}
+button.mini{padding:4px 9px;font-size:12.5px}
+button.del{background:#fff;color:var(--ko);border-color:#e3b3ae;padding:3px 9px}
+button:hover{filter:brightness(1.08)} button:disabled{opacity:.5;cursor:wait}
+.note{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tin input[type=number]{min-width:72px} .tin select{min-width:110px}
+.verdict{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:8px;margin-bottom:16px;border:1px solid}
+.verdict.ok{background:var(--ok-soft);border-color:#b7dfc8;color:var(--ok)}
+.verdict.ko{background:var(--ko-soft);border-color:#f2c4bf;color:var(--ko)}
+.verdict .big{font-size:22px;font-weight:700} .verdict .sub{color:var(--ink);font-size:13.5px}
+.bar{position:relative;height:7px;background:#edf0f4;border-radius:4px;min-width:60px;overflow:hidden}
+.bar span{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.ko{background:var(--ko-soft);color:var(--ko)} .pill.na{background:#eef0f3;color:var(--muted)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
+.u{font:12px var(--mono);color:var(--muted)}
+svg{display:block;width:100%;height:auto} svg text{font-family:'IBM Plex Sans',sans-serif}
+.msg{font-size:13px;padding:8px 10px;border-radius:5px;background:var(--accent-soft);color:var(--accent);margin-top:10px;display:none}
+.warnbox{font-size:13px;padding:8px 10px;border-radius:5px;background:var(--warn-soft);color:var(--warn);margin:8px 0}
+.readout{font:13px var(--mono);background:var(--accent-soft);color:var(--ink);border-radius:5px;padding:7px 10px;margin:4px 0 6px;min-height:20px}
+.dg{touch-action:pan-x pan-y;cursor:crosshair}
+@media (max-width:800px){.wide{min-width:720px}}
+details{border-top:1px solid var(--line);padding:8px 0} details summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:14px}
+details p{margin:6px 0;font-size:13.5px}
+.formula{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+footer{max-width:1280px;margin:0 auto;padding:0 16px 32px;color:var(--muted);font-size:12.5px}
+#report{display:none}
+@media print{
+  header,main,footer{display:none!important}
+  #report{display:block!important;font-size:10.5pt;color:#000}
+  #report h1{font-size:16pt;margin:0 0 4pt} #report h2{font-size:12pt;margin:14pt 0 4pt;border-bottom:1px solid #999}
+  #report table{font-size:9.5pt} #report th,#report td{padding:3pt 4pt;border-bottom:1px solid #ccc}
+  #report svg{max-width:18cm;page-break-inside:avoid}
+  @page{size:A4;margin:14mm}
+}
+</style>
+</head>
+<body>
+<a href="../index.html" style="position:fixed;bottom:14px;right:14px;z-index:9999;background:#14233a;color:#fff;padding:6px 12px;border-radius:999px;font:500 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.2)" class="volver-web">← Herramientas</a>
+<style>@media print{.volver-web{display:none!important}}</style>
+
+<header><div class="wrap">
+  <div><h1>Vigas continuas de acero</h1><p>Hasta 5 apoyos y voladizos en los extremos · perfil distinto en cada tramo · envolventes con alternancia de sobrecargas</p></div>
+  <span class="tag">Código Estructural (Anejo 22) · CTE DB SE / SE-AE</span>
+</div></header>
+
+<main>
+  <div class="card">
+    <h2>Esquema de la viga</h2>
+    <div class="cfg">
+      <div><label for="nSup">Número de apoyos</label><select id="nSup"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+      <label class="chk"><input type="checkbox" id="vIzq"> Voladizo izquierdo</label>
+      <label class="chk"><input type="checkbox" id="vDer" checked> Voladizo derecho</label>
+      <div><label for="acero">Acero</label><select id="acero"><option>S235</option><option selected>S275</option><option>S355</option></select></div>
+      <label class="chk"><input type="checkbox" id="pp" checked> Incluir peso propio</label>
+      <div><label for="nfl">Límite de flecha n<br><small>vanos L/n · voladizos 2L/n</small></label><input id="nfl" type="number" min="50" step="10" value="300"></div>
+      <label class="chk"><input type="checkbox" id="usaELS" checked> Exigir la flecha</label>
+    </div>
+    <div class="btns">
+      <button id="bOpt">Perfil mínimo en cada tramo</button>
+      <button class="sec" id="bSame">Aplicar el perfil del 1.<sup>er</sup> tramo a todos</button>
+      <button class="sec" id="bPrint">Imprimir / PDF</button>
+      <button class="sec" id="bCopy">Copiar informe</button>
+      <button class="sec" id="bReset">Valores de ejemplo</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>Tramos</h2>
+    <div class="scroll"><table class="tin" id="tSegs"></table></div>
+    <p class="note">g = carga permanente adicional al peso propio; q = sobrecarga variable (uso, nieve × ancho tributario…), que se alterna tramo a tramo para obtener la envolvente pésima. k: L<sub>cr</sub> = k·L para el pandeo lateral si el tramo no está arriostrado (1,0 en vanos y 2,0 en voladizos, simplificado).</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><h2>Apoyos</h2><div class="scroll"><table class="tin" id="tSups"></table></div>
+      <p class="note">Apoyo fijo: impide desplazamientos vertical y horizontal, permite el giro. Apoyo móvil: solo impide el desplazamiento vertical. Empotramiento: impide ambos desplazamientos y el giro. Hace falta al menos un apoyo fijo o un empotramiento para el equilibrio horizontal.</p></div>
+    <div class="card"><h2>Cargas puntuales</h2><div class="scroll"><table class="tin" id="tPts"></table></div>
+      <div class="btns" style="margin-top:8px"><button class="sec mini" id="bAddPt">+ Añadir carga puntual</button></div>
+      <p class="note">Posición x medida desde el extremo izquierdo de la viga. G permanente, Q variable (kN, hacia abajo).</p></div>
+  </div>
+
+  <div class="verdict" id="verdict"></div>
+
+  <div class="card"><h2>Croquis</h2><div class="scroll"><div id="sketch" class="wide"></div></div></div>
+
+  <div class="card" id="diagCard">
+    <h2>Diagramas de esfuerzos (envolventes)</h2>
+    <div class="readout" id="readout">Pasa el ratón (o el dedo) sobre los diagramas para leer los esfuerzos en cualquier punto.</div>
+    <div class="scroll"><div class="wide"><div id="diagM"></div><div id="diagV"></div><div id="diagD"></div></div></div>
+    <p class="note">ELU: 1,35·G (o 0,80·G si es favorable) + 1,50·Q, colocando la sobrecarga solo donde empeora cada sección. ELS: G + Q (característica). Momentos positivos (tracción en la fibra inferior) hacia abajo. La banda sombreada va de la envolvente mínima a la máxima.</p>
+  </div>
+
+  <div class="card">
+    <h2>Comprobaciones por tramo</h2>
+    <div id="warns"></div>
+    <div class="scroll"><table id="tChecks"></table></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><h2>Reacciones</h2><div class="scroll"><table id="tReac"></table></div>
+      <p class="note">ELU: envolvente máxima y mínima. Una reacción mínima negativa indica levantamiento: el apoyo debe anclarse. H: reacción horizontal; es nula porque solo hay cargas verticales (no se consideran efectos térmicos ni axiles, que sí cargarían horizontalmente los apoyos fijos si hay más de uno).</p></div>
+    <div class="card"><h2>Perfiles</h2><div class="scroll"><table id="tProps"></table></div></div>
+  </div>
+
+  <div class="card"><h2>Desarrollo del cálculo por tramo</h2><div id="detail"></div></div>
+</main>
+
+<footer id="foot">
+  Herramienta de predimensionado. Hipótesis: análisis elástico lineal (método de rigidez), flexión recta respecto al eje fuerte, sin axil ni torsión, apoyos indeformables; uniones entre tramos de distinto perfil supuestas continuas y no comprobadas. Una sola familia de acciones variables, alternada por tramos y cargas puntuales. Pandeo lateral simplificado (L<sub>cr</sub> = k·L, C<sub>1</sub> = 1, curva general del apdo. 6.3.2.2). Secciones de clase 4 fuera del alcance. Los resultados deben revisarse por un técnico competente.
+</footer>
+
+<div id="report"></div>
+
+<script id="core">
+
+const E = 210000, Gm = 80770, RHO = 7850, gM0 = 1.05, gM1 = 1.05, gG = 1.35, gQ = 1.5, PI = Math.PI;
+
+// [nombre, h, b, tw, tf, r] en mm
+const SERIES = {
+  IPE: [["IPE 80",80,46,3.8,5.2,5],["IPE 100",100,55,4.1,5.7,7],["IPE 120",120,64,4.4,6.3,7],["IPE 140",140,73,4.7,6.9,7],["IPE 160",160,82,5,7.4,9],["IPE 180",180,91,5.3,8,9],["IPE 200",200,100,5.6,8.5,12],["IPE 220",220,110,5.9,9.2,12],["IPE 240",240,120,6.2,9.8,15],["IPE 270",270,135,6.6,10.2,15],["IPE 300",300,150,7.1,10.7,15],["IPE 330",330,160,7.5,11.5,18],["IPE 360",360,170,8,12.7,18],["IPE 400",400,180,8.6,13.5,21],["IPE 450",450,190,9.4,14.6,21],["IPE 500",500,200,10.2,16,21],["IPE 550",550,210,11.1,17.2,24],["IPE 600",600,220,12,19,24]],
+  HEA: [["HEA 100",96,100,5,8,12],["HEA 120",114,120,5,8,12],["HEA 140",133,140,5.5,8.5,12],["HEA 160",152,160,6,9,15],["HEA 180",171,180,6,9.5,15],["HEA 200",190,200,6.5,10,18],["HEA 220",210,220,7,11,18],["HEA 240",230,240,7.5,12,21],["HEA 260",250,260,7.5,12.5,24],["HEA 280",270,280,8,13,24],["HEA 300",290,300,8.5,14,27],["HEA 320",310,300,9,15.5,27],["HEA 340",330,300,9.5,16.5,27],["HEA 360",350,300,10,17.5,27],["HEA 400",390,300,11,19,27],["HEA 450",440,300,11.5,21,27],["HEA 500",490,300,12,23,27],["HEA 550",540,300,12.5,24,27],["HEA 600",590,300,13,25,27]],
+  HEB: [["HEB 100",100,100,6,10,12],["HEB 120",120,120,6.5,11,12],["HEB 140",140,140,7,12,12],["HEB 160",160,160,8,13,15],["HEB 180",180,180,8.5,14,15],["HEB 200",200,200,9,15,18],["HEB 220",220,220,9.5,16,18],["HEB 240",240,240,10,17,21],["HEB 260",260,260,10,17.5,24],["HEB 280",280,280,10.5,18,24],["HEB 300",300,300,11,19,27],["HEB 320",320,300,11.5,20.5,27],["HEB 340",340,300,12,21.5,27],["HEB 360",360,300,12.5,22.5,27],["HEB 400",400,300,13.5,24,27],["HEB 450",450,300,14,26,27],["HEB 500",500,300,14.5,28,27],["HEB 550",550,300,15,29,27],["HEB 600",600,300,15.5,30,27]],
+  SHS: [], RHS: [], CHS: []
+};
+// Tubos conformados en caliente EN 10210: [nombre, h, b, t]
+[[40,[3,4]],[50,[3,4,5]],[60,[3,4,5]],[70,[4,5]],[80,[4,5,6]],[90,[5]],[100,[4,5,6,8]],[120,[5,6,8,10]],[140,[5,6,8,10]],[150,[6,8,10]],[160,[6,8,10]],[180,[8,10]],[200,[6,8,10,12.5]],[250,[8,10,12.5]],[300,[10,12.5]]]
+  .forEach(([a,ts])=>ts.forEach(t=>SERIES.SHS.push([`SHS ${a}×${a}×${String(t).replace('.',',')}`,a,a,t])));
+[[60,40,[3,4]],[80,40,[3,4]],[100,50,[4,5]],[100,60,[4,5]],[120,60,[4,5,6]],[120,80,[5,6]],[140,80,[5,6]],[150,100,[5,6,8]],[160,80,[5,6,8]],[180,100,[6,8]],[200,100,[6,8,10]],[200,120,[6,8,10]],[250,150,[6,8,10]],[300,200,[8,10]]]
+  .forEach(([h,b,ts])=>ts.forEach(t=>SERIES.RHS.push([`RHS ${h}×${b}×${t}`,h,b,t])));
+[[48.3,3.2],[60.3,3.2],[76.1,3.2],[76.1,4],[88.9,4],[114.3,4],[114.3,5],[139.7,5],[168.3,5],[168.3,6.3],[219.1,6.3],[219.1,8],[273,8],[323.9,8],[323.9,10]]
+  .forEach(([D,t])=>SERIES.CHS.push([`CHS ${String(D).replace('.',',')}×${String(t).replace('.',',')}`,D,t]));
+
+const SERIES_LABEL = {IPE:"IPE",HEA:"HEA (HE-A)",HEB:"HEB (HE-B)",SHS:"Tubo cuadrado SHS (EN 10210)",RHS:"Tubo rectangular RHS (EN 10210)",CHS:"Tubo circular CHS (EN 10210)"};
+
+// --- propiedades geométricas (mm) ---
+function spandrel(R){ if(R<=0) return {a:0,e:0,I:0};
+  const a=(1-PI/4)*R*R, e=R*(5/6-PI/4)/(1-PI/4), d=R-4*R/(3*PI);
+  const I0disk=(PI/16-4/(9*PI))*R**4+(PI*R*R/4)*d*d; const I0=R**4/3-I0disk; return {a,e,I:I0-a*e*e}; }
+function roundRect(B,H,R){ const s=spandrel(R);
+  return {A:B*H-4*s.a, I:B*H**3/12-4*(s.I+s.a*(H/2-s.e)**2), S:B*H*H/8-2*s.a*(H/2-s.e)}; }
+
+function sectionProps(serie,row){
+  if(serie==="IPE"||serie==="HEA"||serie==="HEB"){
+    const [name,h,b,tw,tf,r]=row;
+    const A=2*b*tf+(h-2*tf)*tw+(4-PI)*r*r;
+    const Iy=(b*h**3-(b-tw)*(h-2*tf)**3)/12+0.03*r**4+0.2146*r*r*(h-2*tf-0.4468*r)**2;
+    const Iz=(2*tf*b**3+(h-2*tf)*tw**3)/12+0.03*r**4+0.2146*r*r*(tw+0.4468*r)**2;
+    const Wpl=tw*h*h/4+(b-tw)*(h-tf)*tf+(4-PI)/2*r*r*(h-2*tf)+(3*PI-10)/3*r**3;
+    const D=((tf+r)**2+tw*(r+tw/4))/(2*r+tf);
+    const It=2/3*(b-0.63*tf)*tf**3+1/3*(h-2*tf)*tw**3+2*(tw/tf)*(0.145+0.1*r/tf)*D**4;
+    const Iw=Iz*(h-tf)**2/4, hw=h-2*tf;
+    const Av=Math.max(A-2*b*tf+(tw+2*r)*tf, hw*tw);
+    return {kind:"I",name,h,b,tw,tf,r,A,Iy,Iz,Wel:Iy/(h/2),Wpl,It,Iw,Av,hw,mass:A*1e-6*RHO};
+  }
+  if(serie==="SHS"||serie==="RHS"){
+    const [name,h,b,t]=row, ro=1.5*t, ri=t;
+    const o=roundRect(b,h,ro), i=roundRect(b-2*t,h-2*t,ri);
+    const oz=roundRect(h,b,ro), iz=roundRect(h-2*t,b-2*t,ri);
+    const A=o.A-i.A, Iy=o.I-i.I, Iz=oz.I-iz.I, Wpl=2*(o.S-i.S);
+    const Rc=(ro+ri)/2, hp=h-t, bp=b-t, Ah=bp*hp-Rc*Rc*(4-PI), p=2*(bp+hp)-2*Rc*(4-PI);
+    const It=4*Ah*Ah*t/p;
+    return {kind:"RHS",name,h,b,t,ro,ri,A,Iy,Iz,Wel:Iy/(h/2),Wpl,It,Iw:0,Av:A*h/(b+h),hw:h-2*t,tw:2*t,mass:A*1e-6*RHO};
+  }
+  const [name,D,t]=row, d=D-2*t;
+  const A=PI*(D*D-d*d)/4, I=PI*(D**4-d**4)/64;
+  return {kind:"CHS",name,h:D,b:D,D,t,A,Iy:I,Iz:I,Wel:I/(D/2),Wpl:(D**3-d**3)/6,It:2*I,Iw:0,Av:2*A/PI,mass:A*1e-6*RHO};
+}
+
+// --- clasificación (tabla 5.2) ---
+function classify(s,fy){
+  const eps=Math.sqrt(235/fy), cls=(v,l)=>v<=l[0]?1:v<=l[1]?2:v<=l[2]?3:4;
+  if(s.kind==="I"){
+    const cf=(s.b-s.tw-2*s.r)/2/s.tf, cw=(s.h-2*s.tf-2*s.r)/s.tw;
+    const kf=cls(cf,[9*eps,10*eps,14*eps]), kw=cls(cw,[72*eps,83*eps,124*eps]);
+    return {eps,cls:Math.max(kf,kw),detail:`Ala: c/t = ${f(cf,2)} (límites 9ε/10ε/14ε = ${f(9*eps,1)}/${f(10*eps,1)}/${f(14*eps,1)}) → clase ${kf}. Alma a flexión: c/t = ${f(cw,2)} (72ε/83ε/124ε = ${f(72*eps,1)}/${f(83*eps,1)}/${f(124*eps,1)}) → clase ${kw}.`};
+  }
+  if(s.kind==="RHS"){
+    const cf=(s.b-3*s.t)/s.t, cw=(s.h-3*s.t)/s.t;
+    const kf=cls(cf,[33*eps,38*eps,42*eps]), kw=cls(cw,[72*eps,83*eps,124*eps]);
+    return {eps,cls:Math.max(kf,kw),detail:`Ala comprimida: c/t = ${f(cf,2)} (33ε/38ε/42ε = ${f(33*eps,1)}/${f(38*eps,1)}/${f(42*eps,1)}) → clase ${kf}. Alma a flexión: c/t = ${f(cw,2)} (72ε/83ε/124ε) → clase ${kw}.`};
+  }
+  const r=s.D/s.t, k=cls(r,[50*eps*eps,70*eps*eps,90*eps*eps]);
+  return {eps,cls:k,detail:`d/t = ${f(r,2)} (50ε²/70ε²/90ε² = ${f(50*eps*eps,1)}/${f(70*eps*eps,1)}/${f(90*eps*eps,1)}) → clase ${k}.`};
+}
+
+function f(x,d=2){ if(!isFinite(x)) return "—"; return x.toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+
+
+// ================= VIGA CONTINUA: MÉTODO DE RIGIDEZ =================
+// Unidades: kN, m. Ejes: v hacia arriba, θ antihorario. Cargas positivas = gravitatorias (hacia abajo).
+const gGfav = 0.80, MESH = 20;
+
+// cfg = {fy, acero, pp, nfl, usaELS, segs:[{tipo:'vizq'|'vano'|'vder', L, serie, idx, g, q, arr, k}], sups:[{tipo:'A'|'E'}], pts:[{x,G,Q}]}
+function buildModel(cfg){
+  const segs = cfg.segs.map(sg=>{ const s=sectionProps(sg.serie,SERIES[sg.serie][sg.idx]);
+    return {...sg, s, EI:E*s.Iy*1e-9, w_pp: cfg.pp? s.mass*9.81/1000 : 0}; });
+  const B=[0]; segs.forEach(sg=>B.push(B[B.length-1]+sg.L));
+  const Ltot=B[B.length-1];
+  const lc = segs[0].tipo==="vizq" ? 1 : 0;
+  const supX = cfg.sups.map((_,j)=>B[lc+j]);
+  // nodos
+  let xs=[]; segs.forEach((sg,i)=>{ for(let k=0;k<=MESH;k++) xs.push(B[i]+sg.L*k/MESH); });
+  const pts = cfg.pts.filter(p=>(p.G||p.Q)).map(p=>({...p, x:Math.min(Ltot,Math.max(0,p.x))}));
+  pts.forEach(p=>xs.push(p.x));
+  xs.sort((a,b)=>a-b); const X=[]; xs.forEach(x=>{ if(!X.length||x-X[X.length-1]>1e-7) X.push(x); });
+  const nodeAt=x=>{ let b=0,d=1e9; X.forEach((xx,i)=>{const dd=Math.abs(xx-x); if(dd<d){d=dd;b=i;}}); return b; };
+  const els=[]; for(let i=0;i<X.length-1;i++){ const xm=(X[i]+X[i+1])/2; let si=segs.length-1; for(let k=0;k<segs.length;k++){ if(xm<B[k+1]){si=k;break;} }
+    els.push({n1:i,n2:i+1,l:X[i+1]-X[i],seg:si}); }
+  const supNodes = supX.map(nodeAt);
+  pts.forEach(p=>p.node=nodeAt(p.x));
+  return {segs,B,Ltot,lc,supX,supNodes,X,els,pts};
+}
+
+function kElem(EI,l){ const a=EI/l**3;
+  return [[12*a,6*l*a,-12*a,6*l*a],[6*l*a,4*l*l*a,-6*l*a,2*l*l*a],[-12*a,-6*l*a,12*a,-6*l*a],[6*l*a,2*l*l*a,-6*l*a,4*l*l*a]]; }
+function fef(w,l){ return [w*l/2, w*l*l/12, w*l/2, -w*l*l/12]; } // reacciones de empotramiento perfecto, w hacia abajo
+
+// Resuelve todos los casos de carga unitarios con una única factorización (matriz en banda)
+function solveModel(M,cfg){
+  const n=M.X.length, N=2*n, bw=3;
+  const K=Array.from({length:N},()=>new Float64Array(N));
+  M.els.forEach(e=>{ const k=kElem(M.segs[e.seg].EI,e.l), d=[2*e.n1,2*e.n1+1,2*e.n2,2*e.n2+1];
+    for(let i=0;i<4;i++) for(let j=0;j<4;j++) K[d[i]][d[j]]+=k[i][j]; });
+  const fixed=new Array(N).fill(false);
+  cfg.sups.forEach((sp,j)=>{ const nd=M.supNodes[j]; fixed[2*nd]=true; if(sp.tipo==="E") fixed[2*nd+1]=true; });
+  // casos: G, Q por tramo, Q puntual
+  const cases=[];
+  const wG=M.segs.map(sg=>sg.w_pp+sg.g);
+  cases.push({id:"G",type:"G",w:wG,P:M.pts.map(p=>p.G)});
+  M.segs.forEach((sg,i)=>{ if(sg.q>0){ const w=M.segs.map((_,k)=>k===i?sg.q:0); cases.push({id:"Q"+i,type:"Q",label:segName(M,i),w,P:M.pts.map(()=>0)}); } });
+  M.pts.forEach((p,i)=>{ if(p.Q>0){ cases.push({id:"P"+i,type:"Q",label:`Puntual ${i+1}`,w:M.segs.map(()=>0),P:M.pts.map((_,k)=>k===i?p.Q:0)}); } });
+  // matriz reducida en banda (identidad en gdl fijos)
+  const A=Array.from({length:N},(_,i)=>{ const r=new Float64Array(N); if(fixed[i]){r[i]=1;return r;} for(let j=0;j<N;j++) r[j]=fixed[j]?0:K[i][j]; return r; });
+  let maxd=0; for(let i=0;i<N;i++) maxd=Math.max(maxd,Math.abs(A[i][i]));
+  for(let k=0;k<N;k++){ const p=A[k][k]; if(!(p>maxd*1e-11)) return {unstable:true};
+    for(let i=k+1;i<=Math.min(N-1,k+bw);i++){ const m=A[i][k]/p; if(m===0) continue; A[i][k]=m; for(let j=k+1;j<=Math.min(N-1,k+bw);j++) A[i][j]-=m*A[k][j]; } }
+  const solve=F=>{ const u=Float64Array.from(F.map((v,i)=>fixed[i]?0:v));
+    for(let k=0;k<N;k++) for(let i=k+1;i<=Math.min(N-1,k+bw);i++) u[i]-=A[i][k]*u[k];
+    for(let i=N-1;i>=0;i--){ let s=u[i]; for(let j=i+1;j<=Math.min(N-1,i+bw);j++) s-=A[i][j]*u[j]; u[i]=s/A[i][i]; } return u; };
+  cases.forEach(c=>{
+    const F=new Array(N).fill(0);
+    M.els.forEach(e=>{ const fe=fef(c.w[e.seg],e.l); F[2*e.n1]-=fe[0];F[2*e.n1+1]-=fe[1];F[2*e.n2]-=fe[2];F[2*e.n2+1]-=fe[3]; });
+    M.pts.forEach((p,i)=>{ F[2*p.node]-=c.P[i]; });
+    const u=solve(F);
+    // muestras de esfuerzos por elemento (t = 0, 0.5, 1)
+    const Ms=[],Vs=[],Ds=[];
+    M.els.forEach(e=>{ const k=kElem(M.segs[e.seg].EI,e.l), w=c.w[e.seg], d=[2*e.n1,2*e.n1+1,2*e.n2,2*e.n2+1], ue=d.map(i=>u[i]), fe=fef(w,e.l);
+      const F1=k[0].reduce((s,v,j)=>s+v*ue[j],0)+fe[0], M1=k[1].reduce((s,v,j)=>s+v*ue[j],0)+fe[1];
+      const M0=-M1, V0=F1;
+      [0,0.5,1].forEach(t=>{ const x=t*e.l; Ms.push(M0+V0*x-w*x*x/2); Vs.push(V0-w*x);
+        // deflexión (hacia abajo +) con Hermite + término de carga
+        const L=e.l, s=t, h1=1-3*s*s+2*s**3, h2=L*(s-2*s*s+s**3), h3=3*s*s-2*s**3, h4=L*(-s*s+s**3);
+        const vh=h1*ue[0]+h2*ue[1]+h3*ue[2]+h4*ue[3], vw=-w*x*x*(L-x)**2/(24*M.segs[e.seg].EI);
+        Ds.push(-(vh+vw)); }); });
+    // reacciones (hacia arriba +)
+    const R=M.supNodes.map((nd,j)=>{ let r=0; for(let jj=0;jj<N;jj++) r+=K[2*nd][jj]*u[jj]; r-=F[2*nd];
+      let mr=0; if(cfg.sups[j].tipo==="E"){ for(let jj=0;jj<N;jj++) mr+=K[2*nd+1][jj]*u[jj]; mr-=F[2*nd+1]; } return {R:r,M:mr}; });
+    c.M=Ms; c.V=Vs; c.D=Ds; c.R=R;
+  });
+  // posiciones y tramo de cada muestra
+  const sx=[], sseg=[]; M.els.forEach(e=>[0,0.5,1].forEach(t=>{ sx.push(M.X[e.n1]+t*e.l); sseg.push(e.seg); }));
+  return {cases,sx,sseg};
+}
+
+function segName(M,i){ const sg=M.segs[i]; if(sg.tipo==="vizq") return "Voladizo izq."; if(sg.tipo==="vder") return "Voladizo der."; return "Vano "+(i+1-M.lc); }
+
+function envelope(S){
+  const G=S.cases[0], Q=S.cases.slice(1), n=S.sx.length;
+  const env={Mmax:[],Mmin:[],Vmax:[],Vmin:[],Dmax:[],Dmin:[]};
+  for(let i=0;i<n;i++){
+    const addPos=(arr,key,g)=>Q.reduce((s,c)=>s+Math.max(0,g*c[key][i]),0), addNeg=(key,g)=>Q.reduce((s,c)=>s+Math.min(0,g*c[key][i]),0);
+    env.Mmax.push(Math.max(gG*G.M[i],gGfav*G.M[i])+addPos(null,"M",gQ));
+    env.Mmin.push(Math.min(gG*G.M[i],gGfav*G.M[i])+addNeg("M",gQ));
+    env.Vmax.push(Math.max(gG*G.V[i],gGfav*G.V[i])+addPos(null,"V",gQ));
+    env.Vmin.push(Math.min(gG*G.V[i],gGfav*G.V[i])+addNeg("V",gQ));
+    env.Dmax.push(G.D[i]+addPos(null,"D",1));
+    env.Dmin.push(G.D[i]+addNeg("D",1));
+  }
+  const nS=G.R.length; env.Rmax=[];env.Rmin=[];env.RkMax=[];env.Mrmax=[];env.Mrmin=[];
+  for(let j=0;j<nS;j++){ const g=G.R[j].R, pos=Q.reduce((s,c)=>s+Math.max(0,c.R[j].R),0), neg=Q.reduce((s,c)=>s+Math.min(0,c.R[j].R),0);
+    env.Rmax.push(Math.max(gG*g,gGfav*g)+gQ*pos); env.Rmin.push(Math.min(gG*g,gGfav*g)+gQ*neg); env.RkMax.push(g+pos);
+    const gm=G.R[j].M, pm=Q.reduce((s,c)=>s+Math.max(0,c.R[j].M),0), nm=Q.reduce((s,c)=>s+Math.min(0,c.R[j].M),0);
+    env.Mrmax.push(Math.max(gG*gm,gGfav*gm)+gQ*pm); env.Mrmin.push(Math.min(gG*gm,gGfav*gm)+gQ*nm); }
+  return env;
+}
+
+function checkSegment(M,S,env,cfg,i){
+  const sg=M.segs[i], s=sg.s, fy=cfg.fy, C=classify(s,fy);
+  const W=C.cls<=2?s.Wpl:s.Wel, Mc=W*fy/gM0/1e6, Vpl=s.Av*fy/Math.sqrt(3)/gM0/1e3;
+  let MEd=0,VEd=0,uMV=0,xM=0,xV=0,rhoMax=0, McVmin=Mc;
+  S.sx.forEach((x,k)=>{ if(S.sseg[k]!==i) return;
+    const m=Math.max(Math.abs(env.Mmax[k]),Math.abs(env.Mmin[k])), v=Math.max(Math.abs(env.Vmax[k]),Math.abs(env.Vmin[k]));
+    if(m>MEd){MEd=m;xM=x;} if(v>VEd){VEd=v;xV=x;}
+    let McV=Mc, rho=0; if(v>0.5*Vpl){ rho=(2*v/Vpl-1)**2; McV=(s.kind==="I"&&C.cls<=2)?Math.min(Mc,(s.Wpl-rho*s.hw*s.hw*s.tw/4)*fy/gM0/1e6):(1-rho)*Mc; }
+    const u=m/McV; if(u>uMV){uMV=u;rhoMax=rho;McVmin=McV;} });
+  let shearBuck=false,hwt=null; if(s.kind!=="CHS"){ hwt=s.hw/(s.kind==="I"?s.tw:s.t); shearBuck=hwt>72*C.eps/1.2; }
+  let LT={apl:false};
+  if(s.kind==="I"&&!sg.arr){
+    const Lcr=sg.k*sg.L*1000, C1=1;
+    const Mcr=C1*PI*PI*E*s.Iz/(Lcr*Lcr)*Math.sqrt(s.Iw/s.Iz+Lcr*Lcr*Gm*s.It/(PI*PI*E*s.Iz))/1e6;
+    const lam=Math.sqrt(W*fy/1e6/Mcr), alpha=(s.h/s.b<=2)?0.21:0.34, curva=(s.h/s.b<=2)?"a":"b";
+    let chi=1,Phi=null; if(lam>0.2){ Phi=0.5*(1+alpha*(lam-0.2)+lam*lam); chi=Math.min(1,1/(Phi+Math.sqrt(Phi*Phi-lam*lam))); }
+    const Mb=chi*W*fy/gM1/1e6; LT={apl:true,Lcr:Lcr/1000,Mcr,lam,alpha,curva,Phi,chi,Mb,u:MEd/Mb};
+  }
+  // flecha
+  let dDown=0,dUp=0,xD=0; S.sx.forEach((x,k)=>{ if(S.sseg[k]!==i) return; if(env.Dmax[k]>dDown){dDown=env.Dmax[k];xD=x;} if(-env.Dmin[k]>dUp) dUp=-env.Dmin[k]; });
+  const voladizo=sg.tipo!=="vano", dlim=(voladizo?2:1)*sg.L/cfg.nfl, dEd=Math.max(dDown,dUp);
+  const uELU=Math.max(MEd/Mc,VEd/Vpl,uMV,LT.apl?LT.u:0), uELS=dEd/dlim;
+  const ok=C.cls<=3&&uELU<=1&&!shearBuck&&(!cfg.usaELS||uELS<=1);
+  return {i,name:segName(M,i),sg,s,C,W,Mc,Vpl,MEd,VEd,xM,xV,uMV,McVmin,rhoMax,shearBuck,hwt,LT,dDown,dUp,dEd,xD,dlim,voladizo,uELU,uELS,ok};
+}
+
+function computeBeam(cfg){
+  const M=buildModel(cfg);
+  // equilibrio horizontal: hace falta al menos un apoyo fijo o un empotramiento
+  if(!cfg.sups.some(s=>s.tipo==="E"||s.tipo==="F")) return {unstable:true,horiz:true,M};
+  const S=solveModel(M,cfg);
+  if(S.unstable) return {unstable:true,M};
+  const env=envelope(S);
+  const checks=M.segs.map((_,i)=>checkSegment(M,S,env,cfg,i));
+  return {M,S,env,checks,ok:checks.every(c=>c.ok),uELU:Math.max(...checks.map(c=>c.uELU)),uELS:Math.max(...checks.map(c=>c.uELS)),cfg};
+}
+
+// Optimiza: perfil más ligero de su serie en cada tramo (iterativo, porque la rigidez redistribuye esfuerzos)
+function optimizeBeam(cfg){
+  const c=JSON.parse(JSON.stringify(cfg));
+  for(let it=0;it<8;it++){ let changed=false;
+    for(let i=0;i<c.segs.length;i++){ const ser=c.segs[i].serie;
+      const order=SERIES[ser].map((r,idx)=>({idx,m:sectionProps(ser,r).mass})).sort((a,b)=>a.m-b.m);
+      let pick=null; for(const o of order){ const t=JSON.parse(JSON.stringify(c)); t.segs[i].idx=o.idx; const R=computeBeam(t); if(!R.unstable&&R.checks[i].ok){pick=o.idx;break;} }
+      if(pick===null) return {ok:false,cfg:c,seg:i};
+      if(pick!==c.segs[i].idx){c.segs[i].idx=pick;changed=true;} }
+    if(!changed){ const R=computeBeam(c); if(R.ok) return {ok:true,cfg:c}; }
+  }
+  const R=computeBeam(c); return {ok:R.ok,cfg:c};
+}
+
+</script>
+
+<script>
+const $=id=>document.getElementById(id);
+const FY={S235:235,S275:275,S355:355};
+const SERLAB={IPE:"IPE",HEA:"HEA",HEB:"HEB",SHS:"SHS",RHS:"RHS",CHS:"CHS"};
+const idxOf=(ser,name)=>Math.max(0,SERIES[ser].findIndex(r=>r[0]===name));
+let st=null, R=null;
+const TIPO={E:"Empotramiento",F:"Apoyo fijo",M:"Apoyo móvil"}, TIPOC={E:"empotr.",F:"fijo",M:"móvil"};
+
+
+function defaultSeg(tipo,L){ return {tipo,L,serie:"IPE",idx:idxOf("IPE","IPE 270"),g:2,q:3,arr:false,k:tipo==="vano"?1:2}; }
+function example(){ return {nSup:3,vIzq:false,vDer:true,acero:"S275",pp:true,nfl:300,usaELS:true,
+  segs:[defaultSeg("vano",5),defaultSeg("vano",6),defaultSeg("vder",1.5)], sups:[{tipo:"F"},{tipo:"M"},{tipo:"M"}], pts:[{x:12.5,G:2,Q:3}]}; }
+
+// reconstruye tramos y apoyos al cambiar el esquema, conservando lo que ya había
+function restructure(){
+  const n=parseInt($("nSup").value); let vI=$("vIzq").checked, vD=$("vDer").checked;
+  if(n===1&&!vI&&!vD){ vD=true; $("vDer").checked=true; }
+  const oldV=st.segs.filter(s=>s.tipo==="vano"), oldI=st.segs.find(s=>s.tipo==="vizq"), oldD=st.segs.find(s=>s.tipo==="vder");
+  const segs=[]; if(vI) segs.push(oldI||defaultSeg("vizq",1.5));
+  for(let i=0;i<n-1;i++){ const base=oldV[i]||{...(oldV[oldV.length-1]||defaultSeg("vano",5)),L:5}; segs.push({...base,tipo:"vano"}); }
+  if(vD) segs.push(oldD||defaultSeg("vder",1.5));
+  const sups=[]; for(let j=0;j<n;j++) sups.push(st.sups[j]?{...st.sups[j]}:{tipo:"M"});
+  if(n===1) sups[0].tipo="E";
+  else if(!sups.some(x=>x.tipo==="E"||x.tipo==="F")) sups[0].tipo="F";
+  Object.assign(st,{nSup:n,vIzq:vI,vDer:vD,segs,sups});
+  buildTables(); render();
+}
+
+function segLabel(i){ const s=st.segs[i]; if(s.tipo==="vizq") return "Voladizo izq."; if(s.tipo==="vder") return "Voladizo der."; return "Vano "+(st.segs.slice(0,i+1).filter(x=>x.tipo==="vano").length); }
+
+function buildTables(){
+  // tramos
+  let h=`<tr><th>Tramo</th><th>L (m)</th><th>Serie</th><th>Perfil</th><th>g (kN/m)</th><th>q (kN/m)</th><th>Arriostrado</th><th>k</th></tr>`;
+  st.segs.forEach((s,i)=>{ h+=`<tr><td><b>${segLabel(i)}</b></td>
+    <td><input type="number" step="0.1" min="0.1" data-s="${i}" data-f="L" value="${s.L}"></td>
+    <td><select data-s="${i}" data-f="serie">${Object.keys(SERIES).map(k=>`<option value="${k}"${k===s.serie?" selected":""}>${SERLAB[k]}</option>`).join("")}</select></td>
+    <td><select data-s="${i}" data-f="idx">${SERIES[s.serie].map((r,j)=>`<option value="${j}"${j===s.idx?" selected":""}>${r[0]}</option>`).join("")}</select></td>
+    <td><input type="number" step="0.1" min="0" data-s="${i}" data-f="g" value="${s.g}"></td>
+    <td><input type="number" step="0.1" min="0" data-s="${i}" data-f="q" value="${s.q}"></td>
+    <td style="text-align:center"><input type="checkbox" data-s="${i}" data-f="arr"${s.arr?" checked":""}></td>
+    <td><input type="number" step="0.1" min="0.5" data-s="${i}" data-f="k" value="${s.k}"${s.arr?" disabled":""}></td></tr>`; });
+  $("tSegs").innerHTML=h;
+  // apoyos
+  const B=[0]; st.segs.forEach(s=>B.push(B[B.length-1]+(+s.L||0))); const lc=st.vIzq?1:0;
+  $("tSups").innerHTML=`<tr><th>Apoyo</th><th>x (m)</th><th>Tipo</th></tr>`+st.sups.map((sp,j)=>`<tr><td><b>${String.fromCharCode(65+j)}</b></td><td class="n">${f(B[lc+j],2)}</td>
+    <td><select data-p="${j}">${["F","M","E"].map(t=>`<option value="${t}"${sp.tipo===t?" selected":""}>${TIPO[t]}</option>`).join("")}</select></td></tr>`).join("");
+  // puntuales
+  $("tPts").innerHTML=st.pts.length?`<tr><th>#</th><th>x (m)</th><th>G (kN)</th><th>Q (kN)</th><th></th></tr>`+st.pts.map((p,k)=>`<tr><td>${k+1}</td>
+    <td><input type="number" step="0.1" min="0" data-q="${k}" data-f="x" value="${p.x}"></td>
+    <td><input type="number" step="0.1" min="0" data-q="${k}" data-f="G" value="${p.G}"></td>
+    <td><input type="number" step="0.1" min="0" data-q="${k}" data-f="Q" value="${p.Q}"></td>
+    <td><button class="del" data-del="${k}" title="Quitar">✕</button></td></tr>`).join(""):`<tr><td class="note">Sin cargas puntuales.</td></tr>`;
+  $("bAddPt").disabled=st.pts.length>=8;
+}
+
+function readGlobals(){ st.acero=$("acero").value; st.pp=$("pp").checked; st.nfl=Math.max(1,parseFloat($("nfl").value)||300); st.usaELS=$("usaELS").checked; }
+function toCfg(s){ return {fy:FY[s.acero],acero:s.acero,pp:s.pp,nfl:s.nfl,usaELS:s.usaELS,
+  segs:s.segs.map(x=>({...x,L:Math.max(0.05,+x.L||0.05),g:Math.max(0,+x.g||0),q:Math.max(0,+x.q||0),k:Math.max(0.1,+x.k||1)})),
+  sups:s.sups.map(x=>({...x})), pts:s.pts.map(p=>({x:+p.x||0,G:Math.max(0,+p.G||0),Q:Math.max(0,+p.Q||0)}))}; }
+
+// --------- eventos de tablas ---------
+document.addEventListener("input",e=>{ const t=e.target;
+  if(t.dataset.s!==undefined){ const s=st.segs[+t.dataset.s], fl=t.dataset.f;
+    if(fl==="arr"){ s.arr=t.checked; buildTables(); }
+    else if(fl==="serie"){ const oldH=sectionProps(s.serie,SERIES[s.serie][s.idx]).h; s.serie=t.value;
+      let best=0,d=1e9; SERIES[s.serie].forEach((r,j)=>{const h=sectionProps(s.serie,r).h; if(Math.abs(h-oldH)<d){d=Math.abs(h-oldH);best=j;}}); s.idx=best; buildTables(); }
+    else if(fl==="idx") s.idx=+t.value;
+    else { s[fl]=t.value; if(fl==="L") buildSupsOnly(); }
+    render(); return; }
+  if(t.dataset.p!==undefined){ st.sups[+t.dataset.p].tipo=t.value; render(); return; }
+  if(t.dataset.q!==undefined){ st.pts[+t.dataset.q][t.dataset.f]=t.value; render(); return; }
+  if(["acero","pp","nfl","usaELS"].includes(t.id)){ readGlobals(); render(); }
+});
+function buildSupsOnly(){ const B=[0]; st.segs.forEach(s=>B.push(B[B.length-1]+(+s.L||0))); const lc=st.vIzq?1:0;
+  document.querySelectorAll("#tSups tr").forEach((tr,j)=>{ if(j>0) tr.children[1].textContent=f(B[lc+j-1],2); }); }
+document.addEventListener("change",e=>{ if(["nSup","vIzq","vDer"].includes(e.target.id)) restructure(); });
+document.addEventListener("click",e=>{ const d=e.target.closest("[data-del]"); if(d){ st.pts.splice(+d.dataset.del,1); buildTables(); render(); } });
+$("bAddPt").onclick=()=>{ if(st.pts.length>=8) return; const L=st.segs.reduce((a,s)=>a+(+s.L||0),0); st.pts.push({x:+(L/2).toFixed(2),G:0,Q:5}); buildTables(); render(); };
+$("bSame").onclick=()=>{ const s0=st.segs[0]; st.segs.forEach(s=>{s.serie=s0.serie;s.idx=s0.idx;}); buildTables(); render(); flash(`Aplicado ${SERIES[s0.serie][s0.idx][0]} a todos los tramos.`); };
+$("bReset").onclick=()=>{ st=example(); syncGlobalsUI(); buildTables(); render(); };
+$("bOpt").onclick=()=>{ const b=$("bOpt"); b.disabled=true; b.textContent="Calculando…";
+  setTimeout(()=>{ try{ const O=optimizeBeam(toCfg(st)); O.cfg.segs.forEach((s,i)=>{st.segs[i].idx=s.idx;}); buildTables(); render();
+      flash(O.ok?`Perfiles mínimos por tramo (dentro de la serie elegida en cada uno): ${st.segs.map((s,i)=>segLabel(i)+" "+SERIES[s.serie][s.idx][0]).join(" · ")}.`
+        :`No se encuentra solución en la serie del tramo «${segLabel(O.seg??0)}». Prueba otra serie o un acero superior.`); }
+    finally{ b.disabled=false; b.textContent="Perfil mínimo en cada tramo"; } },30); };
+
+function syncGlobalsUI(){ $("nSup").value=st.nSup; $("vIzq").checked=st.vIzq; $("vDer").checked=st.vDer; $("acero").value=st.acero; $("pp").checked=st.pp; $("nfl").value=st.nfl; $("usaELS").checked=st.usaELS; }
+function flash(t){const m=$("msg");m.innerHTML=t;m.style.display="block";clearTimeout(m._t);m._t=setTimeout(()=>m.style.display="none",9000);}
+
+// --------- render ---------
+const colorU=u=>u<=0.8?"var(--ok)":u<=1?"#d29b00":"var(--ko)";
+const barHTML=u=>`<div class="bar"><span style="width:${Math.min(100,u*100)}%;background:${colorU(u)}"></span></div><div class="u">${f(u*100,0)} %</div>`;
+const pill=(ok,warn)=>ok?'<span class="pill ok">CUMPLE</span>':warn?'<span class="pill warn">NO CUMPLE (informativo)</span>':'<span class="pill ko">NO CUMPLE</span>';
+
+function render(){
+  const cfg=toCfg(st); R=computeBeam(cfg); window.__R=R;
+  try{ localStorage.setItem("vigaContinua",JSON.stringify(st)); }catch(e){}
+  const v=$("verdict");
+  if(R.unstable){ v.className="verdict ko"; v.innerHTML=`<div class="big">INESTABLE</div><div class="sub">${R.horiz?"Todos los apoyos son móviles: la viga puede desplazarse horizontalmente. Pon al menos un apoyo fijo o un empotramiento.":"La viga es un mecanismo con estos apoyos. Con un solo apoyo, este debe ser un empotramiento."}</div>`;
+    ["sketch","diagM","diagV","diagD","tChecks","tReac","tProps","detail","warns"].forEach(id=>$(id).innerHTML=""); $("sketch").innerHTML=sketchSVG(cfg,null); return; }
+  const Ltot=R.M.Ltot;
+  v.className="verdict "+(R.ok?"ok":"ko");
+  v.innerHTML=`<div class="big">${R.ok?"CUMPLE":"NO CUMPLE"}</div><div class="sub">${cfg.segs.length} tramos · L total ${f(Ltot,2)} m · ${cfg.acero}<br>Aprovechamiento ELU máx. ${f(R.uELU*100,0)} % · flecha máx. ${f(R.uELS*100,0)} % del límite</div>`;
+  $("sketch").innerHTML=sketchSVG(cfg,R);
+  $("diagM").innerHTML=diagSVG(R,"M"); $("diagV").innerHTML=diagSVG(R,"V"); $("diagD").innerHTML=diagSVG(R,"D");
+  // avisos
+  let w=""; R.checks.forEach(c=>{ if(c.C.cls===4) w+=`<div class="warnbox">${c.name}: sección de clase 4, fuera del alcance.</div>`; if(c.shearBuck) w+=`<div class="warnbox">${c.name}: h<sub>w</sub>/t = ${f(c.hwt,1)} supera 72ε/η; comprobar abolladura por cortante.</div>`; });
+  R.env.Rmin.forEach((r,j)=>{ if(r<-1e-6) w+=`<div class="warnbox">Apoyo ${String.fromCharCode(65+j)}: reacción mínima ${f(r,2)} kN (levantamiento). Hay que anclar el apoyo.</div>`; });
+  $("warns").innerHTML=w;
+  // comprobaciones
+  $("tChecks").innerHTML=`<tr><th>Tramo</th><th>Perfil</th><th>Clase</th><th>Flexión</th><th>Cortante</th><th>M–V</th><th>Pandeo lat.</th><th>Flecha</th><th></th></tr>`+
+    R.checks.map(c=>`<tr><td><b>${c.name}</b><div class="u">L = ${f(c.sg.L,2)} m</div></td><td>${c.s.name}</td><td class="n">${c.C.cls}</td>
+      <td>${barHTML(c.MEd/c.Mc)}</td><td>${barHTML(c.VEd/c.Vpl)}</td><td>${barHTML(c.uMV)}</td>
+      <td>${c.LT.apl?barHTML(c.LT.u):`<span class="pill na">${c.s.kind==="I"?"Arriostrado":"No procede"}</span>`}</td>
+      <td>${barHTML(c.uELS)}</td><td>${pill(c.ok, !cfg.usaELS && c.uELS>1 && c.uELU<=1)}</td></tr>`).join("");
+  // reacciones
+  $("tReac").innerHTML=`<tr><th>Apoyo</th><th>x (m)</th><th style="text-align:right">R<sub>máx</sub> ELU</th><th style="text-align:right">R<sub>mín</sub> ELU</th><th style="text-align:right">R<sub>k</sub> máx</th><th style="text-align:right">H</th>${cfg.sups.some(s=>s.tipo==="E")?'<th style="text-align:right">M empotr. ELU</th>':''}</tr>`+
+    cfg.sups.map((sp,j)=>`<tr><td><b>${String.fromCharCode(65+j)}</b> <span class="u">${TIPOC[sp.tipo]}</span></td><td class="n">${f(R.M.supX[j],2)}</td><td class="n">${f(R.env.Rmax[j],2)} kN</td><td class="n"${R.env.Rmin[j]<0?' style="color:var(--ko)"':''}>${f(R.env.Rmin[j],2)} kN</td><td class="n">${f(R.env.RkMax[j],2)} kN</td><td class="n">${sp.tipo==="M"?"libre":"0,00 kN"}</td>${cfg.sups.some(s=>s.tipo==="E")?`<td class="n">${sp.tipo==="E"?f(R.env.Mrmin[j],2)+" / "+f(R.env.Mrmax[j],2)+" kN·m":"—"}</td>`:''}</tr>`).join("");
+  // propiedades
+  const seen={}; R.M.segs.forEach(sg=>seen[sg.s.name]=sg.s);
+  $("tProps").innerHTML=`<tr><th>Perfil</th><th style="text-align:right">kg/m</th><th style="text-align:right">I<sub>y</sub> cm⁴</th><th style="text-align:right">W<sub>pl,y</sub> cm³</th><th style="text-align:right">A<sub>v</sub> cm²</th></tr>`+
+    Object.values(seen).map(s=>`<tr><td>${s.name}</td><td class="n">${f(s.mass,1)}</td><td class="n">${f(s.Iy/1e4,0)}</td><td class="n">${f(s.Wpl/1e3,1)}</td><td class="n">${f(s.Av/100,2)}</td></tr>`).join("");
+  $("detail").innerHTML=R.checks.map(c=>`<details${c.ok?"":" open"}><summary>${c.name} · ${c.s.name} · ${c.ok?"cumple":"no cumple"}</summary>${detailHTML(c,cfg)}</details>`).join("");
+}
+
+function detailHTML(c,cfg){
+  const s=c.s, fy=cfg.fy; let h=`<p class="formula">f<sub>y</sub> = ${fy} N/mm² · ε = ${f(c.C.eps,3)} · γ<sub>M0</sub> = γ<sub>M1</sub> = 1,05</p>`;
+  h+=`<p><b>Clasificación.</b> ${c.C.detail}</p>`;
+  h+=`<p><b>Flexión.</b> M<sub>Ed</sub> = ${f(c.MEd,2)} kN·m (x = ${f(c.xM,2)} m). M<sub>c,Rd</sub> = W<sub>${c.C.cls<=2?"pl":"el"}</sub>·f<sub>y</sub>/γ<sub>M0</sub> = ${f(c.W/1e3,1)} cm³ · ${fy}/1,05 = <b>${f(c.Mc,2)} kN·m</b> → ${f(c.MEd/c.Mc,3)}</p>`;
+  h+=`<p><b>Cortante.</b> V<sub>Ed</sub> = ${f(c.VEd,2)} kN (x = ${f(c.xV,2)} m). V<sub>pl,Rd</sub> = A<sub>v</sub>·f<sub>y</sub>/(√3·γ<sub>M0</sub>) = ${f(s.Av/100,2)} cm² · ${f(fy/Math.sqrt(3),1)}/1,05 = <b>${f(c.Vpl,2)} kN</b> → ${f(c.VEd/c.Vpl,3)}${c.hwt!==null?`. Abolladura: h<sub>w</sub>/t = ${f(c.hwt,1)} ${c.shearBuck?">":"≤"} 72ε/η = ${f(72*c.C.eps/1.2,1)}`:""}.</p>`;
+  h+=`<p><b>Interacción M–V</b> (sección a sección, con los máximos de la envolvente): ${c.rhoMax>0?`ρ = ${f(c.rhoMax,3)}, M<sub>V,Rd</sub> = ${f(c.McVmin,2)} kN·m`:"V<sub>Ed</sub> ≤ 0,5·V<sub>pl,Rd</sub> en todo el tramo: sin reducción"} → ${f(c.uMV,3)}</p>`;
+  if(c.LT.apl){ const T=c.LT; h+=`<p><b>Pandeo lateral.</b> L<sub>cr</sub> = ${f(c.sg.k,1)}·${f(c.sg.L,2)} = ${f(T.Lcr,2)} m; M<sub>cr</sub> = ${f(T.Mcr,2)} kN·m (C<sub>1</sub> = 1); λ̄<sub>LT</sub> = ${f(T.lam,3)}; curva ${T.curva}, α = ${f(T.alpha,2)}; χ<sub>LT</sub> = ${f(T.chi,3)}; M<sub>b,Rd</sub> = <b>${f(T.Mb,2)} kN·m</b> → ${f(T.u,3)}</p>`; }
+  else h+=`<p><b>Pandeo lateral.</b> ${s.kind==="I"?"Tramo arriostrado lateralmente: no procede.":"Sección hueca cerrada: no susceptible."}</p>`;
+  h+=`<p><b>Flecha</b> (G + Q característica, sobrecarga en posición pésima): descenso máx. ${f(c.dDown*1000,1)} mm${c.dUp>1e-6?`, ascenso máx. ${f(c.dUp*1000,1)} mm`:""}; límite ${c.voladizo?"2L":"L"}/${cfg.nfl} = ${f(c.dlim*1000,1)} mm → ${f(c.uELS,3)}</p>`;
+  return h;
+}
+
+// --------- dibujos ---------
+const SK={W:900,x0:50,x1:870};
+function sketchSVG(cfg,R){
+  const {W,x0,x1}=SK, H=250, yb=126, segs=cfg.segs, B=[0]; segs.forEach(s=>B.push(B[B.length-1]+s.L)); const Lt=B[B.length-1];
+  const X=x=>x0+(x1-x0)*x/Lt, lc=segs[0].tipo==="vizq"?1:0;
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  // cargas repartidas
+  const wmax=Math.max(1e-9,...segs.map(sg=>sg.g+sg.q));
+  segs.forEach((sg,i)=>{ const w=sg.g+sg.q; if(w<=0) return; const hgt=14+30*w/wmax, a=X(B[i]), b=X(B[i+1]), yt=yb-6-hgt;
+    s+=`<rect x="${a}" y="${yt}" width="${b-a}" height="${hgt}" fill="#c0392b" fill-opacity=".07"/><line x1="${a}" y1="${yt}" x2="${b}" y2="${yt}" stroke="#c0392b" stroke-width="1.3"/>`;
+    const nA=Math.max(2,Math.round((b-a)/34)); for(let k=0;k<=nA;k++){ const x=a+(b-a)*k/nA; s+=`<line x1="${x}" y1="${yt}" x2="${x}" y2="${yb-7}" stroke="#c0392b" stroke-width="1"/><path d="M${x-3},${yb-12}L${x},${yb-6}L${x+3},${yb-12}z" fill="#c0392b"/>`; }
+    s+=`<text x="${(a+b)/2}" y="${yt-5}" font-size="11.5" fill="#c0392b" text-anchor="middle">g ${f(sg.g,2)} · q ${f(sg.q,2)}</text>`; });
+  // puntuales
+  cfg.pts.forEach((p,k)=>{ if(!(p.G||p.Q)) return; const x=X(Math.min(Lt,Math.max(0,p.x)));
+    s+=`<line x1="${x}" y1="${yb-92}" x2="${x}" y2="${yb-3}" stroke="#7d1f16" stroke-width="2.2"/><path d="M${x-5},${yb-12}L${x},${yb-2}L${x+5},${yb-12}z" fill="#7d1f16"/>`;
+    const anc = x>SK.x1-160? "end" : x<SK.x0+160? "start" : "middle", tx = anc==="end"? x-4 : anc==="start"? x+4 : x;
+    s+=`<text x="${tx}" y="${yb-96-(k%2)*14}" font-size="11.5" fill="#7d1f16" text-anchor="${anc}">P${k+1}: G ${f(p.G,1)} · Q ${f(p.Q,1)} kN</text>`; });
+  // viga por tramos
+  segs.forEach((sg,i)=>{ const a=X(B[i]),b=X(B[i+1]); s+=`<rect x="${a}" y="${yb}" width="${b-a}" height="10" fill="${i%2?"#b8c5d4":"#c9d3df"}" stroke="#44546a" stroke-width="1"/>`;
+    const nm=SERIES[sg.serie][sg.idx][0]; const lab=sg.tipo==="vizq"?"Vol. izq.":sg.tipo==="vder"?"Vol. der.":"Vano "+(i+1-lc);
+    s+=`<text x="${(a+b)/2}" y="${yb+50}" font-size="12" fill="#1b2430" text-anchor="middle" font-weight="600">${lab}</text><text x="${(a+b)/2}" y="${yb+64}" font-size="11.5" fill="#44546a" text-anchor="middle">${nm}</text>`;
+    // cota
+    const yc=yb+86; s+=`<line x1="${a}" y1="${yc}" x2="${b}" y2="${yc}" stroke="#5d6878"/><line x1="${a}" y1="${yc-5}" x2="${a}" y2="${yc+5}" stroke="#5d6878"/><line x1="${b}" y1="${yc-5}" x2="${b}" y2="${yc+5}" stroke="#5d6878"/><text x="${(a+b)/2}" y="${yc+15}" font-size="11.5" fill="#1b2430" text-anchor="middle">${f(sg.L,2)} m</text>`; });
+  // apoyos
+  cfg.sups.forEach((sp,j)=>{ const x=X(B[lc+j]);
+    if(sp.tipo==="E"){ const left = (j===0 && lc===0), right=(j===cfg.sups.length-1 && !segs.some(s=>s.tipo==="vder"));
+      const bx = left? x-16 : right? x : x-8; s+=`<rect x="${bx}" y="${yb-22}" width="16" height="54" fill="#eef1f5" stroke="#44546a"/>`;
+      for(let k=0;k<5;k++) s+=`<line x1="${bx}" y1="${yb-16+k*11}" x2="${bx+10}" y2="${yb-24+k*11}" stroke="#44546a"/>`; }
+    else if(sp.tipo==="F"){ s+=`<path d="M${x},${yb+10}L${x-10},${yb+28}L${x+10},${yb+28}z" fill="#fff" stroke="#44546a" stroke-width="1.4"/><line x1="${x-14}" y1="${yb+28}" x2="${x+14}" y2="${yb+28}" stroke="#44546a" stroke-width="1.4"/>`;
+      for(let k=0;k<5;k++) s+=`<line x1="${x-12+k*6}" y1="${yb+28}" x2="${x-17+k*6}" y2="${yb+34}" stroke="#44546a"/>`; }
+    else { s+=`<path d="M${x},${yb+10}L${x-10},${yb+25}L${x+10},${yb+25}z" fill="#fff" stroke="#44546a" stroke-width="1.4"/><circle cx="${x-5}" cy="${yb+28.5}" r="3" fill="#fff" stroke="#44546a" stroke-width="1.2"/><circle cx="${x+5}" cy="${yb+28.5}" r="3" fill="#fff" stroke="#44546a" stroke-width="1.2"/><line x1="${x-14}" y1="${yb+32}" x2="${x+14}" y2="${yb+32}" stroke="#44546a" stroke-width="1.4"/>`; }
+    s+=`<text x="${x}" y="${yb+44}" font-size="12" font-weight="700" fill="#1f5f99" text-anchor="middle">${String.fromCharCode(65+j)}</text>`; });
+  s+=`<g font-size="11" fill="#5d6878"><text x="${W-10}" y="${H-6}" text-anchor="end">△ con rayado: apoyo fijo · △ con rodillos: apoyo móvil · bloque rayado: empotramiento</text></g>`;
+  return s+`</svg>`;
+}
+
+const DG={W:900,x0:50,x1:870};
+function diagSVG(R,type,forPrint){
+  const {W,x0,x1}=DG, S=R.S, env=R.env, Lt=R.M.Ltot, X=x=>x0+(x1-x0)*x/Lt;
+  const k1=type==="M"?"Mmax":type==="V"?"Vmax":"Dmax", k2=type==="M"?"Mmin":type==="V"?"Vmin":"Dmin";
+  const sc=type==="D"?1000:1, A=env[k1].map(v=>v*sc), Bm=env[k2].map(v=>v*sc);
+  // en M y D, positivo hacia abajo; en V, positivo hacia arriba
+  const down = type!=="V";
+  const pos=Math.max(0,...A,...Bm), neg=Math.max(0,...A.map(v=>-v),...Bm.map(v=>-v));
+  const hTot=170, tot=Math.max(1e-9,pos+neg); const hPos=hTot*pos/tot, hNeg=hTot*neg/tot;
+  const top=40, y0= down? top+hNeg+8 : top+hPos+8, H= top+hTot+16+34;
+  const Y=v=> down? y0+hTot*v/tot : y0-hTot*v/tot;
+  const col=type==="M"?"#1f5f99":type==="V"?"#7a4fa3":"#1e7d4f";
+  const title=type==="M"?"Momento flector M<tspan font-size='10' dy='3'>Ed</tspan><tspan dy='-3'> (kN·m)</tspan>":type==="V"?"Cortante V<tspan font-size='10' dy='3'>Ed</tspan><tspan dy='-3'> (kN)</tspan>":"Flecha δ (mm), servicio";
+  const un=type==="M"?"":type==="V"?"":"", dec=type==="D"?1:1;
+  let s=`<svg class="dg" data-t="${type}" viewBox="0 0 ${W} ${H}"><text x="${x0}" y="20" font-size="13.5" font-weight="600" fill="#1b2430">${title}</text>`;
+  // separadores de tramo
+  R.M.B.forEach(b=>{ s+=`<line x1="${X(b)}" y1="${top}" x2="${X(b)}" y2="${top+hTot+16}" stroke="#e3e7ec"/>`; });
+  // banda
+  const pA=S.sx.map((x,i)=>`${X(x).toFixed(1)},${Y(A[i]).toFixed(1)}`), pB=S.sx.map((x,i)=>`${X(x).toFixed(1)},${Y(Bm[i]).toFixed(1)}`).reverse();
+  s+=`<polygon points="${pA.join(" ")} ${pB.join(" ")}" fill="${col}" fill-opacity=".13"/>`;
+  s+=`<polyline points="${pA.join(" ")}" fill="none" stroke="${col}" stroke-width="1.7"/><polyline points="${pB.slice().reverse().join(" ")}" fill="none" stroke="${col}" stroke-width="1.7" stroke-dasharray="${type==="M"?"0":"5 3"}"/>`;
+  s+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="#44546a" stroke-width="1.6"/>`;
+  R.M.supX.forEach((x,j)=>{ const xp=X(x); s+=`<path d="M${xp},${y0}L${xp-5},${y0+8}L${xp+5},${y0+8}z" fill="#44546a"/>`; });
+  // etiquetas: extremos por tramo
+  const lab=(i,v,above)=>{ const xp=X(S.sx[i]), yp=Y(v); const ty= above? yp-6 : yp+14;
+    return `<circle cx="${xp}" cy="${yp}" r="2.6" fill="${col}"/><text x="${Math.min(x1-4,Math.max(x0+4,xp))}" y="${ty}" font-size="11.5" fill="${col}" text-anchor="middle" font-family="IBM Plex Mono,monospace">${f(v,dec)}</text>`; };
+  const nseg=R.M.segs.length; const placed=[];
+  const put=(i,v,above)=>{ const xp=X(S.sx[i]); if(Math.abs(v)<1e-6) return; if(placed.some(p=>Math.abs(p.x-xp)<46 && p.a===above)) return; placed.push({x:xp,a:above}); s+=lab(i,v,above); };
+  for(let g=0;g<nseg;g++){ let iMax=-1,iMin=-1; S.sx.forEach((x,i)=>{ if(S.sseg[i]!==g) return; if(iMax<0||A[i]>A[iMax]) iMax=i; if(iMin<0||Bm[i]<Bm[iMin]) iMin=i; });
+    if(A[iMax]>0) put(iMax,A[iMax],!down); if(Bm[iMin]<0) put(iMin,Bm[iMin],down); }
+  if(!forPrint){ s+=`<line class="cross" x1="0" y1="${top}" x2="0" y2="${top+hTot+16}" stroke="#1b2430" stroke-dasharray="3 3" visibility="hidden"/><rect x="${x0}" y="0" width="${x1-x0}" height="${H}" fill="transparent"/>`; }
+  return s+`</svg>`;
+}
+function showAt(svg,clientX){
+  if(!R||R.unstable) return; const rc=svg.getBoundingClientRect(), sx=(clientX-rc.left)*DG.W/rc.width;
+  const fr=Math.min(1,Math.max(0,(sx-DG.x0)/(DG.x1-DG.x0))), x=fr*R.M.Ltot, xp=DG.x0+fr*(DG.x1-DG.x0);
+  let k=0,d=1e9; R.S.sx.forEach((xx,i)=>{ const dd=Math.abs(xx-x); if(dd<d-1e-9){d=dd;k=i;} });
+  document.querySelectorAll("#diagCard .cross").forEach(l=>{ l.setAttribute("x1",xp); l.setAttribute("x2",xp); l.setAttribute("visibility","visible"); });
+  const e=R.env, seg=R.checks[R.S.sseg[k]].name;
+  $("readout").innerHTML=`x = ${f(R.S.sx[k],2)} m (${seg}) · M mín ${f(e.Mmin[k],2)} / máx ${f(e.Mmax[k],2)} kN·m · V mín ${f(e.Vmin[k],2)} / máx ${f(e.Vmax[k],2)} kN · δ ${f(e.Dmax[k]*1000,1)} mm`;
+}
+document.addEventListener("mousemove",e=>{ const s=e.target.closest&&e.target.closest("#diagCard svg.dg"); if(s) showAt(s,e.clientX); });
+document.addEventListener("touchstart",e=>{ const s=e.target.closest&&e.target.closest("#diagCard svg.dg"); if(s) showAt(s,e.touches[0].clientX); },{passive:true});
+document.addEventListener("touchmove",e=>{ const s=e.target.closest&&e.target.closest("#diagCard svg.dg"); if(s) showAt(s,e.touches[0].clientX); },{passive:true});
+
+// --------- informe ---------
+function reportHTML(){
+  const cfg=toCfg(st), today=new Date().toLocaleDateString("es-ES");
+  if(R.unstable) return "<h1>Estructura inestable</h1>";
+  return `<h1>Anejo de cálculo · Viga continua de acero</h1><p>${today} · Código Estructural (Anejo 22) · CTE DB SE / SE-AE · Acero ${cfg.acero}</p>
+  <h2>1. Geometría y cargas</h2><table><tr><th>Tramo</th><th>L (m)</th><th>Perfil</th><th>g (kN/m)</th><th>q (kN/m)</th><th>Pandeo lateral</th></tr>
+  ${R.checks.map(c=>`<tr><td>${c.name}</td><td>${f(c.sg.L,2)}</td><td>${c.s.name}</td><td>${f(c.sg.g,2)}</td><td>${f(c.sg.q,2)}</td><td>${c.sg.arr?"arriostrado":"k = "+f(c.sg.k,1)}</td></tr>`).join("")}</table>
+  <p>Apoyos: ${cfg.sups.map((s,j)=>String.fromCharCode(65+j)+" ("+TIPO[s.tipo].toLowerCase()+", x = "+f(R.M.supX[j],2)+" m)").join("; ")}. Peso propio ${cfg.pp?"incluido":"no incluido"}.
+  ${cfg.pts.length?"Cargas puntuales: "+cfg.pts.map((p,k)=>`P${k+1} x = ${f(p.x,2)} m, G = ${f(p.G,2)} kN, Q = ${f(p.Q,2)} kN`).join("; ")+".":""}</p>
+  ${sketchSVG(cfg,R)}
+  <h2>2. Diagramas envolventes</h2>${diagSVG(R,"M",true)}${diagSVG(R,"V",true)}${diagSVG(R,"D",true)}
+  <h2>3. Comprobaciones por tramo</h2><table><tr><th>Tramo</th><th>Perfil</th><th>Clase</th><th>Flexión</th><th>Cortante</th><th>M–V</th><th>P. lateral</th><th>Flecha</th><th>Resultado</th></tr>
+  ${R.checks.map(c=>`<tr><td>${c.name}</td><td>${c.s.name}</td><td>${c.C.cls}</td><td>${f(c.MEd/c.Mc*100,0)} %</td><td>${f(c.VEd/c.Vpl*100,0)} %</td><td>${f(c.uMV*100,0)} %</td><td>${c.LT.apl?f(c.LT.u*100,0)+" %":"—"}</td><td>${f(c.uELS*100,0)} %</td><td>${c.ok?"CUMPLE":"NO CUMPLE"}</td></tr>`).join("")}</table>
+  <h2>4. Reacciones</h2>${$("tReac").outerHTML}
+  <h2>5. Desarrollo</h2>${R.checks.map(c=>`<h3>${c.name} · ${c.s.name}</h3>${detailHTML(c,cfg)}`).join("")}
+  <h2>6. Conclusión</h2><p><b>${R.ok?"La viga CUMPLE":"La viga NO CUMPLE"}</b>. Aprovechamiento máximo ELU ${f(R.uELU*100,0)} %; flecha ${f(R.uELS*100,0)} % del límite.</p>
+  <p style="font-size:8.5pt;color:#555">${$("foot").innerHTML}</p>`;
+}
+function reportText(){ if(R.unstable) return "Estructura inestable"; const cfg=toCfg(st), L=["ANEJO DE CÁLCULO · VIGA CONTINUA DE ACERO ("+cfg.acero+")"];
+  R.checks.forEach(c=>L.push(`${c.name} (L = ${f(c.sg.L,2)} m, ${c.s.name}): M_Ed ${f(c.MEd,2)} / ${f(c.Mc,2)} kN·m; V_Ed ${f(c.VEd,2)} / ${f(c.Vpl,2)} kN; ${c.LT.apl?"P. lateral "+f(c.LT.u*100,0)+" %; ":""}flecha ${f(c.dEd*1000,1)} / ${f(c.dlim*1000,1)} mm → ${c.ok?"CUMPLE":"NO CUMPLE"}`));
+  cfg.sups.forEach((s,j)=>L.push(`Apoyo ${String.fromCharCode(65+j)}: R ELU máx ${f(R.env.Rmax[j],2)} kN, mín ${f(R.env.Rmin[j],2)} kN`));
+  L.push("RESULTADO: "+(R.ok?"CUMPLE":"NO CUMPLE")); return L.join("\n"); }
+$("bPrint").onclick=()=>{ $("report").innerHTML=reportHTML(); try{ window.print(); }catch(e){} flash("Si no se abre el diálogo de impresión (pasa en la vista previa de Claude), funcionará en tu web. Mientras tanto puedes usar «Copiar informe»."); };
+$("bCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(reportText()); flash("Informe copiado al portapapeles."); }catch(e){ flash("No se ha podido copiar automáticamente en este navegador."); } };
+
+// --------- arranque ---------
+try{ const S=JSON.parse(localStorage.getItem("vigaContinua")||"null"); if(S&&S.segs&&S.sups&&S.segs.every(s=>SERIES[s.serie]&&SERIES[s.serie][s.idx])) st=S; }catch(e){}
+if(st) st.sups.forEach((x,j)=>{ if(x.tipo==="A") x.tipo = st.sups.slice(0,j).some(y=>y.tipo==="F"||y.tipo==="E")?"M":"F"; });
+if(!st) st=example();
+syncGlobalsUI(); buildTables(); render();
+</script>
+</body>
+</html>

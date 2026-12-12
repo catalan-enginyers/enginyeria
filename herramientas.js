@@ -32,9 +32,9 @@ const HERRAMIENTAS = [
   },
   {
     titulo: "Vigas continuas",
-    descripcion: "Hasta 5 apoyos, voladizos en los extremos y perfil distinto en cada tramo.",
+    descripcion: "Hasta 5 apoyos, voladizos en los extremos y perfil distinto en cada tramo. Envolventes con alternancia de sobrecargas, comprobaciones de resistencia y flecha, e informe imprimible.",
     tematica: "Estructuras",
     archivo: "herramientas/viga-continua.html",
-    estado: "desarrollo"
+    estado: "activa"
   }
 ];
