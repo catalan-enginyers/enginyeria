@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cálculo de canales (Manning)</title>
+<style>
+  :root{--fondo:#f4f6f8;--panel:#fff;--texto:#1d2733;--suave:#5d6b7a;--linea:#dde3ea;--acento:#1f6feb;--agua:#5aa9e6;--error:#c62828}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto)}
+  header{background:#14233a;color:#fff;padding:16px 20px}
+  header a{color:#b9c6d6;text-decoration:none;font-size:.9rem}
+  header h1{margin:6px 0 0;font-size:1.35rem;font-weight:650}
+  .contenedor{max-width:1100px;margin:0 auto}
+  main{padding:18px 20px 40px;display:grid;grid-template-columns:330px 1fr;gap:16px}
+  @media (max-width:820px){main{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:16px}
+  .panel h2{font-size:1rem;margin:0 0 12px}
+  label{display:block;font-size:.85rem;color:var(--suave);margin:10px 0 4px}
+  input,select{width:100%;padding:8px 10px;border:1px solid var(--linea);border-radius:8px;font-size:.95rem;background:#fff}
+  .fila{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .modo{display:flex;gap:6px;margin-bottom:4px}
+  .modo button{flex:1;padding:8px;border:1px solid var(--linea);background:#fff;border-radius:8px;cursor:pointer;font-size:.88rem}
+  .modo button.activo{background:var(--acento);color:#fff;border-color:var(--acento)}
+  .oculto{display:none}
+  .derecha{display:flex;flex-direction:column;gap:16px}
+  .resultados{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .dato{border:1px solid var(--linea);border-radius:10px;padding:10px}
+  .dato span{display:block;font-size:.78rem;color:var(--suave)}
+  .dato b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+  .dato.destacado{border-color:var(--acento);background:#f3f7ff}
+  .graficos{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:820px){.graficos{grid-template-columns:1fr}}
+  svg{width:100%;height:auto;display:block}
+  .error{color:var(--error);font-size:.9rem;margin-top:10px}
+  .acciones{display:flex;gap:8px;margin-top:14px}
+  .acciones button{flex:1;padding:9px;border-radius:8px;border:1px solid var(--acento);background:var(--acento);color:#fff;cursor:pointer;font-size:.9rem}
+  .nota{font-size:.8rem;color:var(--suave);margin-top:10px;line-height:1.4}
+  .solo-informe{display:none}
+  @media print{
+    header a,.acciones,.modo,.nota{display:none}
+    body{background:#fff}
+    header{background:#fff;color:#000;border-bottom:2px solid #000}
+    main{grid-template-columns:1fr}
+    .panel{border:1px solid #999;break-inside:avoid}
+    input,select{border:none;padding:0;appearance:none}
+    .solo-informe{display:block}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="contenedor">
+    <a href="../index.html">← Volver a herramientas</a>
+    <h1>Cálculo de canales en régimen uniforme (Manning)</h1>
+  </div>
+</header>
+
+<main class="contenedor">
+  <section class="panel">
+    <h2>Datos de entrada</h2>
+    <div class="modo" id="modo">
+      <button data-modo="calado" class="activo">Conozco el calado</button>
+      <button data-modo="caudal">Conozco el caudal</button>
+    </div>
+
+    <label for="seccion">Tipo de sección</label>
+    <select id="seccion">
+      <option value="rect">Rectangular</option>
+      <option value="trap">Trapezoidal</option>
+      <option value="circ">Circular</option>
+    </select>
+
+    <div id="g-rect">
+      <label for="b_rect">Ancho de solera b (m)</label>
+      <input id="b_rect" type="number" step="0.01" value="2.00">
+    </div>
+    <div id="g-trap" class="oculto">
+      <div class="fila">
+        <div><label for="b_trap">Solera b (m)</label><input id="b_trap" type="number" step="0.01" value="1.50"></div>
+        <div><label for="z_trap">Talud z (H:V)</label><input id="z_trap" type="number" step="0.1" value="1.5"></div>
+      </div>
+    </div>
+    <div id="g-circ" class="oculto">
+      <label for="D_circ">Diámetro interior D (m)</label>
+      <input id="D_circ" type="number" step="0.01" value="1.00">
+    </div>
+
+    <div class="fila">
+      <div><label for="n">Manning n</label><input id="n" type="number" step="0.001" value="0.015"></div>
+      <div><label for="S">Pendiente S (%)</label><input id="S" type="number" step="0.01" value="0.50"></div>
+    </div>
+
+    <div id="e-calado">
+      <label for="y">Calado y (m)</label>
+      <input id="y" type="number" step="0.01" value="0.60">
+    </div>
+    <div id="e-caudal" class="oculto">
+      <label for="Q">Caudal Q (m³/s)</label>
+      <input id="Q" type="number" step="0.01" value="2.00">
+    </div>
+
+    <div class="error" id="error"></div>
+
+    <div class="acciones">
+      <button onclick="window.print()">Imprimir / guardar informe PDF</button>
+    </div>
+    <p class="nota">Valores de n orientativos: hormigón liso 0,013–0,015 · hormigón rugoso 0,017 · PVC/PE 0,009–0,011 · tierra limpia 0,022–0,025 · escollera 0,030–0,040.</p>
+  </section>
+
+  <section class="derecha">
+    <div class="panel">
+      <h2>Resultados</h2>
+      <div class="resultados" id="resultados"></div>
+    </div>
+    <div class="graficos">
+      <div class="panel"><h2>Croquis de la sección</h2><svg id="croquis" viewBox="0 0 400 260"></svg></div>
+      <div class="panel"><h2>Curva de gasto (calado – caudal)</h2><svg id="curva" viewBox="0 0 400 260"></svg></div>
+    </div>
+    <p class="solo-informe" id="pie-informe"></p>
+  </section>
+</main>
+
+<script>
+const g = 9.81;
+let modo = 'calado';
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value);
+const f = (x, d=3) => isFinite(x) ? x.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d}) : '—';
+
+// ---------- Geometría ----------
+function geometria(sec, p, y){
+  if (sec === 'rect'){
+    const A = p.b*y, P = p.b + 2*y, T = p.b;
+    return {A, P, T};
+  }
+  if (sec === 'trap'){
+    const A = (p.b + p.z*y)*y, P = p.b + 2*y*Math.sqrt(1+p.z*p.z), T = p.b + 2*p.z*y;
+    return {A, P, T};
+  }
+  // circular
+  const yy = Math.min(Math.max(y, 1e-9), p.D);
+  const th = 2*Math.acos(1 - 2*yy/p.D);
+  const A = p.D*p.D/8*(th - Math.sin(th));
+  const P = p.D*th/2;
+  const T = p.D*Math.sin(th/2);
+  return {A, P, T};
+}
+const caudal = (sec, p, n, S, y) => {
+  const {A, P} = geometria(sec, p, y);
+  if (A <= 0 || P <= 0) return 0;
+  return (1/n)*A*Math.pow(A/P, 2/3)*Math.sqrt(S);
+};
+function biseccion(fn, a, b, it=200){
+  let fa = fn(a);
+  for (let i=0;i<it;i++){
+    const m = (a+b)/2, fm = fn(m);
+    if (fa*fm <= 0) b = m; else { a = m; fa = fm; }
+  }
+  return (a+b)/2;
+}
+function caladoNormal(sec, p, n, S, Q){
+  if (sec === 'circ'){
+    const yMax = 0.938*p.D;
+    const Qmax = caudal(sec,p,n,S,yMax);
+    if (Q > Qmax) throw new Error(`El caudal supera la capacidad máxima del conducto (${f(Qmax)} m³/s). Aumenta el diámetro o la pendiente.`);
+    return biseccion(y => caudal(sec,p,n,S,y) - Q, 1e-6, yMax);
+  }
+  let hi = 1;
+  while (caudal(sec,p,n,S,hi) < Q && hi < 1e4) hi *= 2;
+  return biseccion(y => caudal(sec,p,n,S,y) - Q, 1e-6, hi);
+}
+function caladoCritico(sec, p, Q){
+  const fn = y => { const {A,T} = geometria(sec,p,y); return Q*Q*T/(g*A*A*A) - 1; };
+  if (sec === 'circ'){
+    const hi = 0.999*p.D;
+    if (fn(hi) > 0) return NaN; // crítico fuera del conducto
+    return biseccion(fn, 1e-6, hi);
+  }
+  let hi = 1;
+  while (fn(hi) > 0 && hi < 1e4) hi *= 2;
+  return biseccion(fn, 1e-6, hi);
+}
+
+// ---------- Interfaz ----------
+document.querySelectorAll('#modo button').forEach(b => b.onclick = () => {
+  modo = b.dataset.modo;
+  document.querySelectorAll('#modo button').forEach(x => x.classList.toggle('activo', x === b));
+  $('e-calado').classList.toggle('oculto', modo !== 'calado');
+  $('e-caudal').classList.toggle('oculto', modo !== 'caudal');
+  calcular();
+});
+$('seccion').onchange = () => {
+  const s = $('seccion').value;
+  ['rect','trap','circ'].forEach(k => $('g-'+k).classList.toggle('oculto', k !== s));
+  calcular();
+};
+document.querySelectorAll('input').forEach(i => i.addEventListener('input', calcular));
+
+function leerParametros(sec){
+  if (sec === 'rect') return {b: num('b_rect')};
+  if (sec === 'trap') return {b: num('b_trap'), z: num('z_trap')};
+  return {D: num('D_circ')};
+}
+
+function calcular(){
+  $('error').textContent = '';
+  try{
+    const sec = $('seccion').value;
+    const p = leerParametros(sec);
+    const n = num('n'), S = num('S')/100;
+    for (const v of Object.values(p)) if (!(v >= 0)) throw new Error('Revisa las dimensiones de la sección.');
+    if (sec !== 'trap' && !(Object.values(p)[0] > 0)) throw new Error('Las dimensiones deben ser mayores que cero.');
+    if (sec === 'trap' && !(p.b > 0 || p.z > 0)) throw new Error('La solera o el talud deben ser mayores que cero.');
+    if (!(n > 0)) throw new Error('El coeficiente n debe ser mayor que cero.');
+    if (!(S > 0)) throw new Error('La pendiente debe ser mayor que cero.');
+
+    let y, Q;
+    if (modo === 'calado'){
+      y = num('y');
+      if (!(y > 0)) throw new Error('El calado debe ser mayor que cero.');
+      if (sec === 'circ' && y > p.D) throw new Error('El calado no puede superar el diámetro.');
+      Q = caudal(sec,p,n,S,y);
+    } else {
+      Q = num('Q');
+      if (!(Q > 0)) throw new Error('El caudal debe ser mayor que cero.');
+      y = caladoNormal(sec,p,n,S,Q);
+    }
+    const {A,P,T} = geometria(sec,p,y);
+    const R = A/P, v = Q/A;
+    const Dh = T > 0 ? A/T : Infinity;
+    const Fr = v/Math.sqrt(g*Dh);
+    const yc = caladoCritico(sec,p,Q);
+    const E = y + v*v/(2*g);
+    const regimen = !isFinite(Fr) ? '—' : Fr < 0.95 ? 'Subcrítico (lento)' : Fr > 1.05 ? 'Supercrítico (rápido)' : 'Próximo al crítico';
+    const llenado = sec === 'circ' ? y/p.D*100 : NaN;
+
+    const datos = [
+      ['Caudal Q', f(Q), 'm³/s', modo==='caudal' ? false : true],
+      ['Calado normal y', f(y), 'm', modo==='caudal'],
+      ['Velocidad v', f(v,2), 'm/s'],
+      ['Área mojada A', f(A), 'm²'],
+      ['Perímetro mojado P', f(P), 'm'],
+      ['Radio hidráulico R', f(R), 'm'],
+      ['Ancho superficial T', f(T), 'm'],
+      ['Número de Froude', f(Fr,2), ''],
+      ['Régimen', regimen, ''],
+      ['Calado crítico yc', isFinite(yc) ? f(yc) : 'fuera de sección', isFinite(yc) ? 'm' : ''],
+      ['Energía específica E', f(E), 'm'],
+    ];
+    if (sec === 'circ') datos.push(['Grado de llenado y/D', f(llenado,1), '%']);
+    $('resultados').innerHTML = datos.map(([t,val,u,dest]) =>
+      `<div class="dato${dest?' destacado':''}"><span>${t}</span><b>${val}</b> ${u}</div>`).join('');
+
+    dibujarCroquis(sec,p,y,yc);
+    dibujarCurva(sec,p,n,S,y,Q);
+    $('pie-informe').textContent = `Informe generado el ${new Date().toLocaleString('es-ES')}. Fórmula de Manning en régimen uniforme: Q = (1/n)·A·R^(2/3)·S^(1/2). Resultados orientativos.`;
+  } catch(e){
+    $('error').textContent = e.message;
+    $('resultados').innerHTML = '';
+    $('croquis').innerHTML = '';
+    $('curva').innerHTML = '';
+  }
+}
+
+// ---------- Croquis ----------
+function dibujarCroquis(sec,p,y,yc){
+  const W=400,H=260,m=40;
+  let ancho, alto, puntos;
+  if (sec === 'circ'){ ancho = p.D; alto = p.D; }
+  else {
+    alto = Math.max(y*1.35, isFinite(yc)?yc*1.15:0);
+    const z = sec==='trap' ? p.z : 0;
+    ancho = p.b + 2*z*alto;
+  }
+  const esc = Math.min((W-2*m)/ancho, (H-2*m)/alto);
+  const cx = W/2, base = H - m;
+  const X = x => cx + x*esc, Y = yv => base - yv*esc;
+  let s = '';
+  if (sec === 'circ'){
+    const r = p.D/2*esc, cy = Y(p.D/2);
+    // agua: segmento circular
+    const yy = Math.min(y, p.D);
+    const th = 2*Math.acos(1-2*yy/p.D);
+    const half = p.D/2*Math.sin(th/2);
+    const large = yy > p.D/2 ? 1 : 0;
+    s += `<path d="M ${X(-half)} ${Y(yy)} A ${r} ${r} 0 ${large} 0 ${X(half)} ${Y(yy)} Z" fill="#5aa9e6" fill-opacity=".55"/>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1d2733" stroke-width="3"/>`;
+    s += cota(X(p.D/2)+18, Y(0), Y(p.D), `D = ${f(p.D,2)} m`);
+  } else {
+    const z = sec==='trap' ? p.z : 0;
+    const xt = p.b/2 + z*alto, xa = p.b/2 + z*y;
+    s += `<polygon points="${X(-p.b/2)},${Y(0)} ${X(p.b/2)},${Y(0)} ${X(xa)},${Y(y)} ${X(-xa)},${Y(y)}" fill="#5aa9e6" fill-opacity=".55"/>`;
+    s += `<polyline points="${X(-xt)},${Y(alto)} ${X(-p.b/2)},${Y(0)} ${X(p.b/2)},${Y(0)} ${X(xt)},${Y(alto)}" fill="none" stroke="#1d2733" stroke-width="3"/>`;
+    s += `<text x="${cx}" y="${Y(0)+18}" text-anchor="middle" font-size="12" fill="#5d6b7a">b = ${f(p.b,2)} m</text>`;
+    if (z>0) s += `<text x="${X(xt)-4}" y="${Y(alto)-6}" text-anchor="end" font-size="12" fill="#5d6b7a">${f(z,1)}:1</text>`;
+  }
+  // lámina de agua y cotas
+  s += `<line x1="${m-10}" x2="${W-m+10}" y1="${Y(y)}" y2="${Y(y)}" stroke="#1f6feb" stroke-width="1.5"/>`;
+  s += `<text x="${m-8}" y="${Y(y)-5}" font-size="12" fill="#1f6feb">y = ${f(y,3)} m</text>`;
+  if (isFinite(yc)){
+    s += `<line x1="${m-10}" x2="${W-m+10}" y1="${Y(yc)}" y2="${Y(yc)}" stroke="#c62828" stroke-width="1.2" stroke-dasharray="6 4"/>`;
+    s += `<text x="${m-8}" y="${Y(yc)+(yc<y?14:-5)+(Math.abs(yc-y)*esc<16 && yc>=y ? -12 : 0)}" font-size="12" fill="#c62828">yc = ${f(yc,3)} m</text>`;
+  }
+  $('croquis').innerHTML = s;
+}
+function cota(x,y1,y2,txt){
+  return `<line x1="${x}" x2="${x}" y1="${y1}" y2="${y2}" stroke="#5d6b7a"/>
+  <line x1="${x-5}" x2="${x+5}" y1="${y1}" y2="${y1}" stroke="#5d6b7a"/>
+  <line x1="${x-5}" x2="${x+5}" y1="${y2}" y2="${y2}" stroke="#5d6b7a"/>
+  <text x="${x+6}" y="${(y1+y2)/2}" font-size="12" fill="#5d6b7a" transform="rotate(-90 ${x+6} ${(y1+y2)/2})" text-anchor="middle" dy="10">${txt}</text>`;
+}
+
+// ---------- Curva de gasto ----------
+function dibujarCurva(sec,p,n,S,y,Q){
+  const W=400,H=260,ml=52,mr=16,mt=14,mb=40;
+  const yMax = sec==='circ' ? p.D : y*1.8;
+  const pts = [];
+  for (let i=1;i<=80;i++){ const yy = yMax*i/80; pts.push([caudal(sec,p,n,S,yy), yy]); }
+  const QMax = Math.max(...pts.map(q=>q[0]), Q)*1.05;
+  const X = q => ml + q/QMax*(W-ml-mr), Y = yy => H-mb - yy/yMax*(H-mt-mb);
+  let s = '';
+  for (let i=0;i<=4;i++){
+    const qv = QMax*i/4, yv = yMax*i/4;
+    s += `<line x1="${X(qv)}" x2="${X(qv)}" y1="${mt}" y2="${H-mb}" stroke="#eef1f5"/>`;
+    s += `<line x1="${ml}" x2="${W-mr}" y1="${Y(yv)}" y2="${Y(yv)}" stroke="#eef1f5"/>`;
+    s += `<text x="${X(qv)}" y="${H-mb+15}" font-size="11" text-anchor="middle" fill="#5d6b7a">${f(qv,2)}</text>`;
+    s += `<text x="${ml-6}" y="${Y(yv)+4}" font-size="11" text-anchor="end" fill="#5d6b7a">${f(yv,2)}</text>`;
+  }
+  s += `<line x1="${ml}" x2="${W-mr}" y1="${H-mb}" y2="${H-mb}" stroke="#1d2733"/>`;
+  s += `<line x1="${ml}" x2="${ml}" y1="${mt}" y2="${H-mb}" stroke="#1d2733"/>`;
+  s += `<polyline fill="none" stroke="#1f6feb" stroke-width="2.5" points="${[[0,0],...pts].map(([q,yy])=>X(q)+','+Y(yy)).join(' ')}"/>`;
+  s += `<circle cx="${X(Q)}" cy="${Y(y)}" r="5" fill="#c62828"/>`;
+  s += `<text x="${(ml+W-mr)/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="#1d2733">Caudal Q (m³/s)</text>`;
+  s += `<text x="13" y="${(mt+H-mb)/2}" font-size="12" text-anchor="middle" fill="#1d2733" transform="rotate(-90 13 ${(mt+H-mb)/2})">Calado y (m)</text>`;
+  $('curva').innerHTML = s;
+}
+
+calcular();
+</script>
+</body>
+</html>

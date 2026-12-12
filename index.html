@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herramientas de Ingeniería Civil</title>
+<meta name="description" content="Calculadoras y aplicaciones gratuitas de ingeniería civil: hidráulica, estructuras, geotecnia, firmes y topografía.">
+<style>
+  :root{
+    --fondo:#f4f6f8; --panel:#ffffff; --texto:#1d2733; --suave:#5d6b7a;
+    --linea:#dde3ea; --acento:#1f6feb; --acento-suave:#e8f0fe; --aviso:#b26a00; --aviso-suave:#fff4e0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto)}
+  header{background:#14233a;color:#fff;padding:28px 20px 22px}
+  .contenedor{max-width:1100px;margin:0 auto}
+  header h1{margin:0 0 6px;font-size:1.7rem;font-weight:650;letter-spacing:-.01em}
+  header p{margin:0;color:#b9c6d6}
+  .barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:22px 0 14px}
+  nav.pestanas{display:flex;flex-wrap:wrap;gap:6px}
+  nav.pestanas button{border:1px solid var(--linea);background:var(--panel);color:var(--texto);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:.92rem}
+  nav.pestanas button:hover{border-color:var(--acento)}
+  nav.pestanas button.activa{background:var(--acento);border-color:var(--acento);color:#fff}
+  input[type=search]{padding:9px 12px;border:1px solid var(--linea);border-radius:8px;min-width:220px;font-size:.95rem}
+  main{padding:0 20px 40px}
+  .rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .tarjeta{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:16px;text-decoration:none;color:inherit;transition:border-color .15s, box-shadow .15s}
+  a.tarjeta:hover{border-color:var(--acento);box-shadow:0 2px 10px rgba(20,35,58,.08)}
+  .tarjeta h3{margin:0;font-size:1.05rem}
+  .tarjeta p{margin:0;color:var(--suave);font-size:.92rem;line-height:1.4;flex:1}
+  .etiquetas{display:flex;gap:6px;flex-wrap:wrap}
+  .etiqueta{font-size:.75rem;padding:3px 8px;border-radius:999px;background:var(--acento-suave);color:var(--acento)}
+  .etiqueta.desarrollo{background:var(--aviso-suave);color:var(--aviso)}
+  .tarjeta.inactiva{opacity:.75}
+  .vacio{color:var(--suave);padding:30px 0}
+  footer{color:var(--suave);font-size:.85rem;text-align:center;padding:20px;border-top:1px solid var(--linea)}
+</style>
+</head>
+<body>
+<header>
+  <div class="contenedor">
+    <h1>Herramientas de Ingeniería Civil</h1>
+    <p>Calculadoras y aplicaciones gratuitas para el día a día del proyecto y la obra.</p>
+  </div>
+</header>
+
+<main class="contenedor">
+  <div class="barra">
+    <nav class="pestanas" id="pestanas" aria-label="Temáticas"></nav>
+    <input type="search" id="buscador" placeholder="Buscar herramienta…" aria-label="Buscar herramienta">
+  </div>
+  <div class="rejilla" id="rejilla"></div>
+</main>
+
+<footer>
+  Los resultados son orientativos y deben ser verificados por un técnico competente.
+</footer>
+
+<script src="herramientas.js"></script>
+<script>
+  const pestanasEl = document.getElementById('pestanas');
+  const rejillaEl = document.getElementById('rejilla');
+  const buscadorEl = document.getElementById('buscador');
+  let activa = 'Todas';
+
+  function pintarPestanas(){
+    const temas = ['Todas', ...TEMATICAS];
+    pestanasEl.innerHTML = '';
+    temas.forEach(t => {
+      const b = document.createElement('button');
+      b.textContent = t;
+      if (t === activa) b.className = 'activa';
+      b.onclick = () => { activa = t; pintarPestanas(); pintarTarjetas(); };
+      pestanasEl.appendChild(b);
+    });
+  }
+
+  function pintarTarjetas(){
+    const q = buscadorEl.value.trim().toLowerCase();
+    const lista = HERRAMIENTAS.filter(h =>
+      (activa === 'Todas' || h.tematica === activa) &&
+      (!q || (h.titulo + ' ' + h.descripcion + ' ' + h.tematica).toLowerCase().includes(q))
+    );
+    rejillaEl.innerHTML = '';
+    if (!lista.length){
+      rejillaEl.innerHTML = '<p class="vacio">Todavía no hay herramientas en esta sección.</p>';
+      return;
+    }
+    lista.forEach(h => {
+      const enDesarrollo = h.estado === 'desarrollo';
+      const el = document.createElement(enDesarrollo ? 'div' : 'a');
+      el.className = 'tarjeta' + (enDesarrollo ? ' inactiva' : '');
+      if (!enDesarrollo) el.href = h.archivo;
+      el.innerHTML = `
+        <h3></h3><p></p>
+        <div class="etiquetas">
+          <span class="etiqueta"></span>
+          ${enDesarrollo ? '<span class="etiqueta desarrollo">En desarrollo</span>' : ''}
+        </div>`;
+      el.querySelector('h3').textContent = h.titulo;
+      el.querySelector('p').textContent = h.descripcion;
+      el.querySelector('.etiqueta').textContent = h.tematica;
+      rejillaEl.appendChild(el);
+    });
+  }
+
+  buscadorEl.addEventListener('input', pintarTarjetas);
+  pintarPestanas();
+  pintarTarjetas();
+</script>
+</body>
+</html>
