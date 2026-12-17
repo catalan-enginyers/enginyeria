@@ -11,6 +11,7 @@ herramientas/       Una página HTML por calculadora
   canal.html        Cálculo de canales (Manning)
   caudales-temez.html  Caudales de cuenca por Témez (mapa ICGC, MDT, SIOSE, lluvias ACA)
   viga-continua.html   Vigas continuas
+  clasificacion-contratista.html  Clasificación del contratista (LCSP / RGLCAP), ES / CA
 .nojekyll           Indica a GitHub Pages que publique los archivos tal cual
 ```
 
@@ -20,4 +21,4 @@ herramientas/       Una página HTML por calculadora
 2. Añade su ficha en `herramientas.js` (copia un bloque y cambia los datos).
 3. En unos minutos aparece en la web.
 
-Temáticas disponibles: Hidráulica, Estructuras, Geotecnia, Firmes y viales, Topografía, Utilidades.
+Temáticas disponibles: Hidráulica, Estructuras, Geotecnia, Firmes y viales, Topografía, Contratación, Utilidades.

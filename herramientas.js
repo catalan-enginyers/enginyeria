@@ -12,6 +12,7 @@ const TEMATICAS = [
   "Geotecnia",
   "Firmes y viales",
   "Topografía",
+  "Contratación",
   "Utilidades"
 ];
 
@@ -42,6 +43,13 @@ const HERRAMIENTAS = [
     descripcion: "Hasta 5 apoyos, voladizos en los extremos y perfil distinto en cada tramo. Envolventes con alternancia de sobrecargas, comprobaciones de resistencia y flecha, e informe imprimible.",
     tematica: "Estructuras",
     archivo: "herramientas/viga-continua.html",
+    estado: "activa"
+  },
+  {
+    titulo: "Clasificación del contratista",
+    descripcion: "Contratos de obras (LCSP y RGLCAP): introduce el plazo y el importe de cada parte con su subgrupo y obtén los subgrupos exigibles (> 20 %) y su categoría, con gráficos y texto para el pliego. En castellano y catalán.",
+    tematica: "Contratación",
+    archivo: "herramientas/clasificacion-contratista.html",
     estado: "activa"
   }
 ];

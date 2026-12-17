@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clasificación del contratista</title>
+<meta name="description" content="Calculadora de la clasificación exigible al contratista en contratos de obras públicas (LCSP y RGLCAP): subgrupos que superan el 20 % y su categoría. En castellano y catalán.">
+<style>
+  :root{--fondo:#f4f6f8;--panel:#fff;--texto:#1d2733;--suave:#5d6b7a;--linea:#dde3ea;--acento:#1f6feb;--acento-suave:#e8f0fe;--rojo:#d1242f;--gris:#b8c2cc;--ok:#1a7f37;--ok-suave:#e6f4ea;--aviso:#b26a00;--aviso-suave:#fff4e0}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.45}
+  .contenedor{max-width:1180px;margin:0 auto}
+  button,input,select{font:inherit;color:inherit}
+  :focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+
+  header{background:#14233a;color:#fff;padding:14px 20px 18px}
+  .cab{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .volver{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:1px solid #3a4d68;border-radius:8px;color:#fff;text-decoration:none;font-size:.92rem}
+  .volver:hover{background:#1f3352}
+  .idioma{display:inline-flex;border:1px solid #3a4d68;border-radius:8px;overflow:hidden}
+  .idioma button{min-height:40px;min-width:52px;border:0;background:transparent;color:#b9c6d6;cursor:pointer;font-weight:600;font-size:.9rem}
+  .idioma button[aria-pressed=true]{background:#fff;color:#14233a}
+  header h1{margin:14px 0 2px;font-size:clamp(1.35rem,3vw,1.8rem);font-weight:650;letter-spacing:-.01em}
+  header p{margin:0;color:#b9c6d6;font-size:.95rem}
+
+  main{padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:16px;align-items:start}
+  @media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+  .panel{background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:16px}
+  .panel h2{font-size:1.02rem;margin:0 0 4px}
+  .panel .sub{margin:0 0 12px;color:var(--suave);font-size:.85rem}
+  .col{display:flex;flex-direction:column;gap:16px}
+  label{display:block;font-size:.83rem;color:var(--suave);margin:0 0 4px}
+  input,select{width:100%;padding:9px 10px;min-height:42px;border:1px solid var(--linea);border-radius:8px;font-size:16px;background:#fff}
+  .campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+  .campos .todo{grid-column:1/-1}
+  .ayuda{font-size:.78rem;color:var(--suave);margin-top:3px}
+  .oculto{display:none!important}
+
+  .parte{border:1px solid var(--linea);border-radius:10px;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:end;margin-bottom:8px}
+  .parte .d,.parte .s{grid-column:1/-1}
+  .parte .quitar{min-height:42px;border:1px solid var(--linea);background:#fff;border-radius:8px;cursor:pointer;font-size:1.2rem;color:var(--suave)}
+  .parte .quitar:hover{border-color:var(--rojo);color:var(--rojo)}
+  .acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .btn{min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid var(--linea);background:#fff;cursor:pointer;font-size:.9rem}
+  .btn:hover{border-color:var(--acento)}
+  .btn.pri{background:var(--acento);border-color:var(--acento);color:#fff}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .kpi{border:1px solid var(--linea);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+  .kpi span{font-size:.8rem;color:var(--suave)}
+  .kpi b{font-size:1.45rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
+  .kpi small{font-size:.76rem;color:var(--suave)}
+  .kpi.si{border-color:var(--rojo);background:#fdf0f1}
+  .kpi.si b{color:var(--rojo)}
+  .kpi.no{border-color:var(--ok);background:var(--ok-suave)}
+  .kpi.no b{color:var(--ok)}
+  .kpi .cat{font-size:2rem}
+  .aviso{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--aviso-suave);color:var(--aviso);font-size:.88rem}
+
+  .barras{display:grid;gap:10px}
+  .barra{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 58px;gap:10px;align-items:center}
+  .barra .nom{font-size:.85rem;line-height:1.25}
+  .barra .nom b{display:block}
+  .barra .nom small{color:var(--suave)}
+  .pista{position:relative;height:22px;background:#eef1f4;border-radius:4px}
+  .pista i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--gris)}
+  .barra.on .pista i{background:var(--acento)}
+  .pista .umbral{position:absolute;left:20%;top:-5px;bottom:-5px;border-left:2px dashed var(--rojo)}
+  .barra .pc{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;font-size:.9rem}
+  .barra.on .pc{color:var(--acento)}
+  .leyenda{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:.8rem;color:var(--suave)}
+  .leyenda span{display:inline-flex;align-items:center;gap:6px}
+  .leyenda i{display:inline-block;width:14px;height:10px;border-radius:2px}
+  @media (max-width:560px){.barra{grid-template-columns:minmax(0,1fr) 52px}.barra .nom{grid-column:1/-1}}
+
+  .escala{position:relative}
+  .bandas{display:flex;margin-left:var(--eti);border-bottom:1px solid var(--linea)}
+  .bandas div{text-align:center;font-size:.75rem;color:var(--suave);padding:4px 2px;border-left:1px solid var(--linea)}
+  .bandas div b{display:block;font-size:.95rem;color:var(--texto)}
+  .bandas div:nth-child(odd){background:#f7f9fb}
+  .carril{display:grid;grid-template-columns:var(--eti) minmax(0,1fr);align-items:center;min-height:40px;border-bottom:1px solid #eef1f4}
+  .carril .nom{font-size:.82rem;padding-right:8px;line-height:1.2}
+  .carril .zona{position:relative;height:40px;background:repeating-linear-gradient(90deg,transparent 0,transparent 0)}
+  .carril .zona .lin{position:absolute;top:0;bottom:0;border-left:1px solid #eef1f4}
+  .punto{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--acento);border:2px solid #fff;box-shadow:0 0 0 1px var(--acento)}
+  .carril.global .punto{background:#14233a;box-shadow:0 0 0 1px #14233a;border-radius:2px}
+  .punto em{position:absolute;top:-1px;left:16px;white-space:nowrap;font-style:normal;font-size:.75rem;font-weight:600;color:var(--texto);background:#fffc;padding:0 3px;border-radius:3px}
+  .punto.izq em{left:auto;right:16px}
+  .ejes{display:flex;justify-content:space-between;margin-left:var(--eti);font-size:.72rem;color:var(--suave);padding-top:4px;position:relative;height:18px}
+  .ejes span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+  .escala{--eti:150px}
+  @media (max-width:560px){.escala{--eti:70px}.ejes{display:none}.bandas div{font-size:0}.bandas div b{font-size:.85rem}}
+
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+  th{text-align:left;font-size:.78rem;color:var(--suave);font-weight:600;border-bottom:2px solid var(--linea);padding:8px 10px 8px 0}
+  td{border-bottom:1px solid var(--linea);padding:10px 10px 10px 0;vertical-align:top}
+  th.n,td.n{text-align:right}
+  tr.on td{font-weight:600}
+  .chip{display:inline-block;font-size:.75rem;padding:2px 9px;border-radius:999px;background:#eef1f4;color:var(--suave);font-weight:600}
+  tr.on .chip{background:var(--acento-suave);color:var(--acento)}
+  td small{display:block;color:var(--suave);font-weight:400}
+  @media (max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--linea)}.stack td{border:0;padding:3px 0 3px 9em;text-align:left!important}.stack td::before{content:attr(data-l);float:left;width:8.5em;margin-left:-9em;color:var(--suave);font-size:.8rem;font-weight:400}}
+
+  .texto{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid var(--acento);background:#f3f7ff;border-radius:10px;padding:12px 14px}
+  .texto p{margin:0;flex:1 1 300px;font-weight:600}
+
+  .norma{grid-column:1/-1}
+  .norma .dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  @media (max-width:760px){.norma .dos{grid-template-columns:minmax(0,1fr)}}
+  .norma ul{margin:0;padding-left:18px;font-size:.9rem}
+  .norma li{margin-bottom:6px}
+  .norma table td{padding:6px 10px 6px 0}
+  footer{color:var(--suave);font-size:.82rem;text-align:center;padding:18px;border-top:1px solid var(--linea)}
+  @media print{header .cab,.entrada,.acciones,#copiar,#imprimir{display:none!important}main{grid-template-columns:1fr}body{background:#fff}.panel{border:0;padding:6px 0}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="contenedor">
+    <div class="cab">
+      <a class="volver" href="../index.html" data-t="volver">← Volver a herramientas</a>
+      <div class="idioma" role="group" aria-label="Idioma / Idioma">
+        <button type="button" data-lang="es" aria-pressed="true">ES</button>
+        <button type="button" data-lang="ca" aria-pressed="false">CA</button>
+      </div>
+    </div>
+    <h1 data-t="titulo">Clasificación del contratista</h1>
+    <p data-t="subtitulo">Contratos de obras · LCSP y RGLCAP</p>
+  </div>
+</header>
+
+<main class="contenedor">
+  <div class="col entrada">
+    <section class="panel">
+      <h2 data-t="datos">Datos del contrato</h2>
+      <p class="sub" data-t="datosSub">Plazo y forma en que introduces los importes.</p>
+      <div class="campos">
+        <div><label for="plazo" data-t="plazo">Plazo de ejecución (meses)</label><input id="plazo" type="number" min="1" step="1" inputmode="numeric"></div>
+        <div><label for="base" data-t="base">Los importes son</label>
+          <select id="base"><option value="pbl" data-t="optPbl">Base de licitación sin IVA</option><option value="pem" data-t="optPem">PEM (se aplican GG y BI)</option></select></div>
+        <div class="soloPem"><label for="gg" data-t="gg">Gastos generales (%)</label><input id="gg" type="number" min="0" step="0.5" inputmode="decimal"></div>
+        <div class="soloPem"><label for="bi" data-t="bi">Beneficio industrial (%)</label><input id="bi" type="number" min="0" step="0.5" inputmode="decimal"></div>
+        <div class="todo"><label for="mods" data-t="mods">Otros conceptos del valor estimado sin IVA (€)</label><input id="mods" type="number" min="0" step="0.01" inputmode="decimal"><div class="ayuda" data-t="modsAyuda">Modificaciones previstas, primas, etc. Cuentan para el valor estimado, no para el reparto.</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 data-t="partes">Partes de obra</h2>
+      <p class="sub" data-t="partesSub">Una fila por parte. Las filas con el mismo subgrupo se suman.</p>
+      <div id="partes"></div>
+      <div class="acciones">
+        <button class="btn pri" id="anadir" type="button" data-t="anadir">+ Añadir parte</button>
+        <button class="btn" id="ejemplo" type="button" data-t="ejemplo">Cargar ejemplo</button>
+        <button class="btn" id="vaciar" type="button" data-t="vaciar">Vaciar</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="panel">
+      <h2 data-t="resultado">Resultado</h2>
+      <p class="sub" id="resSub"></p>
+      <div class="kpis">
+        <div class="kpi" id="kCla"><span data-t="kCla">Clasificación</span><b id="vCla">—</b><small id="sCla"></small></div>
+        <div class="kpi"><span data-t="kVe">Valor estimado</span><b id="vVe">—</b><small data-t="kVeS">Sin IVA</small></div>
+        <div class="kpi"><span data-t="kRef">Cuantía de referencia</span><b id="vRef">—</b><small id="sRef"></small></div>
+        <div class="kpi"><span data-t="kCat">Categoría global</span><b class="cat" id="vCat">—</b><small id="sCat"></small></div>
+      </div>
+      <div id="avisos"></div>
+    </section>
+
+    <section class="panel">
+      <h2 data-t="reparto">Reparto por subgrupo</h2>
+      <p class="sub" data-t="repartoSub">Se exigen los subgrupos que superan el 20 % del total.</p>
+      <div class="barras" id="barras"></div>
+      <div class="leyenda">
+        <span><i style="background:var(--acento)"></i><b data-t="legExig">Exigible (&gt; 20 %)</b></span>
+        <span><i style="background:var(--gris)"></i><b data-t="legNo">No exigible</b></span>
+        <span><i style="border-left:2px dashed var(--rojo);width:2px;height:14px;border-radius:0"></i><b data-t="legUmbral">Umbral del 20 %</b></span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 data-t="escala">Categoría de cada subgrupo</h2>
+      <p class="sub" data-t="escalaSub">Posición de cada cuantía en las categorías del art. 26 RGLCAP (escala logarítmica).</p>
+      <div class="escala" id="escala"></div>
+    </section>
+
+    <section class="panel">
+      <h2 data-t="detalle">Detalle y texto para el pliego</h2>
+      <div class="scroll">
+        <table class="stack" id="tabla">
+          <thead><tr><th data-t="thSub">Subgrupo</th><th class="n" data-t="thImp">Importe (€)</th><th class="n" data-t="thPc">% del total</th><th class="n" data-t="thCua">Cuantía para categoría (€)</th><th class="n" data-t="thCat">Categoría</th><th data-t="thExi">Exigible</th></tr></thead>
+          <tbody id="cuerpo"></tbody>
+        </table>
+      </div>
+      <div class="texto" style="margin-top:14px">
+        <p id="texto">—</p>
+        <button class="btn pri" id="copiar" type="button" data-t="copiar">Copiar texto</button>
+        <button class="btn" id="imprimir" type="button" data-t="imprimir">Imprimir</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel norma">
+    <div class="dos">
+      <div>
+        <h2 data-t="criterios">Criterios aplicados</h2>
+        <ul>
+          <li data-t="c1">La clasificación es obligatoria si el valor estimado es igual o superior a 500.000 € (art. 77.1.a LCSP). Por debajo, el pliego puede admitirla como alternativa a la solvencia.</li>
+          <li data-t="c2">Se exigen los subgrupos de las partes que superan el 20 % del total (art. 36 RGLCAP). Como norma general, no más de cuatro.</li>
+          <li data-t="c3">La categoría se fija con el importe si el plazo es de 12 meses o menos, y con el valor medio anual (importe × 12 / plazo) si es mayor (art. 26 RGLCAP, redacción del RD 773/2015).</li>
+          <li data-t="c4">Resultado orientativo: el órgano de contratación fija la clasificación en el pliego.</li>
+        </ul>
+      </div>
+      <div>
+        <h2 data-t="categorias">Categorías (art. 26 RGLCAP)</h2>
+        <table><tbody id="tablaCat"></tbody></table>
+      </div>
+    </div>
+  </section>
+</main>
+<footer data-t="pie">Herramienta gratuita. Comprueba siempre el resultado con la normativa vigente.</footer>
+
+<script>
+{
+const T={
+es:{volver:'← Volver a herramientas',titulo:'Clasificación del contratista',subtitulo:'Contratos de obras · LCSP y RGLCAP',datos:'Datos del contrato',datosSub:'Plazo y forma en que introduces los importes.',plazo:'Plazo de ejecución (meses)',base:'Los importes son',optPbl:'Base de licitación sin IVA',optPem:'PEM (se aplican GG y BI)',gg:'Gastos generales (%)',bi:'Beneficio industrial (%)',mods:'Otros conceptos del valor estimado sin IVA (€)',modsAyuda:'Modificaciones previstas, primas, etc. Cuentan para el valor estimado, no para el reparto.',partes:'Partes de obra',partesSub:'Una fila por parte. Las filas con el mismo subgrupo se suman.',desc:'Descripción',subg:'Subgrupo',imp:'Importe (€)',quitar:'Quitar parte',anadir:'+ Añadir parte',ejemplo:'Cargar ejemplo',vaciar:'Vaciar',resultado:'Resultado',kCla:'Clasificación',kVe:'Valor estimado',kVeS:'Sin IVA',kRef:'Cuantía de referencia',kCat:'Categoría global',si:'Obligatoria',no:'No obligatoria',sSi:'Valor estimado ≥ 500.000 €',sNo:'Valor estimado < 500.000 €',refA:'Importe íntegro (plazo ≤ 12 meses)',refB:'Valor medio anual (plazo > 12 meses)',catRango:'Rango',reparto:'Reparto por subgrupo',repartoSub:'Se exigen los subgrupos que superan el 20 % del total.',legExig:'Exigible (> 20 %)',legNo:'No exigible',legUmbral:'Umbral del 20 %',escala:'Categoría de cada subgrupo',escalaSub:'Posición de cada cuantía en las categorías del art. 26 RGLCAP (escala logarítmica).',global:'Contrato (global)',detalle:'Detalle y texto para el pliego',thSub:'Subgrupo',thImp:'Importe (€)',thPc:'% del total',thCua:'Cuantía para categoría (€)',thCat:'Categoría',thExi:'Exigible',sí:'Sí',nob:'No',copiar:'Copiar texto',copiado:'Copiado',copiaErr:'No se pudo copiar',imprimir:'Imprimir',criterios:'Criterios aplicados',c1:'La clasificación es obligatoria si el valor estimado es igual o superior a 500.000 € (art. 77.1.a LCSP). Por debajo, el pliego puede admitirla como alternativa a la solvencia.',c2:'Se exigen los subgrupos de las partes que superan el 20 % del total (art. 36 RGLCAP). Como norma general, no más de cuatro.',c3:'La categoría se fija con el importe si el plazo es de 12 meses o menos, y con el valor medio anual (importe × 12 / plazo) si es mayor (art. 26 RGLCAP, redacción del RD 773/2015).',c4:'Resultado orientativo: el órgano de contratación fija la clasificación en el pliego.',categorias:'Categorías (art. 26 RGLCAP)',hasta:'hasta',de:'de',a:'a',mas:'más de',pie:'Herramienta gratuita. Comprueba siempre el resultado con la normativa vigente.',vacio:'Introduce al menos un importe.',sinFilas:'Sin importes.',txtExig:'Clasificación exigida: ',txtOri:'Clasificación orientativa (no obligatoria): ',grupo:'Grupo',subgrupo:'Subgrupo',categoria:'Categoría',avNinguna:'Ninguna parte supera el 20 %: valora exigir el subgrupo principal o el grupo general.',avCuatro:'Más de cuatro subgrupos superan el 20 %: como norma general no se exigen más de cuatro. Revisa el reparto.',resSubA:'Plazo de {p} meses: la categoría se fija con el importe de cada parte.',resSubB:'Plazo de {p} meses: la categoría se fija con el valor medio anual.',ejD:['Estabilización de taludes (bulones, malla, drenaje)','Nueva pasarela metálica','Urbanización y reposiciones']},
+ca:{volver:'← Tornar a les eines',titulo:'Classificació del contractista',subtitulo:"Contractes d'obres · LCSP i RGLCAP",datos:'Dades del contracte',datosSub:'Termini i forma en què introdueixes els imports.',plazo:"Termini d'execució (mesos)",base:'Els imports són',optPbl:'Pressupost base de licitació sense IVA',optPem:"PEM (s'apliquen DG i BI)",gg:'Despeses generals (%)',bi:'Benefici industrial (%)',mods:'Altres conceptes del valor estimat sense IVA (€)',modsAyuda:'Modificacions previstes, primes, etc. Compten per al valor estimat, no per al repartiment.',partes:"Parts d'obra",partesSub:'Una fila per part. Les files amb el mateix subgrup se sumen.',desc:'Descripció',subg:'Subgrup',imp:'Import (€)',quitar:'Treure part',anadir:'+ Afegir part',ejemplo:'Carregar exemple',vaciar:'Buidar',resultado:'Resultat',kCla:'Classificació',kVe:'Valor estimat',kVeS:'Sense IVA',kRef:'Quantia de referència',kCat:'Categoria global',si:'Obligatòria',no:'No obligatòria',sSi:'Valor estimat ≥ 500.000 €',sNo:'Valor estimat < 500.000 €',refA:'Import íntegre (termini ≤ 12 mesos)',refB:'Valor mitjà anual (termini > 12 mesos)',catRango:'Rang',reparto:'Repartiment per subgrup',repartoSub:"S'exigeixen els subgrups que superen el 20 % del total.",legExig:'Exigible (> 20 %)',legNo:'No exigible',legUmbral:'Llindar del 20 %',escala:'Categoria de cada subgrup',escalaSub:"Posició de cada quantia en les categories de l'art. 26 RGLCAP (escala logarítmica).",global:'Contracte (global)',detalle:'Detall i text per al plec',thSub:'Subgrup',thImp:'Import (€)',thPc:'% del total',thCua:'Quantia per a categoria (€)',thCat:'Categoria',thExi:'Exigible',sí:'Sí',nob:'No',copiar:'Copiar text',copiado:'Copiat',copiaErr:"No s'ha pogut copiar",imprimir:'Imprimir',criterios:'Criteris aplicats',c1:'La classificació és obligatòria si el valor estimat és igual o superior a 500.000 € (art. 77.1.a LCSP). Per sota, el plec la pot admetre com a alternativa a la solvència.',c2:"S'exigeixen els subgrups de les parts que superen el 20 % del total (art. 36 RGLCAP). Com a norma general, no més de quatre.",c3:"La categoria es fixa amb l'import si el termini és de 12 mesos o menys, i amb el valor mitjà anual (import × 12 / termini) si és més llarg (art. 26 RGLCAP, redacció del RD 773/2015).",c4:"Resultat orientatiu: l'òrgan de contractació fixa la classificació al plec.",categorias:'Categories (art. 26 RGLCAP)',hasta:'fins a',de:'de',a:'a',mas:'més de',pie:'Eina gratuïta. Comprova sempre el resultat amb la normativa vigent.',vacio:'Introdueix almenys un import.',sinFilas:'Sense imports.',txtExig:'Classificació exigida: ',txtOri:'Classificació orientativa (no obligatòria): ',grupo:'Grup',subgrupo:'Subgrup',categoria:'Categoria',avNinguna:"Cap part supera el 20 %: valora exigir el subgrup principal o el grup general.",avCuatro:"Més de quatre subgrups superen el 20 %: com a norma general no se n'exigeixen més de quatre. Revisa el repartiment.",resSubA:"Termini de {p} mesos: la categoria es fixa amb l'import de cada part.",resSubB:'Termini de {p} mesos: la categoria es fixa amb el valor mitjà anual.',ejD:['Estabilització de talussos (bulons, malla, drenatge)','Nova passarel·la metàl·lica','Urbanització i reposicions']}
+};
+const G={
+A:{es:['Movimiento de tierras y perforaciones',['Desmontes y vaciados','Explanaciones','Canteras','Pozos y galerías','Túneles']],ca:['Moviment de terres i perforacions',['Desmunts i buidats','Explanacions','Pedreres','Pous i galeries','Túnels']]},
+B:{es:['Puentes, viaductos y grandes estructuras',['De fábrica u hormigón en masa','De hormigón armado','De hormigón pretensado','Metálicos']],ca:['Ponts, viaductes i grans estructures',['De fàbrica o formigó en massa','De formigó armat','De formigó pretesat','Metàl·lics']]},
+C:{es:['Edificaciones',['Demoliciones','Estructuras de fábrica u hormigón','Estructuras metálicas','Albañilería, revocos y revestidos','Cantería y marmolería','Pavimentos, solados y alicatados','Aislamientos e impermeabilizaciones','Carpintería de madera','Carpintería metálica']],ca:['Edificacions',['Demolicions','Estructures de fàbrica o formigó','Estructures metàl·liques','Paleteria, arrebossats i revestiments','Picapedreria i marbreria','Paviments, soleres i enrajolats','Aïllaments i impermeabilitzacions','Fusteria de fusta','Fusteria metàl·lica']]},
+D:{es:['Ferrocarriles',['Tendido de vías','Elevados sobre carril o cable','Señalizaciones y enclavamientos','Electrificación de ferrocarriles','Obras de ferrocarriles sin cualificación específica']],ca:['Ferrocarrils',['Estesa de vies','Elevats sobre carril o cable','Senyalitzacions i enclavaments','Electrificació de ferrocarrils','Obres de ferrocarrils sense qualificació específica']]},
+E:{es:['Hidráulicas',['Abastecimientos y saneamientos','Presas','Canales','Acequias y desagües','Defensas de márgenes y encauzamientos','Conducciones con tubería de presión de gran diámetro','Obras hidráulicas sin cualificación específica']],ca:['Hidràuliques',['Abastaments i sanejaments','Preses','Canals','Séquies i desguassos','Defenses de marges i canalitzacions','Conduccions amb canonada de pressió de gran diàmetre','Obres hidràuliques sense qualificació específica']]},
+F:{es:['Marítimas',['Dragados','Escolleras','Con bloques de hormigón','Con cajones de hormigón armado','Con pilotes y tablestacas','Faros, radiofaros y señalizaciones marítimas','Obras marítimas sin cualificación específica','Emisarios submarinos']],ca:['Marítimes',['Dragatges','Esculleres','Amb blocs de formigó','Amb calaixos de formigó armat','Amb pilots i tablestaques','Fars, radiofars i senyalitzacions marítimes','Obres marítimes sense qualificació específica','Emissaris submarins']]},
+G:{es:['Viales y pistas',['Autopistas, autovías','Pistas de aterrizaje','Con firmes de hormigón hidráulico','Con firmes de mezclas bituminosas','Señalizaciones y balizamientos viales','Obras viales sin cualificación específica']],ca:['Vials i pistes',['Autopistes, autovies',"Pistes d'aterratge",'Amb ferms de formigó hidràulic','Amb ferms de mescles bituminoses','Senyalitzacions i abalisaments vials','Obres vials sense qualificació específica']]},
+H:{es:['Transportes de productos petrolíferos y gaseosos',['Oleoductos','Gasoductos']],ca:['Transport de productes petrolífers i gasosos',['Oleoductes','Gasoductes']]},
+I:{es:['Instalaciones eléctricas',['Alumbrados, iluminaciones y balizamientos luminosos','Centrales de producción de energía','Líneas eléctricas de transporte','Subestaciones','Centros de transformación y distribución en alta tensión','Distribución en baja tensión','Telecomunicaciones e instalaciones radioeléctricas','Instalaciones electrónicas','Instalaciones eléctricas sin cualificación específica']],ca:['Instal·lacions elèctriques',['Enllumenats, il·luminacions i abalisaments lluminosos',"Centrals de producció d'energia",'Línies elèctriques de transport','Subestacions','Centres de transformació i distribució en alta tensió','Distribució en baixa tensió','Telecomunicacions i instal·lacions radioelèctriques','Instal·lacions electròniques','Instal·lacions elèctriques sense qualificació específica']]},
+J:{es:['Instalaciones mecánicas',['Elevadoras o transportadoras','De ventilación, calefacción y climatización','Frigoríficas','De fontanería y sanitarias','Instalaciones mecánicas sin cualificación específica']],ca:['Instal·lacions mecàniques',['Elevadores o transportadores','De ventilació, calefacció i climatització','Frigorífiques','De lampisteria i sanitàries','Instal·lacions mecàniques sense qualificació específica']]},
+K:{es:['Especiales',['Cimentaciones especiales','Sondeos, inyecciones y pilotajes','Tablestacados','Pinturas y metalizaciones','Ornamentaciones y decoraciones','Jardinería y plantaciones','Restauración de bienes inmuebles histórico-artísticos','Estaciones de tratamiento de aguas','Instalaciones contra incendios']],ca:['Especials',['Fonamentacions especials','Sondatges, injeccions i pilotatges','Tablestacats','Pintures i metal·litzacions','Ornamentacions i decoracions','Jardineria i plantacions','Restauració de béns immobles historicoartístics',"Estacions de tractament d'aigües",'Instal·lacions contra incendis']]}
+};
+const CATS=[[0,150000],[150000,360000],[360000,840000],[840000,2400000],[2400000,5000000],[5000000,Infinity]];
+const LMIN=Math.log10(50000),LMAX=Math.log10(10000000);
+const pos=x=>Math.max(0,Math.min(100,(Math.log10(Math.max(x,1))-LMIN)/(LMAX-LMIN)*100));
+const EJ={plazo:8,base:'pbl',gg:13,bi:6,mods:0,partes:[{d:0,s:'K-2',v:400000},{d:1,s:'B-4',v:220000},{d:2,s:'G-6',v:88050}]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let L='es';
+const t=k=>T[L][k];
+const nf=(n,d=2)=>n.toLocaleString(L==='ca'?'ca-ES':'es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const eur0=n=>nf(n,0)+' €';
+const corto=n=>n>=1e6?nf(n/1e6,n%1e6?1:0)+' M€':nf(n/1e3,0)+' k€';
+const cat=x=>x<=150000?1:x<=360000?2:x<=840000?3:x<=2400000?4:x<=5000000?5:6;
+const nomSub=c=>{const[g,i]=c.split('-');return G[g][L][1][i-1]};
+const nomGr=c=>G[c[0]][L][0];
+function nuevoEjemplo(){const e=structuredClone(EJ);e.partes.forEach(p=>p.d=T[L].ejD[p.d]);return e}
+
+let st=null;
+try{L=localStorage.getItem('clasif-lang')||'es';st=JSON.parse(localStorage.getItem('clasif-datos'))}catch(e){}
+if(!T[L])L='es';
+if(!st||!Array.isArray(st.partes))st=nuevoEjemplo();
+const guardar=()=>{try{localStorage.setItem('clasif-datos',JSON.stringify(st));localStorage.setItem('clasif-lang',L)}catch(e){}};
+
+function opciones(){return Object.keys(G).map(g=>`<optgroup label="${g} · ${esc(G[g][L][0])}">`+G[g][L][1].map((n,i)=>`<option value="${g}-${i+1}">${g}-${i+1} ${esc(n)}</option>`).join('')+'</optgroup>').join('')}
+
+function idioma(){
+  document.documentElement.lang=L;
+  document.title=t('titulo');
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===L));
+  $('tablaCat').innerHTML=CATS.map(([a,b],i)=>`<tr><td><b>${i+1}</b></td><td>${i===0?t('hasta')+' '+eur0(b):b===Infinity?t('mas')+' '+eur0(a):t('de')+' '+eur0(a)+' '+t('a')+' '+eur0(b)}</td></tr>`).join('');
+  pintarPartes();calcular();
+}
+function pintarPartes(){
+  const o=opciones();
+  $('partes').innerHTML=st.partes.map((p,i)=>`<div class="parte" data-i="${i}">
+    <div class="d"><label for="d${i}">${t('desc')}</label><input id="d${i}" data-k="d" value="${esc(p.d)}"></div>
+    <div class="s"><label for="s${i}">${t('subg')}</label><select id="s${i}" data-k="s">${o}</select></div>
+    <div><label for="v${i}">${t('imp')}</label><input id="v${i}" data-k="v" type="number" min="0" step="0.01" inputmode="decimal" value="${p.v||''}"></div>
+    <button class="quitar" type="button" data-quitar="${i}" aria-label="${t('quitar')}">×</button></div>`).join('');
+  st.partes.forEach((p,i)=>$('s'+i).value=p.s);
+}
+function sincronizar(){['plazo','base','gg','bi','mods'].forEach(k=>$(k).value=st[k]??'')}
+
+function calcular(){
+  document.querySelectorAll('.soloPem').forEach(e=>e.classList.toggle('oculto',st.base!=='pem'));
+  const k=st.base==='pem'?1+(+st.gg||0)/100+(+st.bi||0)/100:1;
+  const por={};
+  st.partes.forEach(p=>{const v=(+p.v||0)*k;if(v>0)por[p.s]=(por[p.s]||0)+v});
+  const partes=Object.entries(por).sort((a,b)=>b[1]-a[1]);
+  const tot=partes.reduce((s,p)=>s+p[1],0);
+  const ve=tot+(+st.mods||0);
+  const pz=Math.max(1,Math.round(+st.plazo||1));
+  const cu=x=>pz<=12?x:x*12/pz;
+  const exig=ve>=500000;
+  const on=partes.filter(p=>p[1]/tot>0.2);
+
+  $('resSub').textContent=tot?t(pz<=12?'resSubA':'resSubB').replace('{p}',pz):t('vacio');
+  $('kCla').className='kpi'+(tot?(exig?' si':' no'):'');
+  $('vCla').textContent=tot?t(exig?'si':'no'):'—';
+  $('sCla').textContent=tot?t(exig?'sSi':'sNo'):'';
+  $('vVe').textContent=tot?eur0(ve):'—';
+  $('vRef').textContent=tot?eur0(cu(ve)):'—';
+  $('sRef').textContent=t(pz<=12?'refA':'refB');
+  const cg=cat(cu(ve));
+  $('vCat').textContent=tot?cg:'—';
+  const [a,b]=CATS[cg-1];
+  $('sCat').textContent=tot?(b===Infinity?t('mas')+' '+corto(a):corto(a)+' – '+corto(b)):'';
+
+  let av=[];
+  if(tot&&!on.length)av.push(t('avNinguna'));
+  if(on.length>4)av.push(t('avCuatro'));
+  $('avisos').innerHTML=av.map(x=>`<div class="aviso">${esc(x)}</div>`).join('');
+
+  $('barras').innerHTML=partes.length?partes.map(([c,x])=>{const p=x/tot*100,o=p>20;return `<div class="barra${o?' on':''}">
+    <div class="nom"><b>${c}</b><small>${esc(nomSub(c))}</small></div>
+    <div class="pista" role="img" aria-label="${c}: ${nf(p,1)} %"><i style="width:${Math.min(p,100)}%"></i><span class="umbral"></span></div>
+    <div class="pc">${nf(p,1)} %</div></div>`}).join(''):`<p class="sub">${t('sinFilas')}</p>`;
+
+  const ancho=CATS.map(([a,b])=>{const lo=Math.max(Math.log10(a||50000),LMIN),hi=Math.min(Math.log10(b===Infinity?1e7:b),LMAX);return (hi-lo)/(LMAX-LMIN)*100});
+  const lineas=CATS.slice(1).map(([a])=>`<span class="lin" style="left:${pos(a)}%"></span>`).join('');
+  const punto=(x,lab)=>{const p=pos(x);return `<span class="punto${p>(innerWidth<560?40:62)?' izq':''}" style="left:${p}%"><em>${lab}</em></span>`};
+  const carriles=on.map(([c,x])=>`<div class="carril"><div class="nom"><b>${c}</b></div><div class="zona">${lineas}${punto(cu(x),corto(cu(x))+' · '+t('categoria')+' '+cat(cu(x)))}</div></div>`).join('');
+  const marcas=[150000,360000,840000,2400000,5000000].map(v=>`<span style="left:${pos(v)}%">${corto(v)}</span>`).join('');
+  $('escala').innerHTML=tot?`<div class="bandas">${ancho.map((w,i)=>`<div style="width:${w}%"><b>${i+1}</b>${t('categoria')}</div>`).join('')}</div>
+    ${carriles}
+    <div class="carril global"><div class="nom">${t('global')}</div><div class="zona">${lineas}${punto(cu(ve),corto(cu(ve))+' · '+t('categoria')+' '+cg)}</div></div>
+    <div class="ejes">${marcas}</div>`:`<p class="sub">${t('sinFilas')}</p>`;
+
+  $('cuerpo').innerHTML=partes.map(([c,x])=>{const p=x/tot*100,o=p>20;return `<tr class="${o?'on':''}">
+    <td data-l="${t('thSub')}">${c} ${esc(nomSub(c))}<small>${t('grupo')} ${c[0]} · ${esc(nomGr(c))}</small></td>
+    <td class="n" data-l="${t('thImp')}">${nf(x)}</td>
+    <td class="n" data-l="${t('thPc')}">${nf(p,1)} %</td>
+    <td class="n" data-l="${t('thCua')}">${nf(cu(x))}</td>
+    <td class="n" data-l="${t('thCat')}"><b>${cat(cu(x))}</b></td>
+    <td data-l="${t('thExi')}"><span class="chip">${o?t('sí'):t('nob')}</span></td></tr>`}).join('')||`<tr><td colspan="6">${t('sinFilas')}</td></tr>`;
+
+  $('texto').textContent=on.length?(exig?t('txtExig'):t('txtOri'))+on.map(([c,x])=>`${t('grupo')} ${c[0]}, ${t('subgrupo')} ${c.split('-')[1]} (${nomSub(c)}), ${t('categoria')} ${cat(cu(x))}`).join('; ')+'.':'—';
+  guardar();
+}
+
+document.querySelector('.campos').addEventListener('input',e=>{const k=e.target.id;if(!k)return;st[k]=k==='base'?e.target.value:+e.target.value;calcular()});
+$('partes').addEventListener('input',e=>{const r=e.target.closest('.parte');if(!r)return;const k=e.target.dataset.k;st.partes[r.dataset.i][k]=k==='v'?+e.target.value:e.target.value;calcular()});
+$('partes').addEventListener('change',e=>{const r=e.target.closest('.parte');if(r&&e.target.dataset.k==='s'){st.partes[r.dataset.i].s=e.target.value;calcular()}});
+$('partes').addEventListener('click',e=>{const i=e.target.dataset.quitar;if(i!==undefined){st.partes.splice(+i,1);pintarPartes();calcular()}});
+$('anadir').onclick=()=>{st.partes.push({d:'',s:'A-2',v:0});pintarPartes();calcular();$('d'+(st.partes.length-1)).focus()};
+$('ejemplo').onclick=()=>{st=nuevoEjemplo();sincronizar();pintarPartes();calcular()};
+$('vaciar').onclick=()=>{st.partes=[{d:'',s:'A-2',v:0}];pintarPartes();calcular()};
+$('copiar').onclick=async()=>{const b=$('copiar');try{await navigator.clipboard.writeText($('texto').textContent);b.textContent=t('copiado')}catch(e){b.textContent=t('copiaErr')}setTimeout(()=>b.textContent=t('copiar'),1600)};
+$('imprimir').onclick=()=>window.print();
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{L=b.dataset.lang;idioma()});
+sincronizar();idioma();
+}
+</script>
+</body>
+</html>
