@@ -5,25 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clasificación del contratista</title>
 <meta name="description" content="Calculadora de la clasificación exigible al contratista en contratos de obras públicas (LCSP y RGLCAP): subgrupos que superan el 20 % y su categoría. En castellano y catalán.">
+<link rel="stylesheet" href="../comun/comun.css">
 <style>
   :root{--fondo:#f4f6f8;--panel:#fff;--texto:#1d2733;--suave:#5d6b7a;--linea:#dde3ea;--acento:#1f6feb;--acento-suave:#e8f0fe;--rojo:#d1242f;--gris:#b8c2cc;--ok:#1a7f37;--ok-suave:#e6f4ea;--aviso:#b26a00;--aviso-suave:#fff4e0}
   *{box-sizing:border-box;min-width:0}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.45}
-  .contenedor{max-width:1180px;margin:0 auto}
+  .contenedor{max-width:1280px;margin:0 auto}
   button,input,select{font:inherit;color:inherit}
   :focus-visible{outline:3px solid var(--acento);outline-offset:2px}
 
-  header{background:#14233a;color:#fff;padding:14px 20px 18px}
-  .cab{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-  .volver{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:1px solid #3a4d68;border-radius:8px;color:#fff;text-decoration:none;font-size:.92rem}
-  .volver:hover{background:#1f3352}
   .idioma{display:inline-flex;border:1px solid #3a4d68;border-radius:8px;overflow:hidden}
   .idioma button{min-height:40px;min-width:52px;border:0;background:transparent;color:#b9c6d6;cursor:pointer;font-weight:600;font-size:.9rem}
   .idioma button[aria-pressed=true]{background:#fff;color:#14233a}
-  header h1{margin:14px 0 2px;font-size:clamp(1.35rem,3vw,1.8rem);font-weight:650;letter-spacing:-.01em}
-  header p{margin:0;color:#b9c6d6;font-size:.95rem}
 
-  main{padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:16px;align-items:start}
+  main{padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:16px;align-items:start;align-content:start}
   @media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
   .panel{background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:16px}
   .panel h2{font-size:1.02rem;margin:0 0 4px}
@@ -123,23 +118,22 @@
   .hoja ul{margin:0 0 10px;padding-left:20px}
   .barraMem{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
   .barraMem .ayuda{flex:1 1 260px}
-  footer{color:var(--suave);font-size:.82rem;text-align:center;padding:18px;border-top:1px solid var(--linea)}
-  @media print{header .cab,.entrada,.acciones,#copiar,#imprimir,.barraMem{display:none!important}main{grid-template-columns:1fr}body{background:#fff}.panel{border:0;padding:6px 0}}
+  @media print{.entrada,.acciones,#copiar,#imprimir,.barraMem{display:none!important}main{grid-template-columns:1fr}body{background:#fff}.panel{border:0;padding:6px 0}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body>
-<header>
-  <div class="contenedor">
-    <div class="cab">
-      <a class="volver" href="../index.html" data-t="volver">← Volver a herramientas</a>
-      <div class="idioma" role="group" aria-label="Idioma / Idioma">
+<body data-herramienta="clasificacion-contratista">
+<header class="cab-web">
+  <div class="cab-int">
+    <a class="cab-btn cab-volver" href="../index.html" data-t="volver">← Volver a herramientas</a>
+    <div class="cab-tit"><h1 data-t="titulo">Clasificación del contratista</h1><p data-t="subtitulo">Contratos de obras · LCSP y RGLCAP</p></div>
+    <div class="cab-acc">
+      <div class="idioma" role="group" aria-label="Idioma">
         <button type="button" data-lang="es" aria-pressed="true">ES</button>
         <button type="button" data-lang="ca" aria-pressed="false">CA</button>
       </div>
+      <button class="cab-btn" type="button" data-info>Información</button>
     </div>
-    <h1 data-t="titulo">Clasificación del contratista</h1>
-    <p data-t="subtitulo">Contratos de obras · LCSP y RGLCAP</p>
   </div>
 </header>
 
@@ -211,7 +205,7 @@
       <div class="texto" style="margin-top:14px">
         <p id="texto">—</p>
         <button class="btn pri" id="copiar" type="button" data-t="copiar">Copiar texto</button>
-        <button class="btn" id="imprimir" type="button" data-t="imprimir">Imprimir</button>
+        <button class="btn" id="imprimir" type="button" data-t="imprimir">Imprimir / guardar PDF</button>
       </div>
     </section>
   </div>
@@ -243,13 +237,16 @@
     <div class="hoja" id="memoria"></div>
   </section>
 </main>
-<footer data-t="pie">Herramienta gratuita. Comprueba siempre el resultado con la normativa vigente.</footer>
+<footer class="pie-web">
+  <p data-t="pie">Los resultados son orientativos y deben ser verificados por un técnico competente.</p>
+  <p data-version></p>
+</footer>
 
 <script>
 {
 const T={
-es:{volver:'← Volver a herramientas',titulo:'Clasificación del contratista',subtitulo:'Contratos de obras · LCSP y RGLCAP',datos:'Datos del contrato',datosSub:'Plazo y forma en que introduces los importes.',plazo:'Plazo de ejecución (meses)',base:'Los importes son',optPbl:'Base de licitación sin IVA',optPem:'PEM (se aplican GG y BI)',gg:'Gastos generales (%)',bi:'Beneficio industrial (%)',mods:'Otros conceptos del valor estimado sin IVA (€)',modsAyuda:'Modificaciones previstas, primas, etc. Cuentan para el valor estimado, no para el reparto.',partes:'Partes de obra',partesSub:'Una fila por parte. Las filas con el mismo subgrupo se suman.',desc:'Descripción',subg:'Subgrupo',imp:'Importe (€)',quitar:'Quitar parte',anadir:'+ Añadir parte',ejemplo:'Cargar ejemplo',vaciar:'Vaciar',resultado:'Resultado',kCla:'Clasificación',kVe:'Valor estimado',kVeS:'Sin IVA',kRef:'Cuantía de referencia',kCat:'Categoría global',si:'Obligatoria',no:'No obligatoria',sSi:'Valor estimado ≥ 500.000 €',sNo:'Valor estimado < 500.000 €',refA:'Importe íntegro (plazo ≤ 12 meses)',refB:'Valor medio anual (plazo > 12 meses)',catRango:'Rango',reparto:'Reparto por subgrupo',repartoSub:'Se exigen los subgrupos que superan el 20 % del total.',legExig:'Exigible (> 20 %)',legNo:'No exigible',legUmbral:'Umbral del 20 %',escala:'Categoría de cada subgrupo',escalaSub:'Posición de cada cuantía en las categorías del art. 26 RGLCAP (escala logarítmica).',global:'Contrato (global)',detalle:'Detalle y texto para el pliego',thSub:'Subgrupo',thImp:'Importe (€)',thPc:'% del total',thCua:'Cuantía para categoría (€)',thCat:'Categoría',thExi:'Exigible',sí:'Sí',nob:'No',copiar:'Copiar texto',copiado:'Copiado',copiaErr:'No se pudo copiar',imprimir:'Imprimir',criterios:'Criterios aplicados',c1:'La clasificación es obligatoria si el valor estimado es igual o superior a 500.000 € (art. 77.1.a LCSP). Por debajo, el pliego puede admitirla como alternativa a la solvencia.',c2:'Se exigen los subgrupos de las partes que superan el 20 % del total (art. 36 RGLCAP). Como norma general, no más de cuatro.',c3:'La categoría se fija con el importe si el plazo es de 12 meses o menos, y con el valor medio anual (importe × 12 / plazo) si es mayor (art. 26 RGLCAP, redacción del RD 773/2015).',c4:'Resultado orientativo: el órgano de contratación fija la clasificación en el pliego.',categorias:'Categorías (art. 26 RGLCAP)',hasta:'hasta',de:'de',a:'a',mas:'más de',pie:'Herramienta gratuita. Comprueba siempre el resultado con la normativa vigente.',vacio:'Introduce al menos un importe.',sinFilas:'Sin importes.',txtExig:'Clasificación exigida: ',txtOri:'Clasificación orientativa (no obligatoria): ',grupo:'Grupo',subgrupo:'Subgrupo',categoria:'Categoría',avNinguna:'Ninguna parte supera el 20 %: valora exigir el subgrupo principal o el grupo general.',avCuatro:'Más de cuatro subgrupos superan el 20 %: como norma general no se exigen más de cuatro. Revisa el reparto.',resSubA:'Plazo de {p} meses: la categoría se fija con el importe de cada parte.',resSubB:'Plazo de {p} meses: la categoría se fija con el valor medio anual.',memTit:'Texto para la memoria del proyecto',memAyuda:'Texto listo para pegar en la memoria o en el anejo de clasificación del contratista. Al pegarlo en Word se conserva la tabla.',copiarMem:'Copiar texto para la memoria',ejD:['Estabilización de taludes (bulones, malla, drenaje)','Nueva pasarela metálica','Urbanización y reposiciones']},
-ca:{volver:'← Tornar a les eines',titulo:'Classificació del contractista',subtitulo:"Contractes d'obres · LCSP i RGLCAP",datos:'Dades del contracte',datosSub:'Termini i forma en què introdueixes els imports.',plazo:"Termini d'execució (mesos)",base:'Els imports són',optPbl:'Pressupost base de licitació sense IVA',optPem:"PEM (s'apliquen DG i BI)",gg:'Despeses generals (%)',bi:'Benefici industrial (%)',mods:'Altres conceptes del valor estimat sense IVA (€)',modsAyuda:'Modificacions previstes, primes, etc. Compten per al valor estimat, no per al repartiment.',partes:"Parts d'obra",partesSub:'Una fila per part. Les files amb el mateix subgrup se sumen.',desc:'Descripció',subg:'Subgrup',imp:'Import (€)',quitar:'Treure part',anadir:'+ Afegir part',ejemplo:'Carregar exemple',vaciar:'Buidar',resultado:'Resultat',kCla:'Classificació',kVe:'Valor estimat',kVeS:'Sense IVA',kRef:'Quantia de referència',kCat:'Categoria global',si:'Obligatòria',no:'No obligatòria',sSi:'Valor estimat ≥ 500.000 €',sNo:'Valor estimat < 500.000 €',refA:'Import íntegre (termini ≤ 12 mesos)',refB:'Valor mitjà anual (termini > 12 mesos)',catRango:'Rang',reparto:'Repartiment per subgrup',repartoSub:"S'exigeixen els subgrups que superen el 20 % del total.",legExig:'Exigible (> 20 %)',legNo:'No exigible',legUmbral:'Llindar del 20 %',escala:'Categoria de cada subgrup',escalaSub:"Posició de cada quantia en les categories de l'art. 26 RGLCAP (escala logarítmica).",global:'Contracte (global)',detalle:'Detall i text per al plec',thSub:'Subgrup',thImp:'Import (€)',thPc:'% del total',thCua:'Quantia per a categoria (€)',thCat:'Categoria',thExi:'Exigible',sí:'Sí',nob:'No',copiar:'Copiar text',copiado:'Copiat',copiaErr:"No s'ha pogut copiar",imprimir:'Imprimir',criterios:'Criteris aplicats',c1:'La classificació és obligatòria si el valor estimat és igual o superior a 500.000 € (art. 77.1.a LCSP). Per sota, el plec la pot admetre com a alternativa a la solvència.',c2:"S'exigeixen els subgrups de les parts que superen el 20 % del total (art. 36 RGLCAP). Com a norma general, no més de quatre.",c3:"La categoria es fixa amb l'import si el termini és de 12 mesos o menys, i amb el valor mitjà anual (import × 12 / termini) si és més llarg (art. 26 RGLCAP, redacció del RD 773/2015).",c4:"Resultat orientatiu: l'òrgan de contractació fixa la classificació al plec.",categorias:'Categories (art. 26 RGLCAP)',hasta:'fins a',de:'de',a:'a',mas:'més de',pie:'Eina gratuïta. Comprova sempre el resultat amb la normativa vigent.',vacio:'Introdueix almenys un import.',sinFilas:'Sense imports.',txtExig:'Classificació exigida: ',txtOri:'Classificació orientativa (no obligatòria): ',grupo:'Grup',subgrupo:'Subgrup',categoria:'Categoria',avNinguna:"Cap part supera el 20 %: valora exigir el subgrup principal o el grup general.",avCuatro:"Més de quatre subgrups superen el 20 %: com a norma general no se n'exigeixen més de quatre. Revisa el repartiment.",resSubA:"Termini de {p} mesos: la categoria es fixa amb l'import de cada part.",resSubB:'Termini de {p} mesos: la categoria es fixa amb el valor mitjà anual.',memTit:'Text per a la memòria del projecte',memAyuda:"Text a punt per enganxar a la memòria o a l'annex de classificació del contractista. En enganxar-lo al Word es conserva la taula.",copiarMem:'Copiar text per a la memòria',ejD:['Estabilització de talussos (bulons, malla, drenatge)','Nova passarel·la metàl·lica','Urbanització i reposicions']}
+es:{volver:'← Volver a herramientas',titulo:'Clasificación del contratista',subtitulo:'Contratos de obras · LCSP y RGLCAP',datos:'Datos del contrato',datosSub:'Plazo y forma en que introduces los importes.',plazo:'Plazo de ejecución (meses)',base:'Los importes son',optPbl:'Base de licitación sin IVA',optPem:'PEM (se aplican GG y BI)',gg:'Gastos generales (%)',bi:'Beneficio industrial (%)',mods:'Otros conceptos del valor estimado sin IVA (€)',modsAyuda:'Modificaciones previstas, primas, etc. Cuentan para el valor estimado, no para el reparto.',partes:'Partes de obra',partesSub:'Una fila por parte. Las filas con el mismo subgrupo se suman.',desc:'Descripción',subg:'Subgrupo',imp:'Importe (€)',quitar:'Quitar parte',anadir:'+ Añadir parte',ejemplo:'Cargar ejemplo',vaciar:'Vaciar',resultado:'Resultado',kCla:'Clasificación',kVe:'Valor estimado',kVeS:'Sin IVA',kRef:'Cuantía de referencia',kCat:'Categoría global',si:'Obligatoria',no:'No obligatoria',sSi:'Valor estimado ≥ 500.000 €',sNo:'Valor estimado < 500.000 €',refA:'Importe íntegro (plazo ≤ 12 meses)',refB:'Valor medio anual (plazo > 12 meses)',catRango:'Rango',reparto:'Reparto por subgrupo',repartoSub:'Se exigen los subgrupos que superan el 20 % del total.',legExig:'Exigible (> 20 %)',legNo:'No exigible',legUmbral:'Umbral del 20 %',escala:'Categoría de cada subgrupo',escalaSub:'Posición de cada cuantía en las categorías del art. 26 RGLCAP (escala logarítmica).',global:'Contrato (global)',detalle:'Detalle y texto para el pliego',thSub:'Subgrupo',thImp:'Importe (€)',thPc:'% del total',thCua:'Cuantía para categoría (€)',thCat:'Categoría',thExi:'Exigible',sí:'Sí',nob:'No',copiar:'Copiar texto',copiado:'Copiado',copiaErr:'No se pudo copiar',imprimir:'Imprimir / guardar PDF',criterios:'Criterios aplicados',c1:'La clasificación es obligatoria si el valor estimado es igual o superior a 500.000 € (art. 77.1.a LCSP). Por debajo, el pliego puede admitirla como alternativa a la solvencia.',c2:'Se exigen los subgrupos de las partes que superan el 20 % del total (art. 36 RGLCAP). Como norma general, no más de cuatro.',c3:'La categoría se fija con el importe si el plazo es de 12 meses o menos, y con el valor medio anual (importe × 12 / plazo) si es mayor (art. 26 RGLCAP, redacción del RD 773/2015).',c4:'Resultado orientativo: el órgano de contratación fija la clasificación en el pliego.',categorias:'Categorías (art. 26 RGLCAP)',hasta:'hasta',de:'de',a:'a',mas:'más de',pie:'Los resultados son orientativos y deben ser verificados por un técnico competente.',vacio:'Introduce al menos un importe.',sinFilas:'Sin importes.',txtExig:'Clasificación exigida: ',txtOri:'Clasificación orientativa (no obligatoria): ',grupo:'Grupo',subgrupo:'Subgrupo',categoria:'Categoría',avNinguna:'Ninguna parte supera el 20 %: valora exigir el subgrupo principal o el grupo general.',avCuatro:'Más de cuatro subgrupos superan el 20 %: como norma general no se exigen más de cuatro. Revisa el reparto.',resSubA:'Plazo de {p} meses: la categoría se fija con el importe de cada parte.',resSubB:'Plazo de {p} meses: la categoría se fija con el valor medio anual.',memTit:'Texto para la memoria del proyecto',memAyuda:'Texto listo para pegar en la memoria o en el anejo de clasificación del contratista. Al pegarlo en Word se conserva la tabla.',copiarMem:'Copiar texto para la memoria',ejD:['Estabilización de taludes (bulones, malla, drenaje)','Nueva pasarela metálica','Urbanización y reposiciones']},
+ca:{volver:'← Tornar a les eines',titulo:'Classificació del contractista',subtitulo:"Contractes d'obres · LCSP i RGLCAP",datos:'Dades del contracte',datosSub:'Termini i forma en què introdueixes els imports.',plazo:"Termini d'execució (mesos)",base:'Els imports són',optPbl:'Pressupost base de licitació sense IVA',optPem:"PEM (s'apliquen DG i BI)",gg:'Despeses generals (%)',bi:'Benefici industrial (%)',mods:'Altres conceptes del valor estimat sense IVA (€)',modsAyuda:'Modificacions previstes, primes, etc. Compten per al valor estimat, no per al repartiment.',partes:"Parts d'obra",partesSub:'Una fila per part. Les files amb el mateix subgrup se sumen.',desc:'Descripció',subg:'Subgrup',imp:'Import (€)',quitar:'Treure part',anadir:'+ Afegir part',ejemplo:'Carregar exemple',vaciar:'Buidar',resultado:'Resultat',kCla:'Classificació',kVe:'Valor estimat',kVeS:'Sense IVA',kRef:'Quantia de referència',kCat:'Categoria global',si:'Obligatòria',no:'No obligatòria',sSi:'Valor estimat ≥ 500.000 €',sNo:'Valor estimat < 500.000 €',refA:'Import íntegre (termini ≤ 12 mesos)',refB:'Valor mitjà anual (termini > 12 mesos)',catRango:'Rang',reparto:'Repartiment per subgrup',repartoSub:"S'exigeixen els subgrups que superen el 20 % del total.",legExig:'Exigible (> 20 %)',legNo:'No exigible',legUmbral:'Llindar del 20 %',escala:'Categoria de cada subgrup',escalaSub:"Posició de cada quantia en les categories de l'art. 26 RGLCAP (escala logarítmica).",global:'Contracte (global)',detalle:'Detall i text per al plec',thSub:'Subgrup',thImp:'Import (€)',thPc:'% del total',thCua:'Quantia per a categoria (€)',thCat:'Categoria',thExi:'Exigible',sí:'Sí',nob:'No',copiar:'Copiar text',copiado:'Copiat',copiaErr:"No s'ha pogut copiar",imprimir:'Imprimir / desar PDF',criterios:'Criteris aplicats',c1:'La classificació és obligatòria si el valor estimat és igual o superior a 500.000 € (art. 77.1.a LCSP). Per sota, el plec la pot admetre com a alternativa a la solvència.',c2:"S'exigeixen els subgrups de les parts que superen el 20 % del total (art. 36 RGLCAP). Com a norma general, no més de quatre.",c3:"La categoria es fixa amb l'import si el termini és de 12 mesos o menys, i amb el valor mitjà anual (import × 12 / termini) si és més llarg (art. 26 RGLCAP, redacció del RD 773/2015).",c4:"Resultat orientatiu: l'òrgan de contractació fixa la classificació al plec.",categorias:'Categories (art. 26 RGLCAP)',hasta:'fins a',de:'de',a:'a',mas:'més de',pie:'Els resultats són orientatius i els ha de verificar un tècnic competent.',vacio:'Introdueix almenys un import.',sinFilas:'Sense imports.',txtExig:'Classificació exigida: ',txtOri:'Classificació orientativa (no obligatòria): ',grupo:'Grup',subgrupo:'Subgrup',categoria:'Categoria',avNinguna:"Cap part supera el 20 %: valora exigir el subgrup principal o el grup general.",avCuatro:"Més de quatre subgrups superen el 20 %: com a norma general no se n'exigeixen més de quatre. Revisa el repartiment.",resSubA:"Termini de {p} mesos: la categoria es fixa amb l'import de cada part.",resSubB:'Termini de {p} mesos: la categoria es fixa amb el valor mitjà anual.',memTit:'Text per a la memòria del projecte',memAyuda:"Text a punt per enganxar a la memòria o a l'annex de classificació del contractista. En enganxar-lo al Word es conserva la taula.",copiarMem:'Copiar text per a la memòria',ejD:['Estabilització de talussos (bulons, malla, drenatge)','Nova passarel·la metàl·lica','Urbanització i reposicions']}
 };
 const G={
 A:{es:['Movimiento de tierras y perforaciones',['Desmontes y vaciados','Explanaciones','Canteras','Pozos y galerías','Túneles']],ca:['Moviment de terres i perforacions',['Desmunts i buidats','Explanacions','Pedreres','Pous i galeries','Túnels']]},
@@ -434,5 +431,7 @@ document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{L=b.dataset.l
 sincronizar();idioma();
 }
 </script>
+<script src="../comun/versiones.js"></script>
+<script src="../comun/comun.js"></script>
 </body>
 </html>

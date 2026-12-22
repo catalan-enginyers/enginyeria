@@ -1,57 +1,53 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Caudales de cuenca · Témez (Catalunya)</title>
+<title>Caudales de cuenca (Témez)</title>
 <meta name="claude:search" content="Calculadora hidrológica sobre un mapa de Catalunya: se marca un punto en un cauce, se delimita la cuenca vertiente a partir del modelo digital del terreno y se calculan los caudales de avenida por el método racional modificado de Témez para periodos de retorno de 2 a 500 años. Panel lateral con lluvia diaria máxima, umbral de escorrentía, tabla de caudales, curvas IDF e informe técnico imprimible.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/comun.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1820);--ink:light-dark(#0f1c24,#e4eef3);--mut:light-dark(#53636d,#9db0bb);--line:light-dark(#d9e2e7,#24363f);--soft:light-dark(#eef4f7,#14242d);--water:light-dark(#0c4a6e,#7cc4ea);--teal:#0e7490;--acc:#e8590c;--ok:#15803d;--bad:#b91c1c}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#ffffff;--ink:#1d2733;--mut:#5d6b7a;--line:#dde3ea;--soft:#f1f4f8;--water:#0c4a6e;--acento:#1f6feb;--acc:#e8590c;--bad:#b91c1c}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.1;margin:0}
 button,input,select{font:inherit;color:inherit}
-input,select{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+input,select{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acento);outline-offset:1px}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body data-herramienta="caudales-temez">
 
 <style>
-header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#0c4a6e;color:#fff;flex-wrap:wrap}
-header h1{font-size:22px;font-weight:700}
-header p{margin:0;font-size:13px;opacity:.85}
-header .sp{flex:1}
-.btn{border:0;border-radius:7px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:600;background:var(--soft);color:var(--ink)}
-.btn.pri{background:var(--acc);color:#fff}
-.btn.wat{background:var(--water);color:var(--bg)}
+.btn{border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer;font-weight:500;font-size:14.5px;background:#fff;color:var(--ink)}
+.btn:hover:not(:disabled){border-color:var(--acento)}
+.btn.pri,.btn.wat{background:var(--acento);border-color:var(--acento);color:#fff}
 .btn.on{outline:3px solid var(--acc)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-header .btn{background:#fff;color:#0c4a6e}
-header .btn.pri{background:var(--acc);color:#fff}
 </style>
-<header>
-  <div><h1>Caudales de cuenca · Témez</h1><p>Marca un punto en un cauce de Catalunya, delimita su cuenca sobre el MDT del ICGC y obtén los caudales para T = 2 a 500 años.</p></div>
-  <div class="sp"></div>
-  <a class="btn" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">← Herramientas</a>
-  <button class="btn" id="bGeo" type="button">Exportar cuenca (GeoJSON)</button>
-  <button class="btn pri" id="bRep" type="button" disabled>Generar informe técnico</button>
+<header class="cab-web ancha">
+  <div class="cab-int">
+    <a class="cab-btn cab-volver" href="../index.html">← Volver a herramientas</a>
+    <div class="cab-tit"><h1>Caudales de cuenca (Témez)</h1><p>Marca un punto en un cauce de Catalunya, delimita su cuenca sobre el MDT del ICGC y obtén los caudales para T = 2 a 500 años</p></div>
+    <div class="cab-acc">
+      <button class="cab-btn" id="bGeo" type="button">Exportar cuenca (GeoJSON)</button>
+      <button class="cab-btn pri" id="bRep" type="button" disabled>Generar informe técnico</button>
+      <button class="cab-btn" type="button" data-info>Información</button>
+    </div>
+  </div>
 </header>
 
 <style>
-.app{display:grid;grid-template-columns:minmax(0,1fr) 430px;height:calc(100vh - 66px);min-height:560px}
+@media screen and (min-width:901px){body{height:100vh;min-height:680px}}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 430px;grid-template-rows:minmax(0,1fr);flex:1 1 0!important;min-height:0}
 #map{height:100%;background:#cfdde4}
 #panel{overflow-y:auto;border-left:1px solid var(--line);background:var(--bg)}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);height:auto}#map{height:62vh}#panel{border-left:0}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;flex:1 0 auto!important}#map{height:62vh}#panel{border-left:0}}
 .sec{padding:16px 18px;border-bottom:1px solid var(--line)}
-.sec h2{font-size:18px;margin-bottom:10px;color:var(--water)}
+.sec h2{font-size:16.5px;font-weight:650;margin-bottom:10px}
 .sec h3{font-size:14px;margin:12px 0 6px}
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}
@@ -61,7 +57,7 @@ label input,label select{margin-top:3px;color:var(--ink)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin-top:10px}
 .kv div{background:var(--soft);border-radius:6px;padding:6px 9px}
-.kv b{display:block;font-size:17px;font-family:"Inter Tight",sans-serif}
+.kv b{display:block;font-size:17px;font-family:inherit}
 .kv span{font-size:12px;color:var(--mut)}
 .prog{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin-top:10px}
 .prog i{display:block;height:100%;width:0;background:var(--acc)}
@@ -70,7 +66,7 @@ label input,label select{margin-top:3px;color:var(--ink)}
 .seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-bottom:8px}
 .seg label{flex:1;margin:0;text-align:center;padding:9px 4px;cursor:pointer;font-size:13px;color:var(--ink)}
 .seg input{display:none}
-.seg label:has(input:checked){background:var(--water);color:var(--bg);font-weight:600}
+.seg label:has(input:checked){background:var(--acento);color:#fff;font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:right}
 th:first-child,td:first-child{text-align:left}
@@ -78,7 +74,7 @@ th{font-size:12px;color:var(--mut);font-weight:600}
 .big td:last-child{font-weight:700;font-size:16px;color:var(--water)}
 #sres{background:var(--soft)}
 .qbar{height:8px;background:var(--acc);border-radius:2px;display:block;margin-top:3px}
-.flag{background:light-dark(#fff4e5,#3a2812);border-left:3px solid var(--acc);padding:7px 10px;font-size:13px;margin-top:8px;border-radius:4px}
+.flag{background:#fff4e5;border-left:3px solid var(--acc);padding:7px 10px;font-size:13px;margin-top:8px;border-radius:4px}
 #sr{position:relative}
 #srl{position:absolute;z-index:1000;left:0;right:0;top:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;margin:2px 0 0;padding:0;list-style:none;max-height:240px;overflow:auto;display:none}
 #srl li{padding:9px 10px;cursor:pointer;font-size:14px}
@@ -89,7 +85,8 @@ th{font-size:12px;color:var(--mut);font-weight:600}
 #tsio{font-size:13px;margin:6px 0 10px}#tsio i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 #idf{width:100%;height:220px;display:block}
 .pin{width:22px;height:22px;border-radius:50% 50% 50% 0;background:var(--acc);transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 1px 4px #0006}
-.leaflet-container{font:13px Inter,sans-serif}
+.leaflet-control-layers label{color:var(--ink);line-height:1.7}.leaflet-control-layers label span{display:flex;gap:6px;align-items:center}.leaflet-control-layers input{width:auto;margin:0;padding:0;position:static;flex:none}
+.leaflet-container{font:13px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .crosshair .leaflet-container,.crosshair #map{cursor:crosshair}
 </style>
 <main class="app">
@@ -182,11 +179,16 @@ th{font-size:12px;color:var(--mut);font-weight:600}
   </aside>
 </main>
 
+<footer class="pie-web">
+  <p>Los resultados son orientativos y deben ser verificados por un técnico competente. Cartografía y MDT: ICGC (CC BY 4.0).</p>
+  <p data-version></p>
+</footer>
+
 <style>
 #rep{position:fixed;inset:0;z-index:5000;background:#0009;display:none;overflow:auto;padding:20px}
 #rep.open{display:block}
 #repbar{position:sticky;top:0;display:flex;gap:8px;justify-content:flex-end;max-width:900px;margin:0 auto 10px;flex-wrap:wrap}
-#repdoc{max-width:900px;margin:0 auto;background:#fff;color:#111;padding:40px 48px;border-radius:4px;font:14px/1.5 Inter,sans-serif}
+#repdoc{max-width:900px;margin:0 auto;background:#fff;color:#111;padding:40px 48px;border-radius:4px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 #repdoc h1{font-size:26px;margin-bottom:4px}
 #repdoc h2{font-size:17px;margin:26px 0 8px;color:#0c4a6e;border-bottom:2px solid #0c4a6e;padding-bottom:3px}
 #repdoc table{font-size:13px;margin:6px 0}
@@ -737,7 +739,7 @@ $('bPrint').onclick=()=>{try{window.print();}catch(e){}};
 function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
 const slug=()=>($('proj').value||'cuenca').normalize('NFD').replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-').toLowerCase()||'cuenca';
 $('bDl').onclick=()=>{const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
-  dl('informe-hidrologico-'+slug()+'.html',`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Informe hidrológico</title><style>body{font:14px/1.5 Inter,Arial,sans-serif;margin:0;background:#fff}${css}</style></head><body><div id="rep" class="open" style="position:static;background:none"><div id="repdoc">${$('repdoc').innerHTML}</div></div></body></html>`,'text/html');};
+  dl('informe-hidrologico-'+slug()+'.html',`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Informe hidrológico</title><style>body{font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;margin:0;background:#fff}${css}</style></head><body><div id="rep" class="open" style="position:static;background:none"><div id="repdoc">${$('repdoc').innerHTML}</div></div></body></html>`,'text/html');};
 $('bGeo').onclick=()=>{
   const B=S.bas;if(!B||!S.dem){setStat('Primero delimita una cuenca.',true);return;}
   const ll=p=>{const [la,lo]=g2ll(S.dem,p[0],p[1]);return[+lo.toFixed(7),+la.toFixed(7)];};
@@ -761,5 +763,7 @@ try{const o=JSON.parse(localStorage.getItem('temez-cat-v1')||'null');if(o){KEYS.
 drawCn();drawSio();calc();
 }
 </script>
+<script src="../comun/versiones.js"></script>
+<script src="../comun/comun.js"></script>
 </body>
 </html>

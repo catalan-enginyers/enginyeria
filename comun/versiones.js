@@ -1,0 +1,68 @@
+// =====================================================================
+//  REGISTRO DE VERSIONES DE LA WEB Y DE CADA HERRAMIENTA
+//
+//  VERSIÓN  : sube con cambios estructurantes (cálculo, funciones nuevas,
+//             rediseño). Al subir la versión, la revisión vuelve a 0.
+//  REVISIÓN : sube con cambios pequeños (textos, correcciones, retoques).
+//
+//  Al modificar una herramienta, añade una línea AL PRINCIPIO de su
+//  "historial". La primera línea es siempre la versión vigente: es la que
+//  se ve en el pie de la página, en la portada y en el botón Información.
+//
+//  "ca" es el texto en catalán (solo hace falta en herramientas bilingües).
+// =====================================================================
+
+const VERSIONES = {
+
+  "portada": {
+    nombre: "Herramientas de Ingeniería Civil",
+    descripcion: "Portada de la web, con las herramientas ordenadas por temática y buscador.",
+    historial: [
+      { version: 1, revision: 0, fecha: "22/12/2026", cambios: ["Primera versión registrada."] }
+    ]
+  },
+
+  "canal": {
+    nombre: "Cálculo de canales (Manning)",
+    descripcion: "Cálculo en régimen uniforme de secciones rectangulares, trapezoidales y circulares, a partir del calado o del caudal.",
+    historial: [
+      { version: 1, revision: 0, fecha: "22/12/2026", cambios: ["Primera versión registrada."] }
+    ]
+  },
+
+  "caudales-temez": {
+    nombre: "Caudales de cuenca (Témez)",
+    descripcion: "Delimitación de la cuenca sobre el MDT del ICGC y caudales de avenida por el método racional modificado de Témez, para T = 2 a 500 años.",
+    historial: [
+      { version: 1, revision: 0, fecha: "22/12/2026", cambios: ["Primera versión registrada."] }
+    ]
+  },
+
+  "viga-continua": {
+    nombre: "Vigas continuas de acero",
+    descripcion: "Vigas de hasta 5 apoyos con voladizos y perfil distinto por tramo: envolventes, comprobaciones de resistencia y flecha, e informe.",
+    historial: [
+      { version: 1, revision: 0, fecha: "22/12/2026", cambios: ["Primera versión registrada."] }
+    ]
+  },
+
+  "clasificacion-contratista": {
+    nombre: { es: "Clasificación del contratista", ca: "Classificació del contractista" },
+    descripcion: {
+      es: "Subgrupos y categorías exigibles en contratos de obras según la LCSP y el RGLCAP, con texto para el pliego y para la memoria.",
+      ca: "Subgrups i categories exigibles en contractes d'obres segons la LCSP i el RGLCAP, amb text per al plec i per a la memòria."
+    },
+    historial: [
+      { version: 1, revision: 0, fecha: "22/12/2026", cambios: { es: ["Primera versión registrada."], ca: ["Primera versió registrada."] } }
+    ]
+  },
+
+  "planning-redaccion": {
+    nombre: "Planning de redacción",
+    descripcion: "Planificación por capítulos y trabajos con vínculos, Gantt y camino crítico, exportable a Excel, PDF y HTML.",
+    historial: [
+      { version: 1, revision: 0, fecha: "22/12/2026", cambios: ["Primera versión registrada."] }
+    ]
+  }
+
+};

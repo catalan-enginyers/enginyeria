@@ -4,15 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cálculo de canales (Manning)</title>
+<link rel="stylesheet" href="../comun/comun.css">
 <style>
   :root{--fondo:#f4f6f8;--panel:#fff;--texto:#1d2733;--suave:#5d6b7a;--linea:#dde3ea;--acento:#1f6feb;--agua:#5aa9e6;--error:#c62828}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto)}
-  header{background:#14233a;color:#fff;padding:16px 20px}
-  header a{color:#b9c6d6;text-decoration:none;font-size:.9rem}
-  header h1{margin:6px 0 0;font-size:1.35rem;font-weight:650}
-  .contenedor{max-width:1100px;margin:0 auto}
-  main{padding:18px 20px 40px;display:grid;grid-template-columns:330px 1fr;gap:16px}
+  .contenedor{max-width:1280px;margin:0 auto}
+  main{padding:18px 20px 40px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-content:start;align-items:start}
   @media (max-width:820px){main{grid-template-columns:1fr}}
   .panel{background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:16px}
   .panel h2{font-size:1rem;margin:0 0 12px}
@@ -38,9 +36,8 @@
   .nota{font-size:.8rem;color:var(--suave);margin-top:10px;line-height:1.4}
   .solo-informe{display:none}
   @media print{
-    header a,.acciones,.modo,.nota{display:none}
+    .acciones,.modo,.nota{display:none}
     body{background:#fff}
-    header{background:#fff;color:#000;border-bottom:2px solid #000}
     main{grid-template-columns:1fr}
     .panel{border:1px solid #999;break-inside:avoid}
     input,select{border:none;padding:0;appearance:none}
@@ -48,11 +45,14 @@
   }
 </style>
 </head>
-<body>
-<header>
-  <div class="contenedor">
-    <a href="../index.html">← Volver a herramientas</a>
-    <h1>Cálculo de canales en régimen uniforme (Manning)</h1>
+<body data-herramienta="canal">
+<header class="cab-web">
+  <div class="cab-int">
+    <a class="cab-btn cab-volver" href="../index.html">← Volver a herramientas</a>
+    <div class="cab-tit"><h1>Cálculo de canales (Manning)</h1><p>Régimen uniforme · secciones rectangular, trapezoidal y circular · a partir del calado o del caudal</p></div>
+    <div class="cab-acc">
+      <button class="cab-btn" type="button" data-info>Información</button>
+    </div>
   </div>
 </header>
 
@@ -103,7 +103,7 @@
     <div class="error" id="error"></div>
 
     <div class="acciones">
-      <button onclick="window.print()">Imprimir / guardar informe PDF</button>
+      <button onclick="window.print()">Imprimir / guardar PDF</button>
     </div>
     <p class="nota">Valores de n orientativos: hormigón liso 0,013–0,015 · hormigón rugoso 0,017 · PVC/PE 0,009–0,011 · tierra limpia 0,022–0,025 · escollera 0,030–0,040.</p>
   </section>
@@ -120,6 +120,11 @@
     <p class="solo-informe" id="pie-informe"></p>
   </section>
 </main>
+
+<footer class="pie-web">
+  <p>Los resultados son orientativos y deben ser verificados por un técnico competente.</p>
+  <p data-version></p>
+</footer>
 
 <script>
 const g = 9.81;
@@ -297,10 +302,10 @@ function dibujarCroquis(sec,p,y,yc){
   }
   // lámina de agua y cotas
   s += `<line x1="${m-10}" x2="${W-m+10}" y1="${Y(y)}" y2="${Y(y)}" stroke="#1f6feb" stroke-width="1.5"/>`;
-  s += `<text x="${m-8}" y="${Y(y)-5}" font-size="12" fill="#1f6feb">y = ${f(y,3)} m</text>`;
+  s += `<text x="${W/2-8}" text-anchor="end" y="${Y(y)-5}" font-size="12" fill="#1f6feb">y = ${f(y,3)} m</text>`;
   if (isFinite(yc)){
     s += `<line x1="${m-10}" x2="${W-m+10}" y1="${Y(yc)}" y2="${Y(yc)}" stroke="#c62828" stroke-width="1.2" stroke-dasharray="6 4"/>`;
-    s += `<text x="${m-8}" y="${Y(yc)+(yc<y?14:-5)+(Math.abs(yc-y)*esc<16 && yc>=y ? -12 : 0)}" font-size="12" fill="#c62828">yc = ${f(yc,3)} m</text>`;
+    s += `<text x="${W/2+8}" y="${Y(yc)+(yc<y?14:-5)}" font-size="12" fill="#c62828">yc = ${f(yc,3)} m</text>`;
   }
   $('croquis').innerHTML = s;
 }
@@ -338,5 +343,7 @@ function dibujarCurva(sec,p,n,S,y,Q){
 
 calcular();
 </script>
+<script src="../comun/versiones.js"></script>
+<script src="../comun/comun.js"></script>
 </body>
 </html>

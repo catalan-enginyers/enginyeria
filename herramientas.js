@@ -3,6 +3,7 @@
 //  Para añadir una herramienta nueva:
 //   1. Sube su archivo .html a la carpeta "herramientas".
 //   2. Copia uno de los bloques { ... } de abajo y cambia sus datos.
+//   3. Añade su ficha en "comun/versiones.js" (versión 1, revisión 0).
 //  estado: "activa" (se puede abrir) o "desarrollo" (aparece como próximamente)
 // =====================================================================
 
@@ -32,7 +33,7 @@ const HERRAMIENTAS = [
     estado: "activa"
   },
   {
-    titulo: "Vigas continuas",
+    titulo: "Vigas continuas de acero",
     descripcion: "Hasta 5 apoyos, voladizos en los extremos y perfil distinto en cada tramo. Envolventes con alternancia de sobrecargas, comprobaciones de resistencia y flecha, e informe imprimible.",
     tematica: "Estructuras",
     archivo: "herramientas/viga-continua.html",

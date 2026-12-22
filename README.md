@@ -7,6 +7,10 @@ Web gratuita con calculadoras de ingeniería civil, publicada con GitHub Pages.
 ```
 index.html          Portada con pestañas por temática y buscador
 herramientas.js     Listado de herramientas (título, temática, archivo, estado)
+comun/              Lo que comparten todas las páginas
+  comun.css         Cabecera, pie, colores y ventana de información
+  comun.js          Muestra la versión en el pie y abre el registro de versiones
+  versiones.js      Registro de versiones de cada herramienta
 herramientas/       Una página HTML por calculadora
   canal.html        Cálculo de canales (Manning)
   caudales-temez.html  Caudales de cuenca por Témez (mapa ICGC, MDT, SIOSE, lluvias ACA)
@@ -20,6 +24,23 @@ herramientas/       Una página HTML por calculadora
 
 1. Sube el archivo `.html` de la calculadora a la carpeta `herramientas/`.
 2. Añade su ficha en `herramientas.js` (copia un bloque y cambia los datos).
-3. En unos minutos aparece en la web.
+3. Añade su ficha en `comun/versiones.js` con versión 1 y revisión 0.
+4. En unos minutos aparece en la web.
+
+Todas las herramientas llevan los mismos elementos (copia los de `canal.html`):
+
+- `<body data-herramienta="nombre-del-archivo">` y la hoja `../comun/comun.css`.
+- Cabecera `cab-web` con el botón «← Volver a herramientas» y el botón «Información».
+- Pie `pie-web` con el aviso legal y la línea de versión (`data-version`).
+- `../comun/versiones.js` y `../comun/comun.js` al final de la página.
+
+## Versiones
+
+Cada herramienta tiene **versión** y **revisión**:
+
+- **Versión**: cambios estructurantes (cálculo, funciones nuevas, rediseño). Al subirla, la revisión vuelve a 0.
+- **Revisión**: cambios pequeños (textos, correcciones, retoques).
+
+Cada vez que se modifica una herramienta hay que añadir una línea al principio de su `historial` en `comun/versiones.js`, con la fecha y una explicación breve de lo que cambia respecto a la anterior. El pie, la portada y el botón «Información» se actualizan solos.
 
 Temáticas disponibles: Hidráulica, Estructuras, Geotecnia, Firmes y viales, Topografía, Contratación, Utilidades.

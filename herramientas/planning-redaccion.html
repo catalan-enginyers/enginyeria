@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planning de redacción</title>
 <meta name="description" content="Planificador de la redacción de proyectos y documentos: capítulos, trabajos, vínculos, Gantt, camino crítico y exportación a Excel, PDF y HTML.">
+<link rel="stylesheet" href="../comun/comun.css">
 <style>
   :root{--fondo:#f4f6f8;--panel:#fff;--texto:#1d2733;--suave:#5d6b7a;--linea:#dde3ea;--acento:#1f6feb;--acento-suave:#e8f0fe;--rojo:#c81e2b;--rojo-suave:#fdf0f1;--ok:#1a7f37;--ok-suave:#e6f4ea;--aviso:#8a5200;--aviso-suave:#fff4e0;--rh:34px;--ch:68px}
   *{box-sizing:border-box;min-width:0}
@@ -13,11 +14,6 @@
   button{cursor:pointer}
   :focus-visible{outline:2px solid var(--acento);outline-offset:1px}
   [hidden]{display:none!important}
-  header{background:#14233a;color:#fff;padding:10px 20px}
-  .cab{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
-  header h1{margin:0;font-size:1.2rem;font-weight:650;flex:1 1 220px}
-  .volver{display:inline-flex;align-items:center;min-height:38px;padding:6px 14px;border:1px solid #3a4d68;border-radius:8px;color:#fff;text-decoration:none;font-size:.9rem;background:none}
-  .volver:hover{background:#1f3352}
   #estado{color:#b9c6d6;font-size:.82rem}
   #estado.mal{color:#ffc9a3}
   main{padding:14px 20px 20px;display:flex;flex-direction:column;gap:12px}
@@ -49,7 +45,7 @@
   .menu small{display:block;color:var(--suave);font-size:.78rem}
 
   /* Tabla + Gantt en un único contenedor con desplazamiento */
-  #marco{overflow:auto;height:max(380px,calc(100vh - 262px));position:relative;border-radius:0 0 12px 12px;overscroll-behavior-x:contain}
+  #marco{overflow:auto;height:max(380px,calc(100vh - 274px));position:relative;border-radius:0 0 12px 12px;overscroll-behavior-x:contain}
   #lienzo{display:grid;grid-template-columns:max-content max-content;position:relative;width:max-content;min-width:100%}
   .izq{position:sticky;left:0;z-index:5;background:#fff;border-right:1px solid #c6ced8;box-shadow:3px 0 8px -5px #14233a55}
   .fila,.cabt{display:grid;grid-template-columns:var(--cols);align-items:center;border-bottom:1px solid #edf0f3}
@@ -105,7 +101,7 @@
   .item div{flex:1 1 200px}.item small{display:block;color:var(--suave)}
   @media (max-width:1000px){.datos{grid-template-columns:repeat(3,1fr) auto}.datos .tit{grid-column:1/-1}}
   @media (max-width:640px){
-    header,main{padding-left:10px;padding-right:10px}
+    main{padding-left:10px;padding-right:10px}
     .datos{grid-template-columns:1fr 1fr}
     input,select,.fila input{font-size:16px}
     .tres{grid-template-columns:1fr 1fr}
@@ -117,13 +113,18 @@
   }
 </style>
 </head>
-<body>
-<header><div class="cab">
-  <a class="volver" id="volver" href="../index.html">← Volver a herramientas</a>
-  <h1>Planning de redacción</h1>
-  <span id="estado" role="status"></span>
-  <button class="volver" id="bPlan">Mis plannings</button>
-</div></header>
+<body data-herramienta="planning-redaccion">
+<header class="cab-web ancha">
+  <div class="cab-int">
+    <a class="cab-btn cab-volver" href="../index.html" id="volver">← Volver a herramientas</a>
+    <div class="cab-tit"><h1>Planning de redacción</h1><p>Capítulos, trabajos, vínculos y camino crítico · exportable a Excel, PDF y HTML</p></div>
+    <div class="cab-acc">
+      <span id="estado" role="status"></span>
+      <button class="cab-btn" id="bPlan" type="button">Mis plannings</button>
+      <button class="cab-btn" type="button" data-info>Información</button>
+    </div>
+  </div>
+</header>
 <main>
   <section class="panel datos" aria-label="Datos del encargo">
     <label class="c tit">Título del encargo<input id="dTit" maxlength="200"></label>
@@ -155,6 +156,10 @@
   </section>
   <div class="ley" id="ley"></div>
 </main>
+<footer class="pie-web">
+  <p>Los plannings se guardan solo en este navegador. Expórtalos a HTML para conservar una copia o abrirlos en otro equipo.</p>
+  <p data-version></p>
+</footer>
 <dialog id="dlg"><div class="dc" id="dc"></div></dialog>
 <input type="file" id="fich" accept=".html,.htm" hidden>
 <div id="tip" hidden></div><div id="aviso" role="status" hidden></div>
@@ -660,5 +665,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!pu
 /* --- Arranque --- */
 {const L=lista();let u=null;try{u=localStorage.getItem('planning-redaccion-ultimo')}catch(e){}const o=L.find(x=>x.P.id===u)||L[0];abre(o?o.P:nuevo(true),!o)}
 </script>
+<script src="../comun/versiones.js"></script>
+<script src="../comun/comun.js"></script>
 </body>
 </html>
