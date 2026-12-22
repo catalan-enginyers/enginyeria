@@ -12,6 +12,7 @@ herramientas/       Una página HTML por calculadora
   caudales-temez.html  Caudales de cuenca por Témez (mapa ICGC, MDT, SIOSE, lluvias ACA)
   viga-continua.html   Vigas continuas
   clasificacion-contratista.html  Clasificación del contratista (LCSP / RGLCAP), ES / CA
+  planning-redaccion.html  Planning de redacción (Gantt, camino crítico, exportación a Excel, PDF y HTML)
 .nojekyll           Indica a GitHub Pages que publique los archivos tal cual
 ```
 

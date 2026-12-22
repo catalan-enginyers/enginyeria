@@ -51,5 +51,12 @@ const HERRAMIENTAS = [
     tematica: "Contratación",
     archivo: "herramientas/clasificacion-contratista.html",
     estado: "activa"
+  },
+  {
+    titulo: "Planning de redacción",
+    descripcion: "Planifica la redacción de un proyecto o documento por capítulos y trabajos, con vínculos, hitos, plazos contractuales y camino crítico. Gantt interactivo que se exporta a Excel, PDF y HTML.",
+    tematica: "Utilidades",
+    archivo: "herramientas/planning-redaccion.html",
+    estado: "activa"
   }
 ];
