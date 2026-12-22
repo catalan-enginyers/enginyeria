@@ -20,7 +20,7 @@ const TEMATICAS = [
 const HERRAMIENTAS = [
   {
     titulo: "Cálculo de canales (Manning)",
-    descripcion: "Secciones rectangular, trapezoidal y circular. Calcula el caudal a partir del calado o el calado normal a partir del caudal, con croquis, curva de gasto e informe imprimible.",
+    descripcion: "Secciones rectangular, trapezoidal y circular. Calcula el caudal a partir del calado o el calado normal a partir del caudal, con croquis, curva de gasto e informe imprimible. En castellano y catalán.",
     tematica: "Hidráulica",
     archivo: "herramientas/canal.html",
     estado: "activa"

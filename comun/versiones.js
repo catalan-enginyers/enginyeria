@@ -23,10 +23,16 @@ const VERSIONES = {
   },
 
   "canal": {
-    nombre: "Cálculo de canales (Manning)",
-    descripcion: "Cálculo en régimen uniforme de secciones rectangulares, trapezoidales y circulares, a partir del calado o del caudal.",
+    nombre: { es: "Cálculo de canales (Manning)", ca: "Càlcul de canals (Manning)" },
+    descripcion: {
+      es: "Cálculo en régimen uniforme de secciones rectangulares, trapezoidales y circulares, a partir del calado o del caudal.",
+      ca: "Càlcul en règim uniforme de seccions rectangulars, trapezoïdals i circulars, a partir del calat o del cabal."
+    },
     historial: [
-      { version: 1, revision: 0, fecha: "22/12/2026", cambios: ["Primera versión registrada."] }
+      { version: 1, revision: 1, fecha: "22/12/2026", cambios: {
+        es: ["Selector de idioma castellano / catalán. El informe sale en el idioma seleccionado."],
+        ca: ["Selector d'idioma castellà / català. L'informe surt en l'idioma seleccionat."] } },
+      { version: 1, revision: 0, fecha: "22/12/2026", cambios: { es: ["Primera versión registrada."], ca: ["Primera versió registrada."] } }
     ]
   },
 

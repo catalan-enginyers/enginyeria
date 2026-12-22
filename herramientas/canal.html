@@ -48,9 +48,13 @@
 <body data-herramienta="canal">
 <header class="cab-web">
   <div class="cab-int">
-    <a class="cab-btn cab-volver" href="../index.html">← Volver a herramientas</a>
-    <div class="cab-tit"><h1>Cálculo de canales (Manning)</h1><p>Régimen uniforme · secciones rectangular, trapezoidal y circular · a partir del calado o del caudal</p></div>
+    <a class="cab-btn cab-volver" href="../index.html" data-t>← Volver a herramientas</a>
+    <div class="cab-tit"><h1 data-t>Cálculo de canales (Manning)</h1><p data-t>Régimen uniforme · secciones rectangular, trapezoidal y circular · a partir del calado o del caudal</p></div>
     <div class="cab-acc">
+      <div class="idioma" role="group" aria-label="Idioma">
+        <button type="button" data-lang="es" aria-pressed="true" title="Castellano">ES</button>
+        <button type="button" data-lang="ca" aria-pressed="false" title="Català">CA</button>
+      </div>
       <button class="cab-btn" type="button" data-info>Información</button>
     </div>
   </div>
@@ -58,71 +62,71 @@
 
 <main class="contenedor">
   <section class="panel">
-    <h2>Datos de entrada</h2>
+    <h2 data-t>Datos de entrada</h2>
     <div class="modo" id="modo">
-      <button data-modo="calado" class="activo">Conozco el calado</button>
-      <button data-modo="caudal">Conozco el caudal</button>
+      <button data-modo="calado" class="activo" data-t>Conozco el calado</button>
+      <button data-modo="caudal" data-t>Conozco el caudal</button>
     </div>
 
-    <label for="seccion">Tipo de sección</label>
+    <label for="seccion" data-t>Tipo de sección</label>
     <select id="seccion">
-      <option value="rect">Rectangular</option>
-      <option value="trap">Trapezoidal</option>
-      <option value="circ">Circular</option>
+      <option value="rect" data-t>Rectangular</option>
+      <option value="trap" data-t>Trapezoidal</option>
+      <option value="circ" data-t>Circular</option>
     </select>
 
     <div id="g-rect">
-      <label for="b_rect">Ancho de solera b (m)</label>
+      <label for="b_rect" data-t>Ancho de solera b (m)</label>
       <input id="b_rect" type="number" step="0.01" value="2.00">
     </div>
     <div id="g-trap" class="oculto">
       <div class="fila">
-        <div><label for="b_trap">Solera b (m)</label><input id="b_trap" type="number" step="0.01" value="1.50"></div>
-        <div><label for="z_trap">Talud z (H:V)</label><input id="z_trap" type="number" step="0.1" value="1.5"></div>
+        <div><label for="b_trap" data-t>Solera b (m)</label><input id="b_trap" type="number" step="0.01" value="1.50"></div>
+        <div><label for="z_trap" data-t>Talud z (H:V)</label><input id="z_trap" type="number" step="0.1" value="1.5"></div>
       </div>
     </div>
     <div id="g-circ" class="oculto">
-      <label for="D_circ">Diámetro interior D (m)</label>
+      <label for="D_circ" data-t>Diámetro interior D (m)</label>
       <input id="D_circ" type="number" step="0.01" value="1.00">
     </div>
 
     <div class="fila">
-      <div><label for="n">Manning n</label><input id="n" type="number" step="0.001" value="0.015"></div>
-      <div><label for="S">Pendiente S (%)</label><input id="S" type="number" step="0.01" value="0.50"></div>
+      <div><label for="n" data-t>Manning n</label><input id="n" type="number" step="0.001" value="0.015"></div>
+      <div><label for="S" data-t>Pendiente S (%)</label><input id="S" type="number" step="0.01" value="0.50"></div>
     </div>
 
     <div id="e-calado">
-      <label for="y">Calado y (m)</label>
+      <label for="y" data-t>Calado y (m)</label>
       <input id="y" type="number" step="0.01" value="0.60">
     </div>
     <div id="e-caudal" class="oculto">
-      <label for="Q">Caudal Q (m³/s)</label>
+      <label for="Q" data-t>Caudal Q (m³/s)</label>
       <input id="Q" type="number" step="0.01" value="2.00">
     </div>
 
     <div class="error" id="error"></div>
 
     <div class="acciones">
-      <button onclick="window.print()">Imprimir / guardar PDF</button>
+      <button onclick="window.print()" data-t>Imprimir / guardar PDF</button>
     </div>
-    <p class="nota">Valores de n orientativos: hormigón liso 0,013–0,015 · hormigón rugoso 0,017 · PVC/PE 0,009–0,011 · tierra limpia 0,022–0,025 · escollera 0,030–0,040.</p>
+    <p class="nota" data-t>Valores de n orientativos: hormigón liso 0,013–0,015 · hormigón rugoso 0,017 · PVC/PE 0,009–0,011 · tierra limpia 0,022–0,025 · escollera 0,030–0,040.</p>
   </section>
 
   <section class="derecha">
     <div class="panel">
-      <h2>Resultados</h2>
+      <h2 data-t>Resultados</h2>
       <div class="resultados" id="resultados"></div>
     </div>
     <div class="graficos">
-      <div class="panel"><h2>Croquis de la sección</h2><svg id="croquis" viewBox="0 0 400 260"></svg></div>
-      <div class="panel"><h2>Curva de gasto (calado – caudal)</h2><svg id="curva" viewBox="0 0 400 260"></svg></div>
+      <div class="panel"><h2 data-t>Croquis de la sección</h2><svg id="croquis" viewBox="0 0 400 260"></svg></div>
+      <div class="panel"><h2 data-t>Curva de gasto (calado – caudal)</h2><svg id="curva" viewBox="0 0 400 260"></svg></div>
     </div>
     <p class="solo-informe" id="pie-informe"></p>
   </section>
 </main>
 
 <footer class="pie-web">
-  <p>Los resultados son orientativos y deben ser verificados por un técnico competente.</p>
+  <p data-t>Los resultados son orientativos y deben ser verificados por un técnico competente.</p>
   <p data-version></p>
 </footer>
 
@@ -131,7 +135,80 @@ const g = 9.81;
 let modo = 'calado';
 const $ = id => document.getElementById(id);
 const num = id => parseFloat($(id).value);
-const f = (x, d=3) => isFinite(x) ? x.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d}) : '—';
+
+// ---------- Idioma ----------
+// Texto en castellano → texto en catalán
+const CATALAN = {
+  '← Volver a herramientas': '← Tornar a les eines',
+  'Cálculo de canales (Manning)': 'Càlcul de canals (Manning)',
+  'Régimen uniforme · secciones rectangular, trapezoidal y circular · a partir del calado o del caudal': 'Règim uniforme · seccions rectangular, trapezoïdal i circular · a partir del calat o del cabal',
+  'Datos de entrada': 'Dades d\'entrada',
+  'Conozco el calado': 'Conec el calat',
+  'Conozco el caudal': 'Conec el cabal',
+  'Tipo de sección': 'Tipus de secció',
+  'Rectangular': 'Rectangular',
+  'Trapezoidal': 'Trapezoïdal',
+  'Circular': 'Circular',
+  'Ancho de solera b (m)': 'Amplada de solera b (m)',
+  'Solera b (m)': 'Solera b (m)',
+  'Talud z (H:V)': 'Talús z (H:V)',
+  'Diámetro interior D (m)': 'Diàmetre interior D (m)',
+  'Manning n': 'Manning n',
+  'Pendiente S (%)': 'Pendent S (%)',
+  'Calado y (m)': 'Calat y (m)',
+  'Caudal Q (m³/s)': 'Cabal Q (m³/s)',
+  'Imprimir / guardar PDF': 'Imprimir / desar PDF',
+  'Valores de n orientativos: hormigón liso 0,013–0,015 · hormigón rugoso 0,017 · PVC/PE 0,009–0,011 · tierra limpia 0,022–0,025 · escollera 0,030–0,040.': 'Valors de n orientatius: formigó llis 0,013–0,015 · formigó rugós 0,017 · PVC/PE 0,009–0,011 · terra neta 0,022–0,025 · escullera 0,030–0,040.',
+  'Resultados': 'Resultats',
+  'Croquis de la sección': 'Croquis de la secció',
+  'Curva de gasto (calado – caudal)': 'Corba de cabals (calat – cabal)',
+  'Los resultados son orientativos y deben ser verificados por un técnico competente.': 'Els resultats són orientatius i els ha de verificar un tècnic competent.',
+  'Caudal Q': 'Cabal Q',
+  'Calado normal y': 'Calat normal y',
+  'Velocidad v': 'Velocitat v',
+  'Área mojada A': 'Àrea mullada A',
+  'Perímetro mojado P': 'Perímetre mullat P',
+  'Radio hidráulico R': 'Radi hidràulic R',
+  'Ancho superficial T': 'Amplada superficial T',
+  'Número de Froude': 'Nombre de Froude',
+  'Régimen': 'Règim',
+  'Calado crítico yc': 'Calat crític yc',
+  'Energía específica E': 'Energia específica E',
+  'Grado de llenado y/D': 'Grau d\'ompliment y/D',
+  'Subcrítico (lento)': 'Subcrític (lent)',
+  'Supercrítico (rápido)': 'Supercrític (ràpid)',
+  'Próximo al crítico': 'Pròxim al crític',
+  'fuera de sección': 'fora de secció',
+  'Revisa las dimensiones de la sección.': 'Revisa les dimensions de la secció.',
+  'Las dimensiones deben ser mayores que cero.': 'Les dimensions han de ser més grans que zero.',
+  'La solera o el talud deben ser mayores que cero.': 'La solera o el talús han de ser més grans que zero.',
+  'El coeficiente n debe ser mayor que cero.': 'El coeficient n ha de ser més gran que zero.',
+  'La pendiente debe ser mayor que cero.': 'El pendent ha de ser més gran que zero.',
+  'El calado debe ser mayor que cero.': 'El calat ha de ser més gran que zero.',
+  'El calado no puede superar el diámetro.': 'El calat no pot superar el diàmetre.',
+  'El caudal debe ser mayor que cero.': 'El cabal ha de ser més gran que zero.',
+  'El caudal supera la capacidad máxima del conducto ({0} m³/s). Aumenta el diámetro o la pendiente.': 'El cabal supera la capacitat màxima del conducte ({0} m³/s). Augmenta el diàmetre o el pendent.',
+  'Informe generado el {0}. Fórmula de Manning en régimen uniforme: Q = (1/n)·A·R^(2/3)·S^(1/2). Resultados orientativos.': 'Informe generat el {0}. Fórmula de Manning en règim uniforme: Q = (1/n)·A·R^(2/3)·S^(1/2). Resultats orientatius.',
+};
+let idioma = 'es';
+try{ if (localStorage.getItem('canal-idioma') === 'ca') idioma = 'ca'; }catch(e){}
+const t = (txt, valor) => ((idioma === 'ca' && CATALAN[txt]) || txt).replace('{0}', valor);
+const region = () => idioma === 'ca' ? 'ca-ES' : 'es-ES';
+document.querySelectorAll('[data-t]').forEach(el => el.dataset.t = el.textContent);
+function ponerIdioma(){
+  document.documentElement.lang = idioma;
+  document.title = t('Cálculo de canales (Manning)');
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === idioma));
+  calcular();
+}
+document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
+  idioma = b.dataset.lang;
+  try{ localStorage.setItem('canal-idioma', idioma); }catch(e){}
+  ponerIdioma();
+});
+
+const f = (x, d=3) => isFinite(x) ? x.toLocaleString(region(),{minimumFractionDigits:d,maximumFractionDigits:d}) : '—';
 
 // ---------- Geometría ----------
 function geometria(sec, p, y){
@@ -168,7 +245,7 @@ function caladoNormal(sec, p, n, S, Q){
   if (sec === 'circ'){
     const yMax = 0.938*p.D;
     const Qmax = caudal(sec,p,n,S,yMax);
-    if (Q > Qmax) throw new Error(`El caudal supera la capacidad máxima del conducto (${f(Qmax)} m³/s). Aumenta el diámetro o la pendiente.`);
+    if (Q > Qmax) throw new Error(t('El caudal supera la capacidad máxima del conducto ({0} m³/s). Aumenta el diámetro o la pendiente.', f(Qmax)));
     return biseccion(y => caudal(sec,p,n,S,y) - Q, 1e-6, yMax);
   }
   let hi = 1;
@@ -214,21 +291,21 @@ function calcular(){
     const sec = $('seccion').value;
     const p = leerParametros(sec);
     const n = num('n'), S = num('S')/100;
-    for (const v of Object.values(p)) if (!(v >= 0)) throw new Error('Revisa las dimensiones de la sección.');
-    if (sec !== 'trap' && !(Object.values(p)[0] > 0)) throw new Error('Las dimensiones deben ser mayores que cero.');
-    if (sec === 'trap' && !(p.b > 0 || p.z > 0)) throw new Error('La solera o el talud deben ser mayores que cero.');
-    if (!(n > 0)) throw new Error('El coeficiente n debe ser mayor que cero.');
-    if (!(S > 0)) throw new Error('La pendiente debe ser mayor que cero.');
+    for (const v of Object.values(p)) if (!(v >= 0)) throw new Error(t('Revisa las dimensiones de la sección.'));
+    if (sec !== 'trap' && !(Object.values(p)[0] > 0)) throw new Error(t('Las dimensiones deben ser mayores que cero.'));
+    if (sec === 'trap' && !(p.b > 0 || p.z > 0)) throw new Error(t('La solera o el talud deben ser mayores que cero.'));
+    if (!(n > 0)) throw new Error(t('El coeficiente n debe ser mayor que cero.'));
+    if (!(S > 0)) throw new Error(t('La pendiente debe ser mayor que cero.'));
 
     let y, Q;
     if (modo === 'calado'){
       y = num('y');
-      if (!(y > 0)) throw new Error('El calado debe ser mayor que cero.');
-      if (sec === 'circ' && y > p.D) throw new Error('El calado no puede superar el diámetro.');
+      if (!(y > 0)) throw new Error(t('El calado debe ser mayor que cero.'));
+      if (sec === 'circ' && y > p.D) throw new Error(t('El calado no puede superar el diámetro.'));
       Q = caudal(sec,p,n,S,y);
     } else {
       Q = num('Q');
-      if (!(Q > 0)) throw new Error('El caudal debe ser mayor que cero.');
+      if (!(Q > 0)) throw new Error(t('El caudal debe ser mayor que cero.'));
       y = caladoNormal(sec,p,n,S,Q);
     }
     const {A,P,T} = geometria(sec,p,y);
@@ -237,7 +314,7 @@ function calcular(){
     const Fr = v/Math.sqrt(g*Dh);
     const yc = caladoCritico(sec,p,Q);
     const E = y + v*v/(2*g);
-    const regimen = !isFinite(Fr) ? '—' : Fr < 0.95 ? 'Subcrítico (lento)' : Fr > 1.05 ? 'Supercrítico (rápido)' : 'Próximo al crítico';
+    const regimen = !isFinite(Fr) ? '—' : Fr < 0.95 ? t('Subcrítico (lento)') : Fr > 1.05 ? t('Supercrítico (rápido)') : t('Próximo al crítico');
     const llenado = sec === 'circ' ? y/p.D*100 : NaN;
 
     const datos = [
@@ -250,16 +327,16 @@ function calcular(){
       ['Ancho superficial T', f(T), 'm'],
       ['Número de Froude', f(Fr,2), ''],
       ['Régimen', regimen, ''],
-      ['Calado crítico yc', isFinite(yc) ? f(yc) : 'fuera de sección', isFinite(yc) ? 'm' : ''],
+      ['Calado crítico yc', isFinite(yc) ? f(yc) : t('fuera de sección'), isFinite(yc) ? 'm' : ''],
       ['Energía específica E', f(E), 'm'],
     ];
     if (sec === 'circ') datos.push(['Grado de llenado y/D', f(llenado,1), '%']);
-    $('resultados').innerHTML = datos.map(([t,val,u,dest]) =>
-      `<div class="dato${dest?' destacado':''}"><span>${t}</span><b>${val}</b> ${u}</div>`).join('');
+    $('resultados').innerHTML = datos.map(([nombre,val,u,dest]) =>
+      `<div class="dato${dest?' destacado':''}"><span>${t(nombre)}</span><b>${val}</b> ${u}</div>`).join('');
 
     dibujarCroquis(sec,p,y,yc);
     dibujarCurva(sec,p,n,S,y,Q);
-    $('pie-informe').textContent = `Informe generado el ${new Date().toLocaleString('es-ES')}. Fórmula de Manning en régimen uniforme: Q = (1/n)·A·R^(2/3)·S^(1/2). Resultados orientativos.`;
+    $('pie-informe').textContent = t('Informe generado el {0}. Fórmula de Manning en régimen uniforme: Q = (1/n)·A·R^(2/3)·S^(1/2). Resultados orientativos.', new Date().toLocaleString(region()));
   } catch(e){
     $('error').textContent = e.message;
     $('resultados').innerHTML = '';
@@ -336,12 +413,12 @@ function dibujarCurva(sec,p,n,S,y,Q){
   s += `<line x1="${ml}" x2="${ml}" y1="${mt}" y2="${H-mb}" stroke="#1d2733"/>`;
   s += `<polyline fill="none" stroke="#1f6feb" stroke-width="2.5" points="${[[0,0],...pts].map(([q,yy])=>X(q)+','+Y(yy)).join(' ')}"/>`;
   s += `<circle cx="${X(Q)}" cy="${Y(y)}" r="5" fill="#c62828"/>`;
-  s += `<text x="${(ml+W-mr)/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="#1d2733">Caudal Q (m³/s)</text>`;
-  s += `<text x="13" y="${(mt+H-mb)/2}" font-size="12" text-anchor="middle" fill="#1d2733" transform="rotate(-90 13 ${(mt+H-mb)/2})">Calado y (m)</text>`;
+  s += `<text x="${(ml+W-mr)/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="#1d2733">${t('Caudal Q (m³/s)')}</text>`;
+  s += `<text x="13" y="${(mt+H-mb)/2}" font-size="12" text-anchor="middle" fill="#1d2733" transform="rotate(-90 13 ${(mt+H-mb)/2})">${t('Calado y (m)')}</text>`;
   $('curva').innerHTML = s;
 }
 
-calcular();
+ponerIdioma();
 </script>
 <script src="../comun/versiones.js"></script>
 <script src="../comun/comun.js"></script>

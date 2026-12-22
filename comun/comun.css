@@ -27,6 +27,11 @@ button,input,select{font-family:inherit}
 .cab-web .cab-btn:disabled{opacity:.5;cursor:not-allowed}
 .cab-web .cab-btn:focus-visible{outline:3px solid #8fb8ff;outline-offset:2px}
 .cab-btn[data-info]::before{content:"i";display:inline-grid;place-items:center;width:18px;height:18px;border:1.5px solid currentColor;border-radius:50%;font:700 12px/1 Georgia,serif}
+/* Selector de idioma (herramientas bilingües) */
+.cab-web .idioma{display:inline-flex;border:1px solid #3a4d68;border-radius:8px;overflow:hidden}
+.cab-web .idioma button{min-height:40px;min-width:52px;border:0;background:transparent;color:#b9c6d6;font:600 .9rem/1.2 var(--letra);cursor:pointer}
+.cab-web .idioma button[aria-pressed=true]{background:#fff;color:var(--marino)}
+.cab-web .idioma button:focus-visible{outline:3px solid #8fb8ff;outline-offset:-3px}
 @media (max-width:760px){
   .cab-int{padding:0 14px}
   .cab-acc{display:contents}
