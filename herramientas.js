@@ -32,13 +32,6 @@ const HERRAMIENTAS = [
     estado: "activa"
   },
   {
-    titulo: "Vigas de acero en ménsula",
-    descripcion: "Comprobación de voladizos con perfiles normalizados (IPE, HEB, HEA…).",
-    tematica: "Estructuras",
-    archivo: "herramientas/viga-mensula.html",
-    estado: "desarrollo"
-  },
-  {
     titulo: "Vigas continuas",
     descripcion: "Hasta 5 apoyos, voladizos en los extremos y perfil distinto en cada tramo. Envolventes con alternancia de sobrecargas, comprobaciones de resistencia y flecha, e informe imprimible.",
     tematica: "Estructuras",
