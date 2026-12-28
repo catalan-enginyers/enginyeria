@@ -40,7 +40,13 @@ const VERSIONES = {
     nombre: "Caudales de cuenca (Témez)",
     descripcion: "Delimitación de la cuenca sobre el MDT del ICGC y caudales de avenida por el método racional modificado de Témez, para T = 2 a 500 años.",
     historial: [
-      { version: 1, revision: 0, fecha: "22/12/2026", cambios: ["Primera versión registrada."] }
+      { version: 1, revision: 0, fecha: "28/12/2026", cambios: [
+        "Delimitación de la cuenca rehecha: vuelve a usar el MDT de 5 m del ICGC, analiza la zona a la mayor resolución posible y avisa si el dato no es fiable.",
+        "El punto se ajusta al cauce más próximo y el agua puede pasar bajo los terraplenes.",
+        "Lluvia por periodo de retorno leída de los mapas oficiales, con ventana para ver cada mapa.",
+        "P0 por usos, pendiente y tipo de suelo según la tabla 2.3 de la Norma 5.2-IC; ayuda para elegir el número de curva y el P0 directo.",
+        "Botones de información en cada dato, tabla resumen que se completa sola y datos del informe al principio."
+      ] }
     ]
   },
 

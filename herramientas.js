@@ -27,7 +27,7 @@ const HERRAMIENTAS = [
   },
   {
     titulo: "Caudales de cuenca (Témez)",
-    descripcion: "Mapa de Catalunya con red hidrográfica: marca un punto, delimita la cuenca sobre el MDT del ICGC, lee los usos del suelo del SIOSE y calcula los caudales para T = 2 a 500 años con lluvias del ACA. Informe técnico imprimible.",
+    descripcion: "Mapa de Catalunya con red hidrográfica: marca un punto, delimita la cuenca sobre el MDT del ICGC, lee los usos del suelo del SIOSE y calcula los caudales para T = 2 a 500 años con los mapas oficiales de lluvia. Informe técnico imprimible.",
     tematica: "Hidráulica",
     archivo: "herramientas/caudales-temez.html",
     estado: "activa"

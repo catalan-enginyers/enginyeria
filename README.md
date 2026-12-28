@@ -13,7 +13,7 @@ comun/              Lo que comparten todas las páginas
   versiones.js      Registro de versiones de cada herramienta
 herramientas/       Una página HTML por calculadora
   canal.html        Cálculo de canales (Manning)
-  caudales-temez.html  Caudales de cuenca por Témez (mapa ICGC, MDT, SIOSE, lluvias ACA)
+  caudales-temez.html  Caudales de cuenca por Témez (MDT ICGC, usos SIOSE, P0 de la 5.2-IC, mapas de lluvia del SMC)
   viga-continua.html   Vigas continuas
   clasificacion-contratista.html  Clasificación del contratista (LCSP / RGLCAP), ES / CA
   planning-redaccion.html  Planning de redacción (Gantt, camino crítico, exportación a Excel, PDF y HTML)
