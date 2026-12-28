@@ -414,6 +414,25 @@ var HY = (function(){
     }
     return nb;
   }
+  // Direcciones de flujo D8-LTD (Orlandini y otros, 2003): sigue la máxima pendiente real y compensa la desviación
+  // acumulada, para que el agua baje perpendicular a las curvas de nivel y no en diagonales de 45 grados
+  function d8ltd(f,W,H,cell){
+    const N=W*H,dir=d8(f,W,H);let lo=Infinity,hi=-Infinity;for(let i=0;i<N;i++){const v=f[i];if(v<lo)lo=v;if(v>hi)hi=v;}
+    if(!(hi>lo))return dir;
+    const nb=Math.floor((hi-lo)*10)+2,ct=new Int32Array(nb+1),ord=new Int32Array(N),bk=v=>Math.floor((hi-v)*10);let n=0;
+    for(let i=0;i<N;i++)if(f[i]===f[i]){ct[bk(f[i])+1]++;n++;}
+    for(let b=0;b<nb;b++)ct[b+1]+=ct[b];for(let i=0;i<N;i++)if(f[i]===f[i])ord[ct[bk(f[i])]++]=i;
+    const dv=new Float32Array(N),up=new Uint32Array(N),mx=new Uint32Array(N),OF=DX.map((x,k)=>DY[k]*W+x),Q=Math.PI/4;
+    for(let h=0;h<n;h++){const i=ord[h];if(dir[i]<0)continue;const r=(i/W)|0,c=i-r*W,e0=f[i];let k=dir[i],nd=0;
+      if(r>0&&c>0&&r<H-1&&c<W-1&&(e0-f[i+OF[k]])/cell>1e-3){let bs=0,bc=-1,bd=0,b1=0,b2=0;
+        for(let q=0;q<8;q+=2){const e1=f[i+OF[q]];if(e1!==e1)continue;for(let g=1;g>=-1;g-=2){const m=(q+g)&7,e2=f[i+OF[m]];if(e2!==e2)continue;
+          const s1=e0-e1,s2=e1-e2;let ss;if(s2<=0)ss=s1>0?s1*s1:0;else if(s1<=0||s2>=s1){const t=e0-e2;ss=t>0?t*t/2:0;}else ss=s1*s1+s2*s2;
+          if(ss>bs){bs=ss;bc=q;bd=g;b1=s1;b2=s2;}}}
+        if(bc>=0){const a=b2<=0?0:(b1<=0||b2>=b1)?Q:Math.atan2(b2,b1),kd=(bc+bd)&7,c1=dv[i]+bd*Math.sin(a),c2=dv[i]-bd*Math.SQRT2*Math.sin(Q-a),o1=f[i+OF[bc]]<e0,o2=f[i+OF[kd]]<e0;
+          if(o1&&(!o2||Math.abs(c1)<=Math.abs(c2))){k=bc;nd=c1;}else if(o2){k=kd;nd=c2;}}}
+      dir[i]=k;const d=i+OF[k];up[i]++;up[d]+=up[i];if(up[i]>mx[d]){mx[d]=up[i];dv[d]=nd;}}
+    return dir;
+  }
   // Ajuste del punto: cauce MÁS PRÓXIMO (acumulación >= umbral) dentro del radio; si no hay, celda de mayor acumulación
   function snapNear(a,W,H,i,rad,thr){
     const r0=(i/W)|0,c0=i-r0*W;let best=-1,bd=1e18;
@@ -435,13 +454,13 @@ var HY = (function(){
     const w=Float64Array.from(z);let nb=0;
     if(o.breach){prog('Abriendo pasos bajo terraplenes…',.05);nb=culverts(w,W,H,cell,15,250);}
     prog('Rellenando depresiones del MDT…',.35);const f=fill(w,W,H);
-    prog('Direcciones de flujo y acumulación…',.6);const dir=d8(f,W,H),a=acc(dir,W,H);
+    prog('Direcciones de flujo y acumulación…',.6);const dir=d8ltd(f,W,H,cell),a=acc(dir,W,H);
     const i0=gy*W+gx,thr=Math.max(2,Math.round(o.thrM2/(cell*cell))),rad=Math.round(o.snapM/cell);
     const out=rad<1?i0:(o.nearest?snapNear(a,W,H,i0,rad,thr):snap(a,W,H,i0,rad));
     prog('Trazando la divisoria…',.8);const b=basin(dir,W,H,out);
     let r0=H,r1=0,c0=W,c1=0;for(const c of b.order){const r=(c/W)|0,cc=c-r*W;if(r<r0)r0=r;if(r>r1)r1=r;if(cc<c0)c0=cc;if(cc>c1)c1=cc;}
     const outRC=[out-((out/W)|0)*W+.5,((out/W)|0)+.5],sides={n:r0===0,s:r1===H-1,w:c0===0,e:c1===W-1};
-    const res={edge:b.edge,sides,bbox:[c0,r0,c1,r1],outlet:outRC,n:b.n,nb,cell,moved:Math.hypot(outRC[0]-gx-.5,outRC[1]-gy-.5)*cell};
+    const res={edge:b.edge,sides,bbox:[c0,r0,c1,r1],outlet:outRC,n:b.n,nb,cell,noCh:a[out]<thr,moved:Math.hypot(outRC[0]-gx-.5,outRC[1]-gy-.5)*cell};
     if(o.boxOnly||(b.edge&&!o.force))return res;
     prog('Midiendo la cuenca…',.9);
     const mw=c1-c0+1,mh=r1-r0+1,mask=new Uint8Array(mw*mh),kk=Math.max(1,Math.round(12/cell));
@@ -460,7 +479,7 @@ var HY = (function(){
     return Object.assign(res,{area:area/1e6,per:per/1000,L:L/1000,J,zmax,zmin:zout,zhead,zmean:zs/ne,slope:nsl?sl/nsl*100:0,hyp,polys,
       streams:streams(dir,a,b.mask,W,H,thr,b.order).map(l=>l.map(ctr)),path:fl.path.map(ctr),sub:{mask,W:mw,H:mh,ox:c0,oy:r0,n:b.n}});
   }
-  return{analyze,culverts,snapNear,simplify,KT_T,kt,fit,tc,ka,fint,coefC,kunif,temez,fill,d8,acc,down,snap,basin,flowLen,outline,streams,DX,DY};
+  return{analyze,culverts,d8ltd,snapNear,simplify,KT_T,kt,fit,tc,ka,fint,coefC,kunif,temez,fill,d8,acc,down,snap,basin,flowLen,outline,streams,DX,DY};
 })();
 </script>
 
@@ -649,6 +668,7 @@ function finish(dem,r){
   const c=dem.cnt,bad=c.err+c.fail>0;S.src=bad?'MDT ICGC 5 m con teselas de respaldo mundiales (≈30 m): resultado NO fiable':'MDT ICGC 5 m'+(c.mix+c.fuera?' (fuera de Catalunya, modelo mundial Terrarium)':'');
   $('demw').innerHTML=bad?'<div class="flag"><b>Delimitación no fiable.</b> El MDT del ICGC no ha respondido en parte de la zona y se ha usado un modelo mundial de unos 30 m, que no sigue las curvas de nivel. Vuelve a delimitar más tarde.</div>':
     B.cell>10?`<div class="flag">Cuenca grande: se ha analizado con celdas de ${fmt(B.cell,0)} m para que quepa en la memoria del navegador.</div>`:'';
+  if(B.noCh)$('demw').innerHTML+=`<div class="flag">No hay ningún cauce dentro del radio de ajuste: el punto solo recoge ${fmt(B.area*100,2)} ha de ladera. Acércalo al fondo del valle o aumenta el ajuste.</div>`;
   $('A').value=B.area.toFixed(3);$('L').value=B.L.toFixed(3);$('J').value=B.J.toFixed(4);
   $('kvb').innerHTML=[['Área',fmt(B.area,3)+' km²'],['Perímetro',fmt(B.per,2)+' km'],['Recorrido más largo',fmt(B.L,3)+' km'],['Pendiente media J',fmt(B.J*100,2)+' %'],['Cota máx. / desagüe',fmt(B.zmax,0)+' / '+fmt(B.zmin,0)+' m'],['Pendiente media cuenca',fmt(B.slope,1)+' %'],['Punto llevado al cauce',fmt(B.moved,0)+' m'],['Celda MDT',fmt(B.cell,1)+' m']].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');
   setStat(`Cuenca delimitada (${B.ncell.toLocaleString('es-ES')} celdas). Fuente: ${S.src}.`);
@@ -958,7 +978,7 @@ ${t([['T (años)'].concat(R.rows.map(r=>r.T)),['Q (m³/s)'].concat(R.rows.map(r=
 <h2>1. Punto de estudio</h2>
 ${kv([['Coordenadas del punto marcado (ETRS89)',pt?`${pt.lat.toFixed(5)}° N, ${pt.lon.toFixed(5)}° E`:'—'],['UTM huso 31N (ETRS89)',utm?`X = ${utm[0].toFixed(0)} m · Y = ${utm[1].toFixed(0)} m`:'—'],['Punto de desagüe ajustado al cauce',outU?`X = ${outU[0].toFixed(0)} m · Y = ${outU[1].toFixed(0)} m`:'—'],['Localización',esc($('loc').value||'—')]])}
 <h2>2. Delimitación de la cuenca</h2>
-${B?`<p>La cuenca se ha delimitado automáticamente a partir del modelo digital del terreno del ICGC (fuente: ${esc(S.src)}; celda ≈ ${fmt(B.cell,1)} m). Proceso: ${$('brc').checked?'apertura de pasos bajo terraplenes (hasta 15 m de altura y 250 m de longitud), ':''}relleno de depresiones (priority-flood), direcciones de flujo D8, acumulación de flujo, ajuste del punto al cauce más próximo en un radio de ${esc($('snap').value)} m (desplazamiento: ${fmt(B.moved,0)} m) y trazado de la divisoria aguas arriba.</p>${planSvg()}
+${B?`<p>La cuenca se ha delimitado automáticamente a partir del modelo digital del terreno del ICGC (fuente: ${esc(S.src)}; celda ≈ ${fmt(B.cell,1)} m). Proceso: ${$('brc').checked?'apertura de pasos bajo terraplenes (hasta 15 m de altura y 250 m de longitud), ':''}relleno de depresiones (priority-flood), direcciones de flujo D8-LTD, acumulación de flujo, ajuste del punto al cauce más próximo en un radio de ${esc($('snap').value)} m (desplazamiento: ${fmt(B.moved,0)} m) y trazado de la divisoria aguas arriba.</p>${planSvg()}
 <div class="two"><div>${kv([['Área A',fmt(B.area,3)+' km²'],['Perímetro',fmt(B.per,2)+' km'],['Longitud cauce principal',fmt(B.L,3)+' km'],['Cota origen cauce',fmt(B.zhead,1)+' m'],['Cota desagüe',fmt(B.zmin,1)+' m'],['Cota máxima / media',fmt(B.zmax,0)+' / '+fmt(B.zmean,0)+' m'],['Pendiente media del cauce J',fmt(B.J,4)+' m/m'],['Pendiente media de la cuenca',fmt(B.slope,1)+' %']])}</div><div>${hypSvg()}<p style="font-size:12px;color:#555;margin:0">Curva hipsométrica</p></div></div>`:'<p>Cuenca no delimitada con el MDT: parámetros introducidos manualmente.</p>'}
 ${kv([['Parámetros adoptados en el cálculo','A = '+fmt(R.A,3)+' km² · L = '+fmt(R.L,3)+' km · J = '+fmt(R.J,4)+' m/m']])}
 <h2>3. Precipitación diaria máxima</h2>
