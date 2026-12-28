@@ -422,13 +422,13 @@ var HY = (function(){
     const nb=Math.floor((hi-lo)*10)+2,ct=new Int32Array(nb+1),ord=new Int32Array(N),bk=v=>Math.floor((hi-v)*10);let n=0;
     for(let i=0;i<N;i++)if(f[i]===f[i]){ct[bk(f[i])+1]++;n++;}
     for(let b=0;b<nb;b++)ct[b+1]+=ct[b];for(let i=0;i<N;i++)if(f[i]===f[i])ord[ct[bk(f[i])]++]=i;
-    const dv=new Float32Array(N),up=new Uint32Array(N),mx=new Uint32Array(N),OF=DX.map((x,k)=>DY[k]*W+x),Q=Math.PI/4;
+    const dv=new Float32Array(N),up=new Uint32Array(N),mx=new Uint32Array(N),OF=DX.map((x,k)=>DY[k]*W+x);
     for(let h=0;h<n;h++){const i=ord[h];if(dir[i]<0)continue;const r=(i/W)|0,c=i-r*W,e0=f[i];let k=dir[i],nd=0;
       if(r>0&&c>0&&r<H-1&&c<W-1&&(e0-f[i+OF[k]])/cell>1e-3){let bs=0,bc=-1,bd=0,b1=0,b2=0;
         for(let q=0;q<8;q+=2){const e1=f[i+OF[q]];if(e1!==e1)continue;for(let g=1;g>=-1;g-=2){const m=(q+g)&7,e2=f[i+OF[m]];if(e2!==e2)continue;
           const s1=e0-e1,s2=e1-e2;let ss;if(s2<=0)ss=s1>0?s1*s1:0;else if(s1<=0||s2>=s1){const t=e0-e2;ss=t>0?t*t/2:0;}else ss=s1*s1+s2*s2;
           if(ss>bs){bs=ss;bc=q;bd=g;b1=s1;b2=s2;}}}
-        if(bc>=0){const a=b2<=0?0:(b1<=0||b2>=b1)?Q:Math.atan2(b2,b1),kd=(bc+bd)&7,c1=dv[i]+bd*Math.sin(a),c2=dv[i]-bd*Math.SQRT2*Math.sin(Q-a),o1=f[i+OF[bc]]<e0,o2=f[i+OF[kd]]<e0;
+        if(bc>=0){let sa=0,ca=1;if(b2>0){if(b1<=0||b2>=b1)sa=ca=Math.SQRT1_2;else{const m=Math.sqrt(b1*b1+b2*b2);sa=b2/m;ca=b1/m;}}const kd=(bc+bd)&7,c1=dv[i]+bd*sa,c2=dv[i]-bd*(ca-sa),o1=f[i+OF[bc]]<e0,o2=f[i+OF[kd]]<e0;
           if(o1&&(!o2||Math.abs(c1)<=Math.abs(c2))){k=bc;nd=c1;}else if(o2){k=kd;nd=c2;}}}
       dir[i]=k;const d=i+OF[k];up[i]++;up[d]+=up[i];if(up[i]>mx[d]){mx[d]=up[i];dv[d]=nd;}}
     return dir;
@@ -454,7 +454,7 @@ var HY = (function(){
     const w=Float64Array.from(z);let nb=0;
     if(o.breach){prog('Abriendo pasos bajo terraplenes…',.05);nb=culverts(w,W,H,cell,15,250);}
     prog('Rellenando depresiones del MDT…',.35);const f=fill(w,W,H);
-    prog('Direcciones de flujo y acumulación…',.6);const dir=d8ltd(f,W,H,cell),a=acc(dir,W,H);
+    prog('Direcciones de flujo y acumulación…',.6);const dir=o.boxOnly?d8(f,W,H):d8ltd(f,W,H,cell),a=acc(dir,W,H);
     const i0=gy*W+gx,thr=Math.max(2,Math.round(o.thrM2/(cell*cell))),rad=Math.round(o.snapM/cell);
     const out=rad<1?i0:(o.nearest?snapNear(a,W,H,i0,rad,thr):snap(a,W,H,i0,rad));
     prog('Trazando la divisoria…',.8);const b=basin(dir,W,H,out);
@@ -592,7 +592,7 @@ async function tile0(z,x,y){
 }
 const TP=512; // píxeles por tesela
 function gpx(lat,lon,z,tp){const n=tp*2**z;return[(lon+180)/360*n,(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n];}
-const MAXC=(window.innerWidth<900||(navigator.deviceMemory||8)<=4)?4.2e6:9.5e6; // celdas por análisis
+const MAXC=(window.innerWidth<900||(navigator.deviceMemory||8)<=4)?4.2e6:7.4e6; // celdas por análisis
 const cellAt=(lat,z)=>40075016.686*Math.cos(lat*Math.PI/180)/(TP*2**z);
 function winR(lat,lon,z,R){const [px,py]=gpx(lat,lon,z,TP),r=R/cellAt(lat,z);return{x0:Math.floor((px-r)/TP),x1:Math.floor((px+r)/TP),y0:Math.floor((py-r)/TP),y1:Math.floor((py+r)/TP)};}
 const winN=w=>(w.x1-w.x0+1)*(w.y1-w.y0+1)*TP*TP;
