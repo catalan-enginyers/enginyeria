@@ -9,8 +9,9 @@ index.html          Portada con pestañas por temática y buscador
 herramientas.js     Listado de herramientas (título, temática, archivo, estado)
 comun/              Lo que comparten todas las páginas
   comun.css         Cabecera, pie, colores y ventana de información
-  comun.js          Muestra la versión en el pie y abre el registro de versiones
+  comun.js          Pone el logo en la cabecera, muestra la versión en el pie y abre el registro de versiones
   versiones.js      Registro de versiones de cada herramienta
+  icono.svg / .png  Icono de la pestaña del navegador y del móvil
 herramientas/       Una página HTML por calculadora
   canal.html        Cálculo de canales (Manning)
   caudales-temez.html  Caudales de cuenca por Témez (MDT ICGC, usos SIOSE, P0 de la 5.2-IC, mapas de lluvia del SMC)
@@ -29,8 +30,8 @@ herramientas/       Una página HTML por calculadora
 
 Todas las herramientas llevan los mismos elementos (copia los de `canal.html`):
 
-- `<body data-herramienta="nombre-del-archivo">` y la hoja `../comun/comun.css`.
-- Cabecera `cab-web` con el botón «← Volver a herramientas» y el botón «Información».
+- `<body data-herramienta="nombre-del-archivo">` y la hoja `../comun/comun.css`, con las tres líneas del icono (`rel="icon"`) justo antes.
+- Cabecera `cab-web` (el logo se añade solo) con el botón «← Volver a herramientas» y el botón «Información».
 - Pie `pie-web` con el aviso legal y la línea de versión (`data-version`).
 - `../comun/versiones.js` y `../comun/comun.js` al final de la página.
 

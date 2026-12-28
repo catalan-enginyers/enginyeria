@@ -18,6 +18,7 @@ const VERSIONES = {
     nombre: "Herramientas de Ingeniería Civil",
     descripcion: "Portada de la web, con las herramientas ordenadas por temática y buscador.",
     historial: [
+      { version: 1, revision: 2, fecha: "28/12/2026", cambios: ["Logo de Catalan Enginyers en la cabecera y como icono de la pestaña del navegador."] },
       { version: 1, revision: 1, fecha: "28/12/2026", cambios: ["Cada herramienta lleva junto al título un logo que identifica para qué sirve."] },
       { version: 1, revision: 0, fecha: "22/12/2026", cambios: ["Primera versión registrada."] }
     ]
@@ -30,6 +31,7 @@ const VERSIONES = {
       ca: "Càlcul en règim uniforme de seccions rectangulars, trapezoïdals i circulars, a partir del calat o del cabal."
     },
     historial: [
+      { version: 1, revision: 2, fecha: "28/12/2026", cambios: { es: ["Logo de Catalan Enginyers en la cabecera y como icono de la pestaña del navegador."], ca: ["Logotip de Catalan Enginyers a la capçalera i com a icona de la pestanya del navegador."] } },
       { version: 1, revision: 1, fecha: "22/12/2026", cambios: {
         es: ["Selector de idioma castellano / catalán. El informe sale en el idioma seleccionado."],
         ca: ["Selector d'idioma castellà / català. L'informe surt en l'idioma seleccionat."] } },
@@ -41,6 +43,7 @@ const VERSIONES = {
     nombre: "Caudales de cuenca (Témez)",
     descripcion: "Delimitación de la cuenca sobre el MDT del ICGC y caudales de avenida por el método racional modificado de Témez, para T = 2 a 500 años.",
     historial: [
+      { version: 1, revision: 1, fecha: "28/12/2026", cambios: ["Logo de Catalan Enginyers en la cabecera y como icono de la pestaña del navegador."] },
       { version: 1, revision: 0, fecha: "28/12/2026", cambios: [
         "Delimitación de la cuenca rehecha: vuelve a usar el MDT de 5 m del ICGC, analiza la zona a la mayor resolución posible y avisa si el dato no es fiable.",
         "El punto se ajusta al cauce más próximo y el agua puede pasar bajo los terraplenes.",
@@ -55,6 +58,7 @@ const VERSIONES = {
     nombre: "Vigas continuas de acero",
     descripcion: "Vigas de hasta 5 apoyos con voladizos y perfil distinto por tramo: envolventes, comprobaciones de resistencia y flecha, e informe.",
     historial: [
+      { version: 1, revision: 1, fecha: "28/12/2026", cambios: ["Logo de Catalan Enginyers en la cabecera y como icono de la pestaña del navegador."] },
       { version: 1, revision: 0, fecha: "22/12/2026", cambios: ["Primera versión registrada."] }
     ]
   },
@@ -66,6 +70,7 @@ const VERSIONES = {
       ca: "Subgrups i categories exigibles en contractes d'obres segons la LCSP i el RGLCAP, amb text per al plec i per a la memòria."
     },
     historial: [
+      { version: 1, revision: 1, fecha: "28/12/2026", cambios: { es: ["Logo de Catalan Enginyers en la cabecera y como icono de la pestaña del navegador."], ca: ["Logotip de Catalan Enginyers a la capçalera i com a icona de la pestanya del navegador."] } },
       { version: 1, revision: 0, fecha: "22/12/2026", cambios: { es: ["Primera versión registrada."], ca: ["Primera versió registrada."] } }
     ]
   },
@@ -74,6 +79,7 @@ const VERSIONES = {
     nombre: "Planning de redacción",
     descripcion: "Planificación por capítulos y trabajos con vínculos, Gantt y camino crítico, exportable a Excel, PDF y HTML.",
     historial: [
+      { version: 1, revision: 1, fecha: "28/12/2026", cambios: ["Logo de Catalan Enginyers en la cabecera y como icono de la pestaña del navegador."] },
       { version: 1, revision: 0, fecha: "22/12/2026", cambios: ["Primera versión registrada."] }
     ]
   }
