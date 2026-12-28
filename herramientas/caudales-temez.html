@@ -300,24 +300,24 @@ var HY = (function(){
   }
   // ---- Hidrología digital (rejilla) ----
   const DX=[1,1,0,-1,-1,-1,0,1],DY=[0,1,1,1,0,-1,-1,-1];
-  function fill(z,W,H){ // priority-flood + epsilon (Barnes 2014); trabaja sobre la propia matriz
-    const N=W*H,f=z,cl=new Uint8Array(N);
-    const hi=new Int32Array(N),hp=new Float64Array(N);let hn=0;
-    const pq=new Int32Array(N);let ph=0,pt=0;
-    function push(ix,pr){let k=hn++;while(k>0){const q=(k-1)>>1;if(hp[q]<=pr)break;hi[k]=hi[q];hp[k]=hp[q];k=q;}hi[k]=ix;hp[k]=pr;}
-    function pop(){const top=hi[0],n=--hn;if(n>0){const li=hi[n],lp=hp[n];let k=0;for(;;){let c=2*k+1;if(c>=n)break;if(c+1<n&&hp[c+1]<hp[c])c++;if(hp[c]>=lp)break;hi[k]=hi[c];hp[k]=hp[c];k=c;}hi[k]=li;hp[k]=lp;}return top;}
+  function fill(z,W,H){ // priority-flood + epsilon (Barnes, 2014) con cola por cubos de 0,1 m; trabaja sobre la propia matriz
+    const N=W*H,f=z,cl=new Uint8Array(N),nx=new Int32Array(N),pq=new Int32Array(N);let ph=0,pt=0,lo=Infinity,hi=-Infinity;
+    for(let i=0;i<N;i++){const v=f[i];if(v<lo)lo=v;if(v>hi)hi=v;}
+    if(!(hi>=lo))return f;
+    const bk=v=>Math.floor((v-lo)*10+1e-6),nb=bk(hi)+8,hd=new Int32Array(nb).fill(-1);
+    const push=i=>{const b=Math.min(nb-1,bk(f[i]));nx[i]=hd[b];hd[b]=i;};
     for(let r=0;r<H;r++)for(let c=0;c<W;c++){
       const i=r*W+c;if(f[i]!==f[i]){cl[i]=1;continue;}
       let seed=(r===0||c===0||r===H-1||c===W-1);
       if(!seed)for(let k=0;k<8;k++){const n=(r+DY[k])*W+c+DX[k];if(f[n]!==f[n]){seed=true;break;}}
-      if(seed){cl[i]=1;push(i,f[i]);}
+      if(seed){cl[i]=1;push(i);}
     }
-    const EPS=1e-5;
-    while(hn>0||ph<pt){
-      const c=ph<pt?pq[ph++]:pop();const r=(c/W)|0,cc=c-r*W,fc=f[c];
+    const EPS=1e-5;let b=0;
+    for(;;){
+      let c;if(ph<pt)c=pq[ph++];else{ph=pt=0;while(b<nb&&hd[b]<0)b++;if(b>=nb)break;c=hd[b];hd[b]=nx[c];}
+      const r=(c/W)|0,cc=c-r*W,fc=f[c];
       for(let k=0;k<8;k++){const nr=r+DY[k],nc=cc+DX[k];if(nr<0||nc<0||nr>=H||nc>=W)continue;const n=nr*W+nc;if(cl[n])continue;cl[n]=1;
-        if(f[n]<=fc+EPS){f[n]=fc+EPS;pq[pt++]=n;}else push(n,f[n]);}
-      if(ph===pt){ph=0;pt=0;}
+        if(f[n]<=fc+EPS){f[n]=fc+EPS;pq[pt++]=n;}else push(n);}
     }
     return f;
   }
@@ -388,7 +388,6 @@ var HY = (function(){
       if(ln.length>1)lines.push(ln);}
     return lines;
   }
-  // ---- Apertura de terraplenes (priority-flood con excavación limitada; Lindsay, 2016) ----
   function heap(N){const hi=new Int32Array(N),hp=new Float64Array(N);let hn=0;return{
     n:()=>hn,
     push(ix,pr){let k=hn++;while(k>0){const q=(k-1)>>1;if(hp[q]<=pr)break;hi[k]=hi[q];hp[k]=hp[q];k=q;}hi[k]=ix;hp[k]=pr;},
@@ -397,12 +396,11 @@ var HY = (function(){
   // de menor coste (altura cortada x longitud) hasta una cota más baja, como haría una obra de drenaje (Lindsay y Dhun, 2015)
   function culverts(w,W,H,cell,maxD,maxL){
     const N=W*H,R=Math.max(3,Math.ceil(maxL/cell)),D=2*R+1,cost=new Float64Array(D*D),len=new Float32Array(D*D),from=new Int32Array(D*D),done=new Uint8Array(D*D),h=heap(D*D*8),stk=[];let nb=0;
-    for(let it=0;it<2;it++){
+    {
       const f=fill(Float64Array.from(w),W,H),seen=new Uint8Array(N),pits=[];
       for(let i=0;i<N;i++){if(seen[i]||!(f[i]-w[i]>1.5))continue;let lo=i;stk.push(i);seen[i]=1;
         while(stk.length){const c=stk.pop();if(w[c]<w[lo])lo=c;const r=(c/W)|0,cc=c-r*W;for(let k=0;k<8;k++){const nr=r+DY[k],nc=cc+DX[k];if(nr<0||nc<0||nr>=H||nc>=W)continue;const n=nr*W+nc;if(!seen[n]&&f[n]-w[n]>1.5){seen[n]=1;stk.push(n);}}}
         pits.push(lo);}
-      let hit=0;
       for(const p0 of pits){const z0=w[p0],pr=(p0/W)|0,pc=p0-pr*W;cost.fill(Infinity);done.fill(0);while(h.n())h.pop();
         const s=R*D+R;cost[s]=0;len[s]=0;from[s]=-1;h.push(s,0);let end=-1;
         while(h.n()){const c=h.pop();if(done[c])continue;done[c]=1;const r=(c/D)|0,cc=c-r*D,g=(pr+r-R)*W+pc+cc-R;
@@ -412,24 +410,8 @@ var HY = (function(){
             const q=cost[c]+d*(Math.max(0,cut)+.02);if(q<cost[n]){cost[n]=q;len[n]=l;from[n]=c;h.push(n,q);}}}
         if(end<0)continue;const L=len[end],r=(end/D)|0,ze=w[(pr+r-R)*W+pc+(end-r*D)-R];
         for(let c=from[end];c>=0&&c!==s;c=from[c]){const r=(c/D)|0,g=(pr+r-R)*W+pc+(c-r*D)-R,z=z0+(ze-z0)*len[c]/L;if(w[g]>z)w[g]=z;}
-        hit++;}
-      nb+=hit;if(!hit)break;
+        nb++;}
     }
-    return nb;
-  }
-  function breach(w,W,H,cell,maxD,maxL){
-    const N=W*H,prev=new Int32Array(N).fill(-1),cl=new Uint8Array(N),h=heap(N),G=1e-4;let nb=0;
-    for(let r=0;r<H;r++)for(let c=0;c<W;c++){const i=r*W+c;if(w[i]!==w[i]){cl[i]=1;continue;}
-      let seed=(r===0||c===0||r===H-1||c===W-1);
-      if(!seed)for(let k=0;k<8;k++){const n=(r+DY[k])*W+c+DX[k];if(w[n]!==w[n]){seed=true;break;}}
-      if(seed){cl[i]=1;h.push(i,w[i]);}}
-    while(h.n()>0){const c=h.pop(),r=(c/W)|0,cc=c-r*W;
-      for(let k=0;k<8;k++){const nr=r+DY[k],nc=cc+DX[k];if(nr<0||nc<0||nr>=H||nc>=W)continue;const n=nr*W+nc;if(cl[n])continue;cl[n]=1;prev[n]=c;
-        let pit=true;if(nr>0&&nc>0&&nr<H-1&&nc<W-1){for(let m=0;m<8;m++)if(w[n+DY[m]*W+DX[m]]<w[n]){pit=false;break;}}else pit=false;
-        if(pit){let z=w[n],p=c,q=n,len=0,ok=true;
-          while(p>=0){z-=G;if(w[p]<=z)break;if(w[p]-z>maxD){ok=false;break;}const d=Math.abs(p-q);len+=(d===1||d===W)?cell:cell*1.41421356;if(len>maxL){ok=false;break;}q=p;p=prev[p];}
-          if(ok){z=w[n];p=c;while(p>=0){z-=G;if(w[p]<=z)break;w[p]=z;p=prev[p];}nb++;}}
-        h.push(n,w[n]);}}
     return nb;
   }
   // Ajuste del punto: cauce MÁS PRÓXIMO (acumulación >= umbral) dentro del radio; si no hay, celda de mayor acumulación
@@ -451,7 +433,7 @@ var HY = (function(){
   function analyze(o,prog){
     const {z,W,H,sc,gx,gy}=o,cell=sc[gy];prog=prog||(()=>{});
     const w=Float64Array.from(z);let nb=0;
-    if(o.breach){prog('Abriendo pasos bajo terraplenes…',.05);nb=culverts(w,W,H,cell,15,250);breach(w,W,H,cell,3,250);}
+    if(o.breach){prog('Abriendo pasos bajo terraplenes…',.05);nb=culverts(w,W,H,cell,15,250);}
     prog('Rellenando depresiones del MDT…',.35);const f=fill(w,W,H);
     prog('Direcciones de flujo y acumulación…',.6);const dir=d8(f,W,H),a=acc(dir,W,H);
     const i0=gy*W+gx,thr=Math.max(2,Math.round(o.thrM2/(cell*cell))),rad=Math.round(o.snapM/cell);
@@ -478,7 +460,7 @@ var HY = (function(){
     return Object.assign(res,{area:area/1e6,per:per/1000,L:L/1000,J,zmax,zmin:zout,zhead,zmean:zs/ne,slope:nsl?sl/nsl*100:0,hyp,polys,
       streams:streams(dir,a,b.mask,W,H,thr,b.order).map(l=>l.map(ctr)),path:fl.path.map(ctr),sub:{mask,W:mw,H:mh,ox:c0,oy:r0,n:b.n}});
   }
-  return{analyze,culverts,breach,snapNear,simplify,KT_T,kt,fit,tc,ka,fint,coefC,kunif,temez,fill,d8,acc,down,snap,basin,flowLen,outline,streams,DX,DY};
+  return{analyze,culverts,snapNear,simplify,KT_T,kt,fit,tc,ka,fint,coefC,kunif,temez,fill,d8,acc,down,snap,basin,flowLen,outline,streams,DX,DY};
 })();
 </script>
 
@@ -591,7 +573,7 @@ async function tile0(z,x,y){
 }
 const TP=512; // píxeles por tesela
 function gpx(lat,lon,z,tp){const n=tp*2**z;return[(lon+180)/360*n,(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n];}
-const MAXC=(window.innerWidth<900||(navigator.deviceMemory||8)<=4)?5e6:12.6e6; // celdas por análisis
+const MAXC=(window.innerWidth<900||(navigator.deviceMemory||8)<=4)?4.2e6:9.5e6; // celdas por análisis
 const cellAt=(lat,z)=>40075016.686*Math.cos(lat*Math.PI/180)/(TP*2**z);
 function winR(lat,lon,z,R){const [px,py]=gpx(lat,lon,z,TP),r=R/cellAt(lat,z);return{x0:Math.floor((px-r)/TP),x1:Math.floor((px+r)/TP),y0:Math.floor((py-r)/TP),y1:Math.floor((py+r)/TP)};}
 const winN=w=>(w.x1-w.x0+1)*(w.y1-w.y0+1)*TP*TP;
@@ -636,7 +618,7 @@ $('bDel').onclick=async()=>{
     if(o.r.edge){
       const moved=o.r.moved,[la,lo]=g2ll(o.dem,...o.r.outlet);
       // 2) Pasada basta para conocer la extensión de la cuenca
-      let q=null,cz=12;for(const [z,R] of [[12,9000],[11,25000],[9,110000]]){cz=z;q=await pass(z,winR(la,lo,z,R),la,lo,cellAt(la,z)*1.5,false,{boxOnly:true});if(!q.r.edge)break;}
+      let q=null,cz=11;for(const [z,R] of [[11,14000],[10,45000],[9,120000]]){cz=z;q=await pass(z,winR(la,lo,z,R),la,lo,cellAt(la,z)*1.5,false,{boxOnly:true,breach:false});if(!q.r.edge)break;}
       const [c0,r0,c1,r1]=q.r.bbox,m=Math.max(4,400/q.r.cell),nw=[q.dem.x0+c0-m,q.dem.y0+r0-m],se=[q.dem.x0+c1+m,q.dem.y0+r1+m];
       const wz=z=>{const k=2**(z-cz);return{x0:Math.floor(nw[0]*k/TP),x1:Math.floor(se[0]*k/TP),y0:Math.floor(nw[1]*k/TP),y1:Math.floor(se[1]*k/TP)};};
       // 3) Pasada fina solo sobre esa extensión, a la mayor resolución que quepa
