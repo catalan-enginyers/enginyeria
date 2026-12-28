@@ -18,6 +18,7 @@ const VERSIONES = {
     nombre: "Herramientas de Ingeniería Civil",
     descripcion: "Portada de la web, con las herramientas ordenadas por temática y buscador.",
     historial: [
+      { version: 1, revision: 1, fecha: "28/12/2026", cambios: ["Cada herramienta lleva junto al título un logo que identifica para qué sirve."] },
       { version: 1, revision: 0, fecha: "22/12/2026", cambios: ["Primera versión registrada."] }
     ]
   },

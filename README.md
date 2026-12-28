@@ -23,7 +23,7 @@ herramientas/       Una página HTML por calculadora
 ## Añadir una herramienta
 
 1. Sube el archivo `.html` de la calculadora a la carpeta `herramientas/`.
-2. Añade su ficha en `herramientas.js` (copia un bloque y cambia los datos).
+2. Añade su ficha en `herramientas.js` (copia un bloque y cambia los datos). El logo de la portada se elige con `icono`, entre los dibujos de `ICONOS` del mismo archivo.
 3. Añade su ficha en `comun/versiones.js` con versión 1 y revisión 0.
 4. En unos minutos aparece en la web.
 
