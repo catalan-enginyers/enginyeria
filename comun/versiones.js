@@ -31,6 +31,7 @@ const VERSIONES = {
       ca: "Càlcul en règim uniforme de seccions rectangulars, trapezoïdals i circulars, a partir del calat o del cabal."
     },
     historial: [
+      { version: 1, revision: 3, fecha: "28/12/2026", cambios: { es: ["El informe impreso o en PDF sale sin logo."], ca: ["L'informe imprès o en PDF surt sense logotip."] } },
       { version: 1, revision: 2, fecha: "28/12/2026", cambios: { es: ["Logo de Catalan Enginyers en la cabecera y como icono de la pestaña del navegador."], ca: ["Logotip de Catalan Enginyers a la capçalera i com a icona de la pestanya del navegador."] } },
       { version: 1, revision: 1, fecha: "22/12/2026", cambios: {
         es: ["Selector de idioma castellano / catalán. El informe sale en el idioma seleccionado."],
@@ -70,6 +71,7 @@ const VERSIONES = {
       ca: "Subgrups i categories exigibles en contractes d'obres segons la LCSP i el RGLCAP, amb text per al plec i per a la memòria."
     },
     historial: [
+      { version: 1, revision: 2, fecha: "28/12/2026", cambios: { es: ["El informe impreso o en PDF sale sin logo."], ca: ["L'informe imprès o en PDF surt sense logotip."] } },
       { version: 1, revision: 1, fecha: "28/12/2026", cambios: { es: ["Logo de Catalan Enginyers en la cabecera y como icono de la pestaña del navegador."], ca: ["Logotip de Catalan Enginyers a la capçalera i com a icona de la pestanya del navegador."] } },
       { version: 1, revision: 0, fecha: "22/12/2026", cambios: { es: ["Primera versión registrada."], ca: ["Primera versió registrada."] } }
     ]

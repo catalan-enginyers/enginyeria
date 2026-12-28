@@ -84,9 +84,7 @@ button,input,select{font-family:inherit}
   body{display:block;min-height:0;background:#fff}
   .cab-web{background:#fff;padding:0 0 8px;border-bottom:2px solid #000}
   .cab-web h1{color:#000}.cab-web p{color:#333}
-  .cab-logo{color:#14233a}
-  .cab-logo .agua{stroke:#1f8fe0}
-  .cab-web .cab-btn,.cab-acc{display:none}
+  .cab-logo,.cab-web .cab-btn,.cab-acc{display:none} /* los informes van sin logo */
   .cab-int{padding:0}
   main *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pie-web .ver-btn{text-decoration:none}
