@@ -243,7 +243,7 @@ th{font-size:12px;color:var(--mut);font-weight:600}
   <div class="scroll"><table id="rV"></table></div>
   <p class="hint" id="rS" style="margin:0"></p>
   <div class="bar" style="margin:0"><button class="btn pri" id="rUse" type="button" disabled>Poner estos valores en la tabla</button><button class="btn" id="rBas" type="button">Media de la cuenca</button></div>
-  <p class="hint" style="margin:0">Fuente: mapas IDF del Servei Meteorològic de Catalunya (2020), servicio de mapas de la Generalitat. No son los mapas de isomáximas de la guía del ACA de 2003, que no se publican como servicio consultable; si tu estudio los exige, escribe sus valores a mano.</p>
+  <p class="hint" style="margin:0">Fuente: mapas IDF del Servei Meteorològic de Catalunya (2020), servicio de mapas de la Generalitat. No son los mapas de isomáximas de la guía del ACA de 2003; si tu estudio los exige, escribe sus valores a mano.</p>
 </div></dialog>
 <div id="rep" role="dialog" aria-modal="true" aria-label="Informe técnico">
   <div id="repbar"><button class="btn pri" id="bPrint" type="button">Imprimir / guardar PDF</button><button class="btn" id="bDl" type="button">Descargar informe (.html)</button><button class="btn" id="bClose" type="button">Cerrar</button></div>
@@ -1027,12 +1027,12 @@ $('bGeo').onclick=()=>{
 
 /* ---------- Guardado local ---------- */
 const KEYS=['f24','nsio','gdef','A','L','J','i1','beta','p0','cn','pm','cv','snap','thr','res','proj','pid','aut','loc',...Object.values(PIN)];
-function save(){try{const o={};KEYS.forEach(k=>o[k]=$(k).value);o.rm=rainMode();o.pm0=p0Mode();o.cnr=cnr;o.pt=S.pt;o.sio=S.sio;o.rain=S.rain;o.brc=$('brc').checked;localStorage.setItem('temez-cat-v2',JSON.stringify(o));}catch(e){}}
+function save(){try{const o={};KEYS.forEach(k=>o[k]=$(k).value);o.rm=rainMode();o.pm0=p0Mode();o.cnr=cnr;o.pt=S.pt;o.sio=S.sio;o.rain=S.rain;o.locU=$('loc').dataset.user||'';o.brc=$('brc').checked;localStorage.setItem('temez-cat-v2',JSON.stringify(o));}catch(e){}}
 ['nsio','snap','thr','res','brc','proj','pid','aut','loc'].forEach(id=>$(id).addEventListener('change',()=>{save();summary();}));
 try{const o=JSON.parse(localStorage.getItem('temez-cat-v2')||'null');if(o){KEYS.forEach(k=>{if(o[k]!=null&&o[k]!=='')$(k).value=o[k];});if(o.cnr)cnr=o.cnr.filter(r=>UX[r.u]);if(o.rain){S.rain=o.rain;rainTxt();}if(o.brc!=null)$('brc').checked=o.brc;
   if(o.rm){const r=document.querySelector(`input[name=rm][value=${o.rm}]`);if(r){r.checked=true;$('rmAca').hidden=o.rm!=='aca';$('rmMop').hidden=o.rm==='aca';}}
   if(o.pm0){const r=document.querySelector(`input[name=pm0][value=${o.pm0}]`);if(r){r.checked=true;$('m_cnw').hidden=o.pm0!=='cnw';$('m_cn').hidden=o.pm0!=='cn';$('m_p0').hidden=o.pm0!=='p0';$('ayu').hidden=o.pm0==='cnw';}}
-  if(o.loc)$('loc').dataset.user='1';if(o.sio)S.sio=o.sio;
+  if(o.locU)$('loc').dataset.user='1';if(o.sio)S.sio=o.sio;
   if(o.pt){S.pt=o.pt;mk=L.marker([o.pt.lat,o.pt.lon],{icon:pin,draggable:true}).addTo(map);mk.on('dragend',e=>{const p=e.target.getLatLng();setPoint(p.lat,p.lng);});const [x,y]=UTM.fwd(o.pt.lat,o.pt.lon);$('ux').value=x.toFixed(0);$('uy').value=y.toFixed(0);$('ptxt').textContent=`Punto: ${o.pt.lat.toFixed(5)}°, ${o.pt.lon.toFixed(5)}° · UTM31 X ${x.toFixed(0)} · Y ${y.toFixed(0)}`;$('bDel').disabled=false;drawRing();}
 }}catch(e){}
 drawCn();drawSio();calc();
