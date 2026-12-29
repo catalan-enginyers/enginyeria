@@ -31,6 +31,9 @@ const VERSIONES = {
       ca: "Càlcul en règim uniforme de seccions rectangulars, trapezoïdals i circulars, a partir del calat o del cabal."
     },
     historial: [
+      { version: 1, revision: 4, fecha: "29/12/2026", cambios: {
+        es: ["Simulación 3D del flujo con la geometría, el calado, el caudal, la velocidad y las líneas de corriente en movimiento. También sale en el informe."],
+        ca: ["Simulació 3D del flux amb la geometria, el calat, el cabal, la velocitat i les línies de corrent en moviment. També surt a l'informe."] } },
       { version: 1, revision: 3, fecha: "28/12/2026", cambios: { es: ["El informe impreso o en PDF sale sin logo."], ca: ["L'informe imprès o en PDF surt sense logotip."] } },
       { version: 1, revision: 2, fecha: "28/12/2026", cambios: { es: ["Logo de Catalan Enginyers en la cabecera y como icono de la pestaña del navegador."], ca: ["Logotip de Catalan Enginyers a la capçalera i com a icona de la pestanya del navegador."] } },
       { version: 1, revision: 1, fecha: "22/12/2026", cambios: {

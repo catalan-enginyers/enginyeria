@@ -11,9 +11,10 @@ comun/              Lo que comparten todas las páginas
   comun.css         Cabecera, pie, colores y ventana de información
   comun.js          Pone el logo en la cabecera, muestra la versión en el pie y abre el registro de versiones
   versiones.js      Registro de versiones de cada herramienta
+  three.min.js      Biblioteca de gráficos 3D (Three.js r128, licencia MIT); la usa canal.html
   icono.svg / .png  Icono de la pestaña del navegador y del móvil
 herramientas/       Una página HTML por calculadora
-  canal.html        Cálculo de canales (Manning)
+  canal.html        Cálculo de canales (Manning), con simulación 3D del flujo
   caudales-temez.html  Caudales de cuenca por Témez (MDT ICGC, usos SIOSE, P0 de la 5.2-IC, mapas de lluvia del SMC)
   viga-continua.html   Vigas continuas
   clasificacion-contratista.html  Clasificación del contratista (LCSP / RGLCAP), ES / CA

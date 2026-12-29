@@ -38,8 +38,33 @@
   .acciones button{flex:1;padding:9px;border-radius:8px;border:1px solid var(--acento);background:var(--acento);color:#fff;cursor:pointer;font-size:.9rem}
   .nota{font-size:.8rem;color:var(--suave);margin-top:10px;line-height:1.4}
   .solo-informe{display:none}
+  /* Simulación 3D */
+  .sim-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
+  .panel .sim-cab h2{margin:0}
+  .sim-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+  .sim-ctl label{display:flex;align-items:center;gap:6px;margin:0;color:var(--texto);cursor:pointer}
+  .sim-ctl input{width:auto;margin:0}
+  .sim-bot{display:flex;gap:6px}
+  .sim-bot button{min-height:34px;min-width:34px;padding:5px 11px;border:1px solid var(--linea);background:#fff;color:var(--texto);border-radius:8px;cursor:pointer;font-size:.85rem}
+  .sim-bot button:hover{border-color:var(--acento)}
+  #sim{position:relative;aspect-ratio:2/1;border-radius:10px;overflow:hidden;background:linear-gradient(#eaf1f8,#fbfcfd);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  #sim:active{cursor:grabbing}
+  #sim:focus-visible{outline:3px solid #8fb8ff;outline-offset:2px}
+  #sim canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #sim-rotulos{position:absolute;inset:0;pointer-events:none}
+  #sim-rotulos span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:2px 7px;border-radius:6px;background:#ffffffe6;border:1px solid #cfd7e0;font-size:.8rem;font-weight:600;font-variant-numeric:tabular-nums;color:#1d2733}
+  #sim-rotulos .agua{color:#1553b5;border-color:#a9c6f2}
+  #sim-rotulos .vel{color:#a3244f;border-color:#eab9c9}
+  .sim-ley{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 14px;margin-top:12px;font-size:.8rem;color:var(--suave)}
+  .sim-esc{flex:1 1 260px;max-width:420px;display:flex;align-items:flex-end;gap:8px;font-variant-numeric:tabular-nums}
+  .sim-esc>span{line-height:12px;white-space:nowrap}
+  .sim-tira{position:relative;flex:1;padding-top:18px}
+  #sim-barra{height:12px;border-radius:3px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #sim-med{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;line-height:14px;color:var(--texto)}
+  #sim-med::after{content:"";position:absolute;left:50%;top:15px;height:15px;border-left:2px solid var(--texto)}
+  @media (max-width:820px){#sim{aspect-ratio:1}#sim-rotulos span{font-size:.7rem;padding:1px 5px}}
   @media print{
-    .acciones,.modo,.nota{display:none}
+    .acciones,.modo,.nota,.sim-ctl{display:none}
     body{background:#fff}
     main{grid-template-columns:1fr}
     .panel{border:1px solid #999;break-inside:avoid}
@@ -124,6 +149,30 @@
       <div class="panel"><h2 data-t>Croquis de la sección</h2><svg id="croquis" viewBox="0 0 400 260"></svg></div>
       <div class="panel"><h2 data-t>Curva de gasto (calado – caudal)</h2><svg id="curva" viewBox="0 0 400 260"></svg></div>
     </div>
+    <div class="panel">
+      <div class="sim-cab">
+        <h2 data-t>Simulación 3D del flujo</h2>
+        <div class="sim-ctl">
+          <label><input type="checkbox" data-ver="lineas" checked><span data-t>Líneas de corriente</span></label>
+          <label><input type="checkbox" data-ver="mapa" checked><span data-t>Velocidad en la sección</span></label>
+          <label><input type="checkbox" data-ver="cotas" checked><span data-t>Valores</span></label>
+          <div class="sim-bot">
+            <button type="button" id="sim-marcha">Pausar</button>
+            <button type="button" id="sim-menos" aria-label="Zoom −">−</button>
+            <button type="button" id="sim-mas" aria-label="Zoom +">+</button>
+            <button type="button" id="sim-vista" data-t>Vista inicial</button>
+          </div>
+        </div>
+      </div>
+      <div id="sim" tabindex="0" role="group"><div id="sim-rotulos"></div></div>
+      <p class="error oculto" id="sim-aviso" data-t>Este navegador no puede mostrar gráficos 3D. El resto de resultados no se ven afectados.</p>
+      <div class="sim-ley">
+        <span data-t>Velocidad local</span>
+        <div class="sim-esc"><span id="sim-min"></span><div class="sim-tira"><span id="sim-med"></span><div id="sim-barra"></div></div><span id="sim-max"></span></div>
+      </div>
+      <p class="nota" style="display:block" id="sim-datos"></p>
+      <p class="nota" data-t>Arrastra para girar la vista. En régimen uniforme el calado es constante y las líneas de corriente son rectas y paralelas a la solera; el agua va más lenta junto a las paredes. El reparto de velocidades es una aproximación (ley potencial según n y R) ajustada para que su media sea la v de Manning; no incluye corrientes secundarias ni oleaje. La cuadrícula del suelo es horizontal.</p>
+    </div>
     <p class="solo-informe" id="pie-informe"></p>
   </section>
 </main>
@@ -133,6 +182,7 @@
   <p data-version></p>
 </footer>
 
+<script src="../comun/three.min.js"></script>
 <script>
 const g = 9.81;
 let modo = 'calado';
@@ -192,6 +242,25 @@ const CATALAN = {
   'El caudal debe ser mayor que cero.': 'El cabal ha de ser més gran que zero.',
   'El caudal supera la capacidad máxima del conducto ({0} m³/s). Aumenta el diámetro o la pendiente.': 'El cabal supera la capacitat màxima del conducte ({0} m³/s). Augmenta el diàmetre o el pendent.',
   'Informe generado el {0}. Fórmula de Manning en régimen uniforme: Q = (1/n)·A·R^(2/3)·S^(1/2). Resultados orientativos.': 'Informe generat el {0}. Fórmula de Manning en règim uniforme: Q = (1/n)·A·R^(2/3)·S^(1/2). Resultats orientatius.',
+  'Simulación 3D del flujo': 'Simulació 3D del flux',
+  'Líneas de corriente': 'Línies de corrent',
+  'Velocidad en la sección': 'Velocitat a la secció',
+  'Valores': 'Valors',
+  'Pausar': 'Pausar',
+  'Reanudar': 'Reprendre',
+  'Vista inicial': 'Vista inicial',
+  'Velocidad local': 'Velocitat local',
+  'media': 'mitjana',
+  'v máx': 'v màx',
+  'v media': 'v mitjana',
+  'Este navegador no puede mostrar gráficos 3D. El resto de resultados no se ven afectados.': 'Aquest navegador no pot mostrar gràfics 3D. La resta de resultats no se’n veuen afectats.',
+  'Arrastra para girar la vista. En régimen uniforme el calado es constante y las líneas de corriente son rectas y paralelas a la solera; el agua va más lenta junto a las paredes. El reparto de velocidades es una aproximación (ley potencial según n y R) ajustada para que su media sea la v de Manning; no incluye corrientes secundarias ni oleaje. La cuadrícula del suelo es horizontal.': 'Arrossega per girar la vista. En règim uniforme el calat és constant i les línies de corrent són rectes i paral·leles a la solera; l’aigua va més lenta a prop de les parets. El repartiment de velocitats és una aproximació (llei potencial segons n i R) ajustada perquè la mitjana sigui la v de Manning; no inclou corrents secundaris ni onatge. La quadrícula del terra és horitzontal.',
+  'Tramo de {0} m': 'Tram de {0} m',
+  'geometría y pendiente a escala real': 'geometria i pendent a escala real',
+  'escala vertical ampliada ×{0}': 'escala vertical ampliada ×{0}',
+  'movimiento a velocidad real': 'moviment a velocitat real',
+  'movimiento {0} veces más lento que el real': 'moviment {0} vegades més lent que el real',
+  'movimiento {0} veces más rápido que el real': 'moviment {0} vegades més ràpid que el real',
 };
 let idioma = 'es';
 try{ if (localStorage.getItem('canal-idioma') === 'ca') idioma = 'ca'; }catch(e){}
@@ -280,7 +349,7 @@ $('seccion').onchange = () => {
   ['rect','trap','circ'].forEach(k => $('g-'+k).classList.toggle('oculto', k !== s));
   calcular();
 };
-document.querySelectorAll('input').forEach(i => i.addEventListener('input', calcular));
+document.querySelectorAll('input[type=number]').forEach(i => i.addEventListener('input', calcular));
 
 function leerParametros(sec){
   if (sec === 'rect') return {b: num('b_rect')};
@@ -339,12 +408,14 @@ function calcular(){
 
     dibujarCroquis(sec,p,y,yc);
     dibujarCurva(sec,p,n,S,y,Q);
+    sim3d.actualizar({sec,p,y,yc,n,S,Q,v,R,T,Fr,regimen});
     $('pie-informe').textContent = t('Informe generado el {0}. Fórmula de Manning en régimen uniforme: Q = (1/n)·A·R^(2/3)·S^(1/2). Resultados orientativos.', new Date().toLocaleString(region()));
   } catch(e){
     $('error').textContent = e.message;
     $('resultados').innerHTML = '';
     $('croquis').innerHTML = '';
     $('curva').innerHTML = '';
+    sim3d.limpiar();
   }
 }
 
@@ -420,6 +491,392 @@ function dibujarCurva(sec,p,n,S,y,Q){
   s += `<text x="13" y="${(mt+H-mb)/2}" font-size="12" text-anchor="middle" fill="#1d2733" transform="rotate(-90 13 ${(mt+H-mb)/2})">${t('Calado y (m)')}</text>`;
   $('curva').innerHTML = s;
 }
+
+// ---------- Distribución de velocidades en la sección ----------
+// En régimen uniforme todas las líneas de corriente son paralelas a la solera; lo que
+// cambia de una a otra es la velocidad. Se obtiene así:
+//  1) Se resuelve ∇²φ = -1 en la sección mojada (φ = 0 en las paredes, sin rozamiento en
+//     la lámina libre) con elementos finitos sobre media sección.
+//  2) u = C·φ^m, con m = n·√g / (κ·R^(1/6)): ley potencial con la misma pendiente que el
+//     perfil logarítmico, así que un canal más rugoso da un perfil menos uniforme.
+//  3) C se ajusta para que ∫u·dA = Q, es decir, la media es la v de Manning.
+const semiancho = (sec, p, y) => sec === 'rect' ? p.b/2 : sec === 'trap' ? p.b/2 + p.z*y
+  : Math.sqrt(Math.max(0, y*(p.D - y)));
+
+function campoVelocidad(sec, p, y, n, R, Q){
+  const N = 14, M = 16, id = (i,j) => j*(N+1) + i, nn = (N+1)*(M+1);
+  const xi = [], ys = [], ws = [];
+  for (let i=0;i<=N;i++) xi.push(Math.sin(Math.PI/2*i/N));
+  const th = sec === 'circ' ? Math.acos(Math.max(-1, 1 - 2*y/p.D)) : 0;
+  for (let j=0;j<=M;j++){
+    ys.push(sec === 'circ' ? p.D/2*(1 - Math.cos(th*j/M)) : y*(1 - Math.cos(Math.PI/2*j/M)));
+    ws.push(semiancho(sec, p, ys[j]));
+  }
+  const px = (i,j) => xi[i]*ws[j];
+  const pared = new Uint8Array(nn);
+  for (let j=0;j<=M;j++) for (let i=0;i<=N;i++)
+    if (j === 0 || i === N || ws[j] < 1e-6*y) pared[id(i,j)] = 1;
+  // Montaje (triángulos lineales)
+  const filas = Array.from({length:nn}, () => new Map()), F = new Float64Array(nn), tri = [];
+  const tr = (a,b,c) => {
+    const [x1,y1,x2,y2,x3,y3] = [...a.xy, ...b.xy, ...c.xy];
+    const dA = (x2-x1)*(y3-y1) - (x3-x1)*(y2-y1), ar = Math.abs(dA)/2;
+    if (ar < 1e-12*y*y) return;
+    const B = [y2-y3, y3-y1, y1-y2], Cc = [x3-x2, x1-x3, x2-x1], k = [a.k,b.k,c.k];
+    tri.push([k, ar]);
+    for (let r=0;r<3;r++){
+      F[k[r]] += ar/3;
+      for (let s=0;s<3;s++) filas[k[r]].set(k[s], (filas[k[r]].get(k[s])||0) + (B[r]*B[s] + Cc[r]*Cc[s])/(4*ar));
+    }
+  };
+  const P = (i,j) => ({k:id(i,j), xy:[px(i,j), ys[j]]});
+  for (let j=0;j<M;j++) for (let i=0;i<N;i++){
+    tr(P(i,j), P(i+1,j), P(i+1,j+1));
+    tr(P(i,j), P(i+1,j+1), P(i,j+1));
+  }
+  // Gradiente conjugado con precondicionador diagonal
+  const lib = [...Array(nn).keys()].filter(k => !pared[k] && filas[k].size);
+  const phi = new Float64Array(nn), r = new Float64Array(nn), d = new Float64Array(nn), q = new Float64Array(nn);
+  let rz = 0;
+  for (const k of lib){ r[k] = F[k]; d[k] = r[k]/filas[k].get(k); rz += r[k]*d[k]; }
+  const rz0 = rz;
+  for (let it=0; it<800 && rz > 1e-16*rz0; it++){
+    let dq = 0;
+    for (const k of lib){ let s = 0; for (const [c,val] of filas[k]) s += val*d[c]; q[k] = s; dq += s*d[k]; }
+    const al = rz/dq; let nz = 0;
+    for (const k of lib){ phi[k] += al*d[k]; r[k] -= al*q[k]; nz += r[k]*r[k]/filas[k].get(k); }
+    for (const k of lib) d[k] = r[k]/filas[k].get(k) + nz/rz*d[k];
+    rz = nz;
+  }
+  const m = Math.min(0.5, Math.max(0.05, n*Math.sqrt(g)/(0.41*Math.pow(R, 1/6))));
+  let I = 0;
+  for (const [k, ar] of tri) I += ar*Math.pow(Math.max(0,(phi[k[0]]+phi[k[1]]+phi[k[2]])/3), m);
+  const C = Q/(2*I);              // I es la integral de media sección
+  const u = Array.from(phi, x => C*Math.pow(Math.max(0,x), m));
+  // Velocidad en un punto: s = x/semiancho (-1…1), altura yy
+  const en = (s, yy) => {
+    const a = Math.min(N-1e-6, Math.asin(Math.min(1, Math.abs(s)))*2/Math.PI*N), i = Math.floor(a), fi = a - i;
+    let j = 0; while (j < M-1 && ys[j+1] < yy) j++;
+    const fj = Math.min(1, Math.max(0, (yy - ys[j])/(ys[j+1]-ys[j])));
+    const v = (I,J) => phi[id(I,J)];
+    const ph = (1-fj)*((1-fi)*v(i,j)+fi*v(i+1,j)) + fj*((1-fi)*v(i,j+1)+fi*v(i+1,j+1));
+    return C*Math.pow(Math.max(0,ph), m);
+  };
+  return {N, M, id, px, ys, u, en, max: Math.max(...u), m};
+}
+
+// ---------- Simulación 3D ----------
+const sim3d = (() => {
+  const caja = $('sim'), capa = $('sim-rotulos');
+  let ren, cam, esc, grupo, suelo, mats, d = null, rot = [], lineas = [], trazos, puntas;
+  let az = -0.8, el = 0.4, zoom = 1, tiempo = 0, previo = 0, visible = true, pedido = 0;
+  let marcha = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ver = {lineas:true, mapa:true, cotas:true};
+  const ESCALA = [[0x2b,0x0a,0x8c],[0x7e,0x03,0xa8],[0xcc,0x35,0x6b],[0xf0,0x6a,0x2a],[0xff,0xb0,0x1f]];
+  const color = u => {
+    const a = Math.min(0.9999, Math.max(0, (u - d.uMin)/(d.uMax - d.uMin)))*(ESCALA.length-1), i = Math.floor(a);
+    return ESCALA[i].map((c,k) => (c + (ESCALA[i+1][k]-c)*(a-i))/255);
+  };
+  // Redondeo a la serie 1-2-5
+  const serie = x => { const e = Math.pow(10, Math.floor(Math.log10(x))), r = x/e; return (r<1.5?1:r<3.5?2:r<7.5?5:10)*e; };
+
+  function iniciar(){
+    if (ren !== undefined) return !!ren;
+    try{
+      ren = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
+    }catch(e){ ren = null; $('sim-aviso').classList.remove('oculto'); caja.classList.add('oculto'); return false; }
+    caja.prepend(ren.domElement);
+    esc = new THREE.Scene();
+    cam = new THREE.PerspectiveCamera(30, 2, 0.05, 100);
+    esc.add(new THREE.HemisphereLight(0xffffff, 0x9aa7b5, 0.85));
+    const sol = new THREE.DirectionalLight(0xffffff, 0.45); sol.position.set(-2,5,3); esc.add(sol);
+    const M = (o) => new THREE.MeshLambertMaterial(o);
+    mats = {
+      pared: M({color:0xc3cad2, side:THREE.FrontSide, polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1}),
+      fuera: new THREE.MeshBasicMaterial({color:0x8d99a6, transparent:true, opacity:.13, depthWrite:false, side:THREE.DoubleSide}),
+      corte: new THREE.MeshBasicMaterial({color:0x7d8894, side:THREE.DoubleSide}),
+      agua: new THREE.MeshBasicMaterial({color:0x3d9be0, transparent:true, opacity:.30, depthWrite:false, side:THREE.DoubleSide}),
+      mapa: new THREE.MeshBasicMaterial({vertexColors:true, transparent:true, opacity:.88, side:THREE.DoubleSide}),
+      frente: new THREE.MeshBasicMaterial({color:0x3d9be0, transparent:true, opacity:.35, depthWrite:false, side:THREE.DoubleSide}),
+      linea: new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.5}),
+      trazo: new THREE.MeshBasicMaterial({color:0xffffff}),
+      borde: new THREE.LineBasicMaterial({color:0x4a5663}),
+      lamina: new THREE.LineBasicMaterial({color:0x1f6feb}),
+      cota: new THREE.LineBasicMaterial({color:0x1d2733, depthTest:false}),
+      perfil: new THREE.MeshBasicMaterial({color:0x14233a, depthTest:false})
+    };
+    new ResizeObserver(medir).observe(caja);
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; pedir(); }).observe(caja);
+    document.addEventListener('visibilitychange', pedir);
+    // Giro con el ratón, el dedo o las flechas; zoom con los botones
+    let arr = null;
+    const girar = (dx,dy) => { az -= dx; el = Math.min(1.5, Math.max(0.06, el + dy)); pedir(); };
+    caja.addEventListener('pointerdown', e => { if (e.button) return; arr = [e.clientX,e.clientY]; caja.setPointerCapture(e.pointerId); });
+    caja.addEventListener('pointermove', e => { if (!arr) return; girar((e.clientX-arr[0])*.008, (e.clientY-arr[1])*.008); arr = [e.clientX,e.clientY]; });
+    ['pointerup','pointercancel'].forEach(k => caja.addEventListener(k, () => arr = null));
+    caja.addEventListener('keydown', e => {
+      const k = {ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];
+      if (k){ e.preventDefault(); girar(...k); }
+    });
+    const acercar = k => { zoom = Math.min(4, Math.max(.6, zoom*k)); pedir(); };
+    $('sim-mas').onclick = () => acercar(1.25);
+    $('sim-menos').onclick = () => acercar(.8);
+    $('sim-vista').onclick = () => { az = -0.8; el = 0.4; zoom = 1; pedir(); };
+    $('sim-marcha').onclick = () => { marcha = !marcha; previo = 0; textoMarcha(); pedir(); };
+    document.querySelectorAll('[data-ver]').forEach(c => c.onchange = () => { ver[c.dataset.ver] = c.checked; aplicarVer(); pedir(); });
+    window.addEventListener('beforeprint', pintar);
+    return true;
+  }
+  const textoMarcha = () => $('sim-marcha').textContent = marcha ? t('Pausar') : t('Reanudar');
+
+  function medir(){
+    caja.style.aspectRatio = innerWidth < 820 ? '1 / 1' : '2 / 1';
+    const w = caja.clientWidth, h = caja.clientHeight;
+    if (!w || !h) return;
+    ren.setPixelRatio(Math.min(2, devicePixelRatio||1));
+    ren.setSize(w, h, false);
+    cam.aspect = w/h; cam.updateProjectionMatrix();
+    pintar();
+  }
+
+  const V = (x,y,z) => new THREE.Vector3(x,y,z);
+  const linea = (pts, mat, seg) => { const o = new (seg ? THREE.LineSegments : THREE.Line)(new THREE.BufferGeometry().setFromPoints(pts), mat); grupo.add(o); return o; };
+  function malla(pos, idx, mat, col){
+    const ge = new THREE.BufferGeometry();
+    ge.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+    if (col) ge.setAttribute('color', new THREE.Float32BufferAttribute(col,3));
+    ge.setIndex(idx); ge.computeVertexNormals();
+    const o = new THREE.Mesh(ge, mat); grupo.add(o); return o;
+  }
+  // Superficie de un perfil [x,y] a lo largo del tramo
+  function reglada(perf, z0, z1, mat){
+    const pos = [], idx = [];
+    for (let i=0;i<perf.length-1;i++){
+      const [a,b] = [perf[i],perf[i+1]], k = pos.length/3;
+      pos.push(...a,z0, ...b,z0, ...b,z1, ...a,z1);
+      idx.push(k,k+2,k+1, k,k+3,k+2);
+    }
+    return malla(pos, idx, mat);
+  }
+
+  function actualizar(q){
+    if (!iniciar()) return;
+    caja.classList.remove('oculto');
+    const {sec,p,y,yc,n,S,Q,v,R,T} = q;
+    const campo = campoVelocidad(sec,p,y,n,R,Q);
+    const alto = sec === 'circ' ? p.D : Math.max(y*1.35, isFinite(yc) ? yc*1.15 : 0);
+    const anchoSup = sec === 'circ' ? p.D : 2*semiancho(sec,p,alto);
+    // Canales muy anchos: se amplía la escala vertical y se indica
+    const ev = sec !== 'circ' && anchoSup/alto > 10 ? serie(anchoSup/alto/7) : 1;
+    const U = Math.max(anchoSup, alto*ev);              // metros por unidad de escena
+    const L = +(2.4*U).toPrecision(2);                     // longitud del tramo (m)
+    // Tiempo real salvo que el recorrido sea demasiado rápido o lento para verlo
+    const cruce = L/v, ritmo = cruce < 2 || cruce > 14 ? serie(cruce/5) : 1;
+    d = {...q, campo, alto, ev, U, L, ritmo, uMax:campo.max, uMin:campo.max*0.5};
+
+    if (grupo){ esc.remove(grupo); grupo.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+    grupo = new THREE.Group(); esc.add(grupo);
+    grupo.rotation.x = Math.atan(S*ev);                  // pendiente real del canal
+    rot = []; tiempo = 0;
+    // Cuadrícula horizontal: referencia para apreciar la pendiente
+    if (suelo) esc.remove(suelo);
+    suelo = new THREE.GridHelper(6, 24, 0xc3cfdb, 0xd8e0e8);
+    suelo.position.y = -0.1 - Math.sin(grupo.rotation.x)*L/U/2; esc.add(suelo);
+    const X = x => x/U, Y = h => h*ev/U, z0 = -L/U/2, z1 = -z0, ys = Y(y), e = 0.035;
+    const cy = Y(alto)/2;
+    d.caja = [];
+    const extra = sec === 'circ' ? 0 : 0.03;
+    for (const x of [-1,1]) for (const h of [-0.12, Y(alto)+0.08]) for (const z of [z0,z1]) d.caja.push(V(x*(X(anchoSup/2)+0.12+extra), h, z));
+    d.centro = V(0,cy,0);
+
+    // Cajero: la cara interior solo se ve por dentro, así la pared cercana no tapa el agua
+    let dentro = [], fuera = [];
+    if (sec === 'circ'){
+      const r = X(p.D/2), nS = 72;
+      for (let i=0;i<=nS;i++){ const a = Math.PI/2 + 2*Math.PI*i/nS; dentro.push([r*Math.cos(a), r+r*Math.sin(a)]); fuera.push([(r+e)*Math.cos(a), r+(r+e)*Math.sin(a)]); }
+    } else {
+      const b = X(p.b/2), w = X(anchoSup/2), h = Y(alto), z = (w-b)/h, k = e*Math.sqrt(1+z*z);
+      dentro = [[-w,h],[-b,0],[b,0],[w,h]];
+      fuera = [[-w-k,h],[-b-k+z*e,-e],[b+k-z*e,-e],[w+k,h]];
+    }
+    reglada(dentro, z0, z1, mats.pared);
+    reglada(fuera, z0, z1, mats.fuera);
+    const pos = [], idx = [];
+    dentro.forEach((a,i) => { pos.push(...a,z1, ...fuera[i],z1); if (i) idx.push(2*i-2,2*i-1,2*i, 2*i-1,2*i+1,2*i); });
+    malla(pos, idx, mats.corte);
+    linea(dentro.map(a => V(...a,z1)), mats.borde); linea(fuera.map(a => V(...a,z1)), mats.borde);
+    linea(dentro.map(a => V(...a,z0)), mats.borde);
+    if (sec !== 'circ') linea([dentro,fuera].flatMap(c => [c[0],c[3]]).concat([dentro[1],dentro[2]]).flatMap(a => [V(...a,z0),V(...a,z1)]), mats.borde, true);
+
+    // Agua: lámina libre paralela a la solera y sección de salida
+    const mt = X(T/2);
+    if (mt > 1e-4){
+      malla([-mt,ys,z0, mt,ys,z0, mt,ys,z1, -mt,ys,z1], [0,2,1,0,3,2], mats.agua).renderOrder = 3;
+      linea([V(-mt,ys,z0),V(-mt,ys,z1),V(mt,ys,z1),V(mt,ys,z0),V(-mt,ys,z0)], mats.lamina);
+    }
+    const c = campo, pm = [], cm = [], im = [];
+    for (const s of [1,-1]){
+      const k0 = pm.length/3;
+      for (let j=0;j<=c.M;j++) for (let i=0;i<=c.N;i++){ pm.push(s*X(c.px(i,j)), Y(c.ys[j]), z1-0.002); cm.push(...color(c.u[c.id(i,j)])); }
+      for (let j=0;j<c.M;j++) for (let i=0;i<c.N;i++){ const a = k0+c.id(i,j), b = a+1, f2 = b+c.N+1, e2 = a+c.N+1; im.push(a,b,f2, a,f2,e2); }
+    }
+    d.mapa = malla(pm, im, mats.mapa, cm);
+    d.frente = malla(pm, im, mats.frente); d.frente.renderOrder = 3;
+
+    // Líneas de corriente: rectas y paralelas a la solera, cada una con su velocidad
+    lineas = [];
+    for (const [hy, xs] of [[.1,[0,.45,.8]],[.32,[0,.4,.75]],[.58,[0,.35,.68,.9]],[.8,[0,.4,.75]],[.97,[0,.3,.58,.82,.95]]])
+      for (const s of xs) for (const sg of s ? [1,-1] : [1]){
+        const u = c.en(s, hy*y);
+        if (u > 0) lineas.push({x:sg*s*X(semiancho(sec,p,hy*y)), y:Y(hy*y), u, fase:(lineas.length*0.618034)%1});
+      }
+    const cil = new THREE.CylinderGeometry(1,1,1,6), cono = new THREE.ConeGeometry(1,1,8);
+    cil.rotateX(Math.PI/2); cono.rotateX(Math.PI/2);     // eje según el flujo (+z)
+    const O = new THREE.Object3D(), col = new THREE.Color();
+    d.finas = new THREE.InstancedMesh(cil, mats.linea, lineas.length);
+    lineas.forEach((l,i) => {
+      O.position.set(l.x,l.y,0); O.scale.set(.0022,.0022,z1-z0); O.updateMatrix();
+      d.finas.setMatrixAt(i,O.matrix); d.finas.setColorAt(i, col.setRGB(...color(l.u)));
+    });
+    // Cada línea emite un trazo cada «dt»; su largo es lo que avanza el agua en 0,35·dt
+    d.dt = L/v/3;
+    const max = lineas.reduce((s,l) => s + Math.ceil(L/(l.u*d.dt)) + 2, 0);
+    trazos = new THREE.InstancedMesh(cil, mats.trazo, max);
+    puntas = new THREE.InstancedMesh(cono, mats.trazo, max);
+    [d.finas,trazos,puntas].forEach(o => { o.frustumCulled = false; grupo.add(o); });
+    for (let i=0;i<max;i++){ trazos.setColorAt(i,col); puntas.setColorAt(i,col); }
+
+    // Perfil vertical de velocidades en el eje
+    const zp = z0 + (z1-z0)*0.36, lp = (z1-z0)*0.2, env = [];
+    d.perfil = new THREE.Group(); grupo.add(d.perfil);
+    const alPerfil = o => { o.renderOrder = 6; d.perfil.add(o); };
+    for (let i=0;i<=24;i++){ const h = y*(1-Math.cos(Math.PI/2*i/24)); env.push(V(0,Y(h),zp+lp*c.en(0,h)/c.max)); }
+    alPerfil(linea([V(0,0,zp), ...env, V(0,ys,zp), V(0,0,zp)], mats.cota));
+    for (const h of [.12,.3,.5,.72,1]){
+      const l = lp*c.en(0,h*y)/c.max;
+      const a = new THREE.Mesh(cil, mats.perfil), b = new THREE.Mesh(cono, mats.perfil);
+      a.scale.set(.0045,.0045,l-.05); a.position.set(0,Y(h*y),zp+(l-.05)/2);
+      b.scale.set(.015,.015,.05); b.position.set(0,Y(h*y),zp+l-.025);
+      alPerfil(a); alPerfil(b);
+    }
+
+    // Cotas y rótulos
+    d.cotas = new THREE.Group(); grupo.add(d.cotas);
+    const zc = z1 + 0.01, tic = 0.022;
+    const cotaH = (x1,x2,h,des) => d.cotas.add(linea([V(x1,h,zc),V(x2,h,zc),V(x1,h-tic,zc),V(x1,h+tic,zc),V(x2,h-tic,zc),V(x2,h+tic,zc),V(x1,des,zc),V(x1,h,zc),V(x2,des,zc),V(x2,h,zc)], mats.cota, true));
+    const cotaV = (h1,h2,x,d1,d2) => d.cotas.add(linea([V(x,h1,zc),V(x,h2,zc),V(x-tic,h1,zc),V(x+tic,h1,zc),V(x-tic,h2,zc),V(x+tic,h2,zc),V(d1,h1,zc),V(x,h1,zc),V(d2,h2,zc),V(x,h2,zc)], mats.cota, true));
+    const pon = (txt, x,h,z, clase='') => rot.push({pt:V(x,h,z), txt, clase});
+    const xe = X(anchoSup/2) + 0.09;
+    const top = Y(alto) + 0.07;
+    if (sec === 'circ'){ cotaH(X(-p.D/2), X(p.D/2), -0.09, X(p.D/2)); pon(`D = ${f(p.D,2)} m`, 0,-0.13,zc,'geo'); }
+    else {
+      if (p.b > 0){ cotaH(X(-p.b/2), X(p.b/2), -0.09, 0); pon(`b = ${f(p.b,2)} m`, 0,-0.13,zc,'geo'); }
+      if (sec === 'trap' && p.z > 0) pon(`z = ${f(p.z,2)}`, -X(semiancho(sec,p,alto*.55))-0.12, Y(alto*.45), zc,'geo');
+    }
+    cotaV(0, ys, xe, 0, mt);
+    pon(`y = ${f(y,3)} m`, xe+0.06, ys/2, zc, 'agua');
+    if (mt > 1e-4){ cotaH(-mt, mt, top, ys); pon(`T = ${f(T,2)} m`, 0, top+0.04, zc, 'geo'); }
+    pon(`S = ${f(S*100,2)} %`, -X(anchoSup/2)-0.03, sec === 'circ' ? cy : Y(alto), z1*0.3, 'geo');
+    pon(`Q = ${f(Q)} m³/s`, 0, ys+0.1, z0+0.12, 'agua');
+    pon(`${t('v media')} = ${f(v,2)} m/s`, 0, ys*0.5, zp-0.2, 'vel');
+    pon(`${t('v máx')} ≈ ${f(c.max,2)} m/s`, 0, ys+0.05, zp+lp+0.1, 'vel');
+    capa.innerHTML = rot.map(r => `<span class="${r.clase}">${r.txt}</span>`).join('');
+    rot.forEach((r,i) => r.el = capa.children[i]);
+
+    // Leyenda y nota
+    $('sim-barra').style.background = `linear-gradient(90deg,${ESCALA.map(c => `rgb(${c})`).join(',')})`;
+    $('sim-min').textContent = '≤ ' + f(d.uMin,2);
+    $('sim-med').textContent = `${t('media')} ${f(v,2)}`;
+    $('sim-med').style.left = (v-d.uMin)/(d.uMax-d.uMin)*100 + '%';
+    $('sim-max').textContent = f(d.uMax,2) + ' m/s';
+    $('sim-datos').textContent = [
+      t('Tramo de {0} m', f(L, L<10?1:0)),
+      ev === 1 ? t('geometría y pendiente a escala real') : t('escala vertical ampliada ×{0}', f(ev,0)),
+      ritmo === 1 ? t('movimiento a velocidad real') : ritmo < 1 ? t('movimiento {0} veces más lento que el real', f(1/ritmo,0)) : t('movimiento {0} veces más rápido que el real', f(ritmo,0)),
+      `${q.regimen} (Fr = ${f(q.Fr,2)})`].join(' · ') + '.';
+    textoMarcha(); aplicarVer(); medir(); pedir();
+  }
+
+  function aplicarVer(){
+    if (!d) return;
+    [d.finas,trazos,puntas].forEach(o => o.visible = ver.lineas);
+    d.mapa.visible = ver.mapa; d.frente.visible = !ver.mapa;
+    d.cotas.visible = ver.cotas; capa.classList.toggle('oculto', !ver.cotas);
+  }
+
+  const O3 = {};
+  function mover(){
+    const o = O3.o || (O3.o = new THREE.Object3D()), c = O3.c || (O3.c = new THREE.Color());
+    const z0 = -d.L/d.U/2; let k = 0;
+    for (const l of lineas){
+      c.setRGB(...color(l.u));
+      const paso = l.u*d.dt, largo = 0.35*paso;
+      for (let s = ((tiempo/d.dt + l.fase)%1)*paso; s - largo < d.L; s += paso){
+        const a = Math.max(0, s-largo), b = Math.min(d.L, s);
+        if (b <= a || k >= trazos.count) continue;
+        o.position.set(l.x, l.y, z0 + (a+b)/2/d.U); o.scale.set(.0055,.0055,(b-a)/d.U); o.updateMatrix();
+        trazos.setMatrixAt(k,o.matrix); trazos.setColorAt(k,c);
+        const pt = s <= d.L ? 1 : 0;
+        o.position.set(l.x, l.y, z0 + b/d.U); o.scale.set(.014*pt,.014*pt,.045*pt); o.updateMatrix();
+        puntas.setMatrixAt(k,o.matrix); puntas.setColorAt(k,c);
+        k++;
+      }
+    }
+    o.position.set(0,0,0); o.scale.set(0,0,0); o.updateMatrix();
+    for (; k<trazos.count; k++){ trazos.setMatrixAt(k,o.matrix); puntas.setMatrixAt(k,o.matrix); }
+    for (const m of [trazos,puntas]){ m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+  }
+
+  function pintar(){
+    if (!d || !ren) return;
+    mover();
+    grupo.updateMatrixWorld(true);
+    // Encuadre: distancia mínima a la que cabe todo el tramo
+    const dir = V(Math.sin(az)*Math.cos(el), Math.sin(el), Math.cos(az)*Math.cos(el));
+    const der = V(Math.cos(az),0,-Math.sin(az)), arr = new THREE.Vector3().crossVectors(dir,der);
+    const tv = Math.tan(cam.fov*Math.PI/360)*0.9, th = tv*cam.aspect, ctr = grupo.localToWorld(d.centro.clone());
+    const esq = d.caja.map(q => grupo.localToWorld(q.clone()));
+    let dist = 6;
+    for (let it=0; it<6; it++){
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (const q of esq){
+        const r = q.clone().sub(ctr), pr = Math.max(0.2, dist - r.dot(dir)), a = r.dot(der)/pr, b = r.dot(arr)/pr;
+        x0 = Math.min(x0,a); x1 = Math.max(x1,a); y0 = Math.min(y0,b); y1 = Math.max(y1,b);
+      }
+      ctr.addScaledVector(der, (x0+x1)/2*dist).addScaledVector(arr, (y0+y1)/2*dist);
+      dist *= Math.max((x1-x0)/2/th, (y1-y0)/2/tv);
+    }
+    cam.position.copy(ctr).addScaledVector(dir, dist/zoom); cam.up.set(0,1,0); cam.lookAt(ctr); cam.updateMatrixWorld();
+    ren.render(esc, cam);
+    rotular();
+  }
+  function rotular(){
+    if (!ver.cotas) return;
+    const w = caja.clientWidth, h = caja.clientHeight, pues = [];
+    for (const r of rot){
+      const q = grupo.localToWorld(r.pt.clone()).project(cam);
+      const an = r.el.offsetWidth, al = r.el.offsetHeight;
+      let x = (q.x+1)/2*w, y = (1-q.y)/2*h;
+      x = Math.min(w-an/2-3, Math.max(an/2+3, x)); y = Math.min(h-al/2-3, Math.max(al/2+3, y));
+      // Si pisa otro rótulo, se desplaza a la posición libre más cercana
+      const libre = yy => yy > al/2 && yy < h-al/2 && pues.every(o => Math.abs(o.x-x) > (o.an+an)/2+3 || Math.abs(o.y-yy) > (o.al+al)/2+2);
+      for (let s=0; s<h; s+=3){ if (libre(y+s)){ y += s; break; } if (libre(y-s)){ y -= s; break; } }
+      pues.push({x,y,an,al});
+      r.el.style.left = x/w*100+'%'; r.el.style.top = y/h*100+'%';
+    }
+  }
+
+  function pedir(){ if (!pedido && d) pedido = requestAnimationFrame(cuadro); }
+  function cuadro(ahora){
+    pedido = 0;
+    if (!d || !visible || document.hidden){ previo = 0; return; }
+    if (marcha && previo) tiempo += Math.min(0.1, (ahora-previo)/1000)*d.ritmo;
+    previo = marcha ? ahora : 0;
+    pintar();
+    if (marcha) pedir();
+  }
+  return {actualizar, limpiar(){ d = null; caja.classList.add('oculto'); $('sim-datos').textContent = ''; }};
+})();
 
 ponerIdioma();
 </script>
