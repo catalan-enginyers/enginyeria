@@ -107,6 +107,7 @@
         <div class="etiquetas">
           <span class="etiqueta"></span>
           ${enDesarrollo ? '<span class="etiqueta desarrollo">En desarrollo</span>' : ''}
+          ${h.estado === 'pruebas' ? '<span class="etiqueta desarrollo">En pruebas</span>' : ''}
         </div>`;
       el.querySelector('h3').textContent = h.titulo;
       el.querySelector('p').textContent = h.descripcion;

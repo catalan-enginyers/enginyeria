@@ -6,7 +6,8 @@
 //   3. Añade su ficha en "comun/versiones.js" (versión 1, revisión 0).
 //  icono: nombre de uno de los dibujos de ICONOS (abajo). Si no se indica,
 //  la portada muestra un icono genérico.
-//  estado: "activa" (se puede abrir) o "desarrollo" (aparece como próximamente)
+//  estado: "activa" (se puede abrir), "pruebas" (se puede abrir, con la etiqueta
+//  "En pruebas") o "desarrollo" (aparece como próximamente)
 // =====================================================================
 
 const TEMATICAS = [
@@ -26,6 +27,8 @@ const ICONOS = {
   canal: '<path class="agua" d="M13.5 20h21L29 37H19z"/><path d="M4 12h7l8 25h10l8-25h7"/><path d="M13.5 20h21"/><path class="lleno" d="M20.5 11h7L24 17.5z"/>',
   // Lluvia sobre las laderas y caudal en el cauce
   cuenca: '<path class="agua" d="M4 33l12-17 8 10 6-7 14 14z"/><path d="M4 39c3.3-3 6.7-3 10 0s6.7 3 10 0 6.7-3 10 0 6.7 3 10 0"/><path class="lleno" d="M27 5c2 2.8 3 4.3 3 5.800a3 3 0 0 1-6 0c0-1.5 1-3 3-5.800zM38 8c2 2.8 3 4.3 3 5.800a3 3 0 0 1-6 0c0-1.5 1-3 3-5.800z"/>',
+  // Presa con embalse, desagüe y vertido
+  presa: '<path class="agua" d="M4 14h15v25H4z"/><path d="M19 9h7l11 30H19z"/><path d="M4 39h40"/><path d="M19 31h15"/><path d="M34 31c4 .5 6.500 3 7.500 7"/><path d="M4 14h15"/>',
   // Viga sobre tres apoyos con carga repartida
   viga: '<path d="M5 8h38M8 8v11M18.7 8v11M29.3 8v11M40 8v11"/><path class="lleno" d="M5.5 15.5h5L8 20zM16.2 15.5h5L18.7 20zM26.8 15.5h5L29.3 20zM37.5 15.5h5L40 20z"/><path class="agua" d="M4 23h40v6H4z"/><path class="agua" d="M9 29l-5 9h10zM24 29l-5 9h10zM39 29l-5 9h10z"/>',
   // Casco de obra sobre una hoja con apartados valorados
@@ -52,6 +55,14 @@ const HERRAMIENTAS = [
     archivo: "herramientas/caudales-temez.html",
     icono: "cuenca",
     estado: "activa"
+  },
+  {
+    titulo: "Descarga y vertido de presas",
+    descripcion: "Caudal por cada desagüe de fondo, desagüe intermedio y vano de aliviadero según el nivel del embalse. Siete tipos de presa, pilas y contracciones, conducciones que se activan y desactivan, croquis de planta y sección, curva de desagüe e informe imprimible.",
+    tematica: "Hidráulica",
+    archivo: "herramientas/descarga-presas.html",
+    icono: "presa",
+    estado: "pruebas"
   },
   {
     titulo: "Vigas continuas de acero",

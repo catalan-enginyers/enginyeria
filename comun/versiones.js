@@ -9,6 +9,9 @@
 //  "historial". La primera línea es siempre la versión vigente: es la que
 //  se ve en el pie de la página, en la portada y en el botón Información.
 //
+//  La versión 0 indica que la herramienta está en pruebas; al validarla pasa
+//  a versión 1, revisión 0.
+//
 //  "ca" es el texto en catalán (solo hace falta en herramientas bilingües).
 // =====================================================================
 
@@ -18,6 +21,7 @@ const VERSIONES = {
     nombre: "Herramientas de Ingeniería Civil",
     descripcion: "Portada de la web, con las herramientas ordenadas por temática y buscador.",
     historial: [
+      { version: 1, revision: 3, fecha: "29/12/2026", cambios: ["Etiqueta «En pruebas» para las herramientas que se están validando."] },
       { version: 1, revision: 2, fecha: "28/12/2026", cambios: ["Logo de Catalan Enginyers en la cabecera y como icono de la pestaña del navegador."] },
       { version: 1, revision: 1, fecha: "28/12/2026", cambios: ["Cada herramienta lleva junto al título un logo que identifica para qué sirve."] },
       { version: 1, revision: 0, fecha: "22/12/2026", cambios: ["Primera versión registrada."] }
@@ -55,6 +59,14 @@ const VERSIONES = {
         "P0 por usos, pendiente y tipo de suelo según la tabla 2.3 de la Norma 5.2-IC; ayuda para elegir el número de curva y el P0 directo.",
         "Botones de información en cada dato, tabla resumen que se completa sola y datos del informe al principio."
       ] }
+    ]
+  },
+
+  "descarga-presas": {
+    nombre: "Descarga y vertido de presas",
+    descripcion: "Caudal por desagües de fondo, desagües intermedios y aliviaderos según la geometría de la presa y el nivel del embalse. En pruebas.",
+    historial: [
+      { version: 0, revision: 1, fecha: "29/12/2026", cambios: ["Versión de pruebas: tipos de presa, desagües, aliviaderos con pilas y vanos, tabla de caudales, croquis de planta y sección, curva de desagüe e informe."] }
     ]
   },
 

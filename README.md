@@ -16,6 +16,7 @@ comun/              Lo que comparten todas las páginas
 herramientas/       Una página HTML por calculadora
   canal.html        Cálculo de canales (Manning), con simulación 3D del flujo
   caudales-temez.html  Caudales de cuenca por Témez (MDT ICGC, usos SIOSE, P0 de la 5.2-IC, mapas de lluvia del SMC)
+  descarga-presas.html  Descarga y vertido de presas: desagües y aliviaderos (en pruebas)
   viga-continua.html   Vigas continuas
   clasificacion-contratista.html  Clasificación del contratista (LCSP / RGLCAP), ES / CA
   planning-redaccion.html  Planning de redacción (Gantt, camino crítico, exportación a Excel, PDF y HTML)
@@ -42,6 +43,7 @@ Cada herramienta tiene **versión** y **revisión**:
 
 - **Versión**: cambios estructurantes (cálculo, funciones nuevas, rediseño). Al subirla, la revisión vuelve a 0.
 - **Revisión**: cambios pequeños (textos, correcciones, retoques).
+- **En pruebas**: versión 0 y `estado: "pruebas"` en `herramientas.js`. Al validarla pasa a versión 1, revisión 0 y `estado: "activa"`, y se quita el aviso de la página.
 
 Cada vez que se modifica una herramienta hay que añadir una línea al principio de su `historial` en `comun/versiones.js`, con la fecha y una explicación breve de lo que cambia respecto a la anterior. El pie, la portada y el botón «Información» se actualizan solos.
 

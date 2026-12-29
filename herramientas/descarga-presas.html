@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descarga y vertido de presas</title>
+<link rel="icon" href="../comun/icono.svg" type="image/svg+xml">
+<link rel="icon" href="../comun/icono-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../comun/icono-180.png">
+<link rel="stylesheet" href="../comun/comun.css">
+<style>
+  :root{--fon:#b4540a;--int:#6b3fa0;--ali:#0b7a75;--error:#c62828}
+  *{box-sizing:border-box}
+  main{max-width:1500px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:390px minmax(0,1fr);gap:16px;align-content:start;align-items:start}
+  .izq,.der{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .panel{background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:16px;min-width:0}
+  .panel h2{font-size:1rem;margin:0 0 10px}
+  .cab-panel{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .cab-panel h2{margin:0}
+  .prueba{grid-column:1/-1;background:#fff4e0;border:1px solid #f0cf94;color:#7a4700;border-radius:10px;padding:10px 14px;font-size:.9rem;line-height:1.4}
+  .campos{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+  .campos .todo{grid-column:1/-1}
+  .campos label{display:block;font-size:.82rem;line-height:1.25;color:var(--suave)}
+  .campos label.ck{display:flex;gap:8px;align-items:center;color:var(--texto);min-height:32px}
+  .campos input:not([type=checkbox]),.campos select{display:block;width:100%;margin-top:4px;padding:8px 9px;border:1px solid var(--linea);border-radius:8px;font-size:.95rem;background:#fff;color:var(--texto)}
+  input[type=checkbox]{width:18px;height:18px;accent-color:var(--acento);cursor:pointer;flex:none}
+  .campos .sub{grid-column:1/-1;font-size:.8rem;font-weight:650;color:var(--texto);border-top:1px solid var(--linea);padding-top:10px;margin-top:2px}
+  .ayuda{grid-column:1/-1;margin:0;font-size:.79rem;color:var(--suave);line-height:1.4}
+  details.elem{border:1px solid var(--linea);border-left:4px solid var(--c);border-radius:8px;margin-bottom:8px;background:#fcfdfe}
+  details.elem>summary{padding:10px 12px;cursor:pointer;font-size:.92rem;font-weight:600}
+  details.elem>summary small{font-weight:400;color:var(--suave)}
+  details.elem>.campos{padding:2px 12px 12px}
+  .bot{border:1px solid var(--linea);background:#fff;color:var(--texto);border-radius:8px;padding:8px 12px;font-size:.87rem;cursor:pointer;min-height:38px}
+  .bot:hover{border-color:var(--acento)}
+  .bot.anadir{width:100%;border-style:dashed}
+  .bot.peligro{color:var(--error)}
+  .bot.pri{background:var(--acento);border-color:var(--acento);color:#fff}
+  .fila-bot{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+  .nivel{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:14px;align-items:center}
+  .nivel input[type=range]{width:100%;accent-color:var(--acento)}
+  .nivel input[type=number]{width:100%;padding:8px 9px;border:1px solid var(--linea);border-radius:8px;font-size:1rem}
+  .resultados{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:12px}
+  .dato{border:1px solid var(--linea);border-radius:10px;padding:10px}
+  .dato span{display:block;font-size:.78rem;color:var(--suave)}
+  .dato b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+  .dato.destacado{border-color:var(--acento);background:#f3f7ff}
+  .rueda{overflow-x:auto}
+  table.t{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+  .t th{font-size:.76rem;font-weight:600;color:var(--suave);text-align:right;padding:6px 8px;border-bottom:2px solid var(--linea);vertical-align:bottom}
+  .t td{padding:6px 8px;border-bottom:1px solid var(--linea);text-align:right;white-space:nowrap}
+  .t th:nth-child(-n+3),.t td:nth-child(-n+3){text-align:left}
+  .t tr.grupo td{background:#f4f7fa;font-weight:650}
+  .t tr.grupo td:nth-child(2){border-left:4px solid var(--c)}
+  .t tr.off td:not(:first-child){color:#8a96a3}
+  .t tr.total td{border-top:2px solid var(--marino);border-bottom:0;font-weight:700;font-size:1rem}
+  .t tr.alerta td{color:var(--error);font-weight:600}
+  .est{display:none}
+  .avisos{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:.88rem;line-height:1.4}
+  .avisos li{padding:8px 12px;border-radius:8px;background:#fff4e0;color:#7a4700}
+  .avisos li.grave{background:#fdecec;color:#9b1c1c}
+  svg{display:block;width:100%;height:auto;font-family:var(--letra)}
+  .rueda svg{min-width:680px}
+  svg text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+  .leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.82rem;color:var(--suave);margin-top:8px}
+  .leyenda i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+  .metodo{font-size:.88rem;line-height:1.5}
+  .metodo summary{cursor:pointer;font-weight:650}
+  .metodo li{margin:5px 0}
+  .solo-informe{display:none}
+  .bot:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8fb8ff;outline-offset:1px}
+  @media (max-width:980px){main{grid-template-columns:minmax(0,1fr);padding:14px 12px 30px}}
+  @media print{
+    @page{margin:14mm}
+    main{display:block;padding:0}
+    .izq,.no-print,.prueba{display:none!important}
+    .der{display:block}
+    .panel{border:0;padding:8px 0;break-inside:avoid}
+    .panel.larga{break-inside:auto}
+    .t tr{break-inside:avoid}
+    .rueda{overflow:visible}.rueda svg{min-width:0}
+    .t{font-size:8.5pt}.t th{font-size:7.5pt}.t td,.t th{padding:4px 5px}
+    .t td:first-child input{display:none}.est{display:inline}
+    .solo-informe{display:block}
+    .t.datos td{white-space:normal}
+  }
+</style>
+</head>
+<body data-herramienta="descarga-presas">
+<header class="cab-web">
+  <div class="cab-int">
+    <a class="cab-btn cab-volver" href="../index.html">← Volver a herramientas</a>
+    <div class="cab-tit"><h1>Descarga y vertido de presas</h1><p>Desagües de fondo, desagües intermedios y aliviaderos · caudal por conducción, planta y sección</p></div>
+    <div class="cab-acc"><button class="cab-btn" type="button" data-info>Información</button></div>
+  </div>
+</header>
+
+<main>
+  <div class="prueba"><b>Versión de pruebas.</b> La herramienta se está validando: contrasta los resultados con un cálculo independiente antes de usarlos en un proyecto.</div>
+  <section class="izq" id="form" aria-label="Datos de entrada"></section>
+  <section class="der">
+    <div class="panel">
+      <div class="cab-panel"><h2>Nivel del embalse y caudales</h2>
+        <button class="bot pri no-print" type="button" onclick="window.print()">Imprimir / guardar PDF</button></div>
+      <div class="nivel no-print">
+        <input type="range" id="neR" min="0" step="0.05" aria-label="Nivel del embalse">
+        <input type="number" id="neN" step="0.1" aria-label="Cota del embalse en metros">
+      </div>
+      <div class="resultados" id="tiles"></div>
+    </div>
+    <div class="panel solo-informe larga" id="datosInf"></div>
+    <div class="panel" id="pAvisos"><h2>Avisos</h2><ul class="avisos" id="avisos"></ul></div>
+    <div class="panel larga">
+      <div class="cab-panel"><h2>Caudal por conducción</h2>
+        <div class="no-print"><button class="bot" type="button" data-todo="1">Activar todo</button> <button class="bot" type="button" data-todo="0">Desactivar todo</button></div></div>
+      <div class="rueda"><table class="t" id="tabla"></table></div>
+    </div>
+    <div class="panel">
+      <div class="cab-panel"><h2>Sección transversal</h2>
+        <label class="no-print" id="selSecL" style="font-size:.85rem;color:var(--suave)">Aliviadero representado <select id="selSec" class="bot"></select></label></div>
+      <div class="rueda"><svg id="seccion" role="img" aria-label="Croquis de la sección transversal"></svg></div>
+      <div id="exentos"></div>
+    </div>
+    <div class="panel">
+      <h2>Planta</h2>
+      <div class="rueda"><svg id="planta" role="img" aria-label="Croquis de la planta"></svg></div>
+    </div>
+    <div class="panel">
+      <h2>Curva de desagüe (nivel – caudal)</h2>
+      <div class="rueda"><svg id="curva" role="img" aria-label="Curva de desagüe"></svg></div>
+      <div class="leyenda" id="leyC"></div>
+    </div>
+    <details class="panel metodo no-print"><summary>Cómo se calcula</summary>
+      <ul>
+        <li><b>Desagües en carga:</b> Q = √[ 2g·H / ( 1/(Cd·Av)² + ΣK/A² ) ]. H es el desnivel entre el embalse y el eje de salida (o el nivel aguas abajo, si la anega). ΣK suma embocadura, rejilla, codos y otras pérdidas, y el rozamiento de Manning, 2g·n²·L/Rh<sup>4/3</sup>.</li>
+        <li><b>Cierre en la toma (galería en lámina libre):</b> solo cuentan las pérdidas hasta la compuerta y H se mide hasta la vena contraída. Hay que comprobar aparte que la galería no entra en carga.</li>
+        <li><b>Órgano de cierre:</b> Cd a plena apertura según valores publicados por el USBR (ver fuentes), editable. En compuertas parcialmente abiertas se aplica la contracción de Von Mises; en válvulas, una ley lineal con la apertura, que es una aproximación: usa la curva del fabricante.</li>
+        <li><b>Toma poco sumergida:</b> si el agua no cubre la embocadura se limita al caudal crítico de la sección, con transición hasta 1,5 veces su altura.</li>
+        <li><b>Aliviaderos:</b> Q = C·Le·H<sup>3/2</sup>, con Le = L′ − 2·(N·Kp + Ka)·H. El reparto por vanos resta a cada uno la contracción de sus dos lados. Un vano cerrado actúa como estribo para el contiguo (criterio propio, del lado de la seguridad).</li>
+        <li><b>Coeficiente C:</b> perfil Creager, C₀ según P/Hd y corrección por H/Hd (lectura aproximada de las figuras de <i>Design of Small Dams</i>); pared delgada, fórmula de Rehbock; pared gruesa, C = 1,60. Se puede fijar a mano.</li>
+        <li><b>Compuertas de aliviadero:</b> Q = Cg·e·L·√(2g·h), con h hasta el centro de la abertura; nunca más que el vertido libre. Al 100 % se supone fuera de la lámina.</li>
+        <li><b>Anegamiento por aguas abajo:</b> corrección de Villemonte en vertederos (aproximada en perfiles Creager).</li>
+        <li><b>No se considera:</b> laminación de la avenida, velocidad de aproximación, aireación, cavitación, disipación de energía, capacidad de la rápida ni aliviaderos en pozo o laberinto.</li>
+      </ul>
+      <p>Fuentes: USBR, <i>Design of Small Dams</i> (3.ª ed., 1987) y <a href="https://www.usbr.gov/tsc/techreferences/hydraulics_lab/pubs/PAP/PAP-0164.pdf">PAP-0164</a> (coeficientes de válvulas y compuertas).</p>
+    </details>
+    <p class="solo-informe" id="pieInf" style="font-size:.8rem"></p>
+  </section>
+</main>
+
+<footer class="pie-web">
+  <p>Los resultados son orientativos y deben ser verificados por un técnico competente.</p>
+  <p data-version></p>
+</footer>
+
+<script>
+/* ===================== CATÁLOGOS ===================== */
+const PRESAS = {
+  gravedad:{n:'Gravedad (hormigón)',zu:.05,zd:.75,c:8},
+  arcog:{n:'Arco-gravedad',zu:.05,zd:.45,c:7,arco:1},
+  boveda:{n:'Bóveda',zu:.05,zd:.15,c:4,arco:1},
+  contraf:{n:'Contrafuertes',zu:.45,zd:.6,c:5},
+  nucleo:{n:'Escollera con núcleo de arcilla',zu:2,zd:1.8,c:10,mat:1},
+  pantalla:{n:'Escollera con pantalla de hormigón',zu:1.4,zd:1.5,c:8,mat:1},
+  tierras:{n:'Tierras homogénea',zu:3,zd:2.5,c:10,mat:1}
+};
+const FORMAS = {circ:'Circular',rect:'Rectangular',bov:'Recta con bóveda de medio punto'};
+// g = compuerta (contracción de Von Mises); r = válvula que regula; ninguna = todo o nada
+const CIERRES = {
+  bureau:{n:'Compuerta deslizante (Bureau)',cd:.95,g:1},
+  taintor:{n:'Compuerta Taintor (segmento)',cd:.95,g:1},
+  vagon:{n:'Compuerta vagón',cd:.95,g:1},
+  jet:{n:'Compuerta jet-flow',cd:.80,r:1},
+  hb:{n:'Válvula Howell-Bunger',cd:.85,r:1},
+  hueco:{n:'Válvula de chorro hueco',cd:.70,r:1},
+  aguja:{n:'Válvula de aguja',cd:.55,r:1},
+  vcomp:{n:'Válvula de compuerta',cd:.95},
+  marip:{n:'Válvula de mariposa',cd:.75},
+  esfer:{n:'Válvula esférica',cd:1},
+  sin:{n:'Sin cierre (salida libre)',cd:1}
+};
+const EMBOC = {'0.1':'Abocinada (K = 0,10)','0.25':'Arista redondeada (K = 0,25)','0.5':'Arista viva (K = 0,50)','1':'Entrante (K = 1,00)'};
+const PERFILES = {creager:'Creager (perfil estricto)',gruesa:'Pared gruesa',delgada:'Pared delgada'};
+const TAJAMAR = {'0':'Apuntado (Kp = 0)','0.01':'Redondeado (Kp = 0,01)','0.02':'Cuadrado, esquinas redondeadas (Kp = 0,02)'};
+const ESTRIBO = {'0':'Muy redondeado, r > 0,5·H (Ka = 0)','0.1':'Redondeado, r ≥ 0,15·H (Ka = 0,10)','0.2':'Cuadrado (Ka = 0,20)'};
+const COMPA = {libre:'Labio fijo (sin compuertas)',taintor:'Compuertas Taintor',vertical:'Compuertas verticales (vagón)',clapeta:'Clapetas abatibles'};
+const UBIC = {presa:'En el cuerpo de la presa',izq:'Exento, por la margen izquierda',der:'Exento, por la margen derecha'};
+const COL = {fondo:'#b4540a',inter:'#6b3fa0',ali:'#0b7a75'};
+const GRUPO = {fondo:['Desagües de fondo','Desagüe de fondo','DF'],inter:['Desagües intermedios','Desagüe intermedio','DI'],ali:['Aliviaderos','Aliviadero','AL']};
+
+/* ===================== CÁLCULO HIDRÁULICO ===================== */
+const G = 9.81;
+function interp(T,x){
+  if (x <= T[0][0]) return T[0][1];
+  for (let i=1;i<T.length;i++) if (x <= T[i][0]){ const [a,b]=T[i-1],[c,d]=T[i]; return b+(d-b)*(x-a)/(c-a); }
+  return T[T.length-1][1];
+}
+const VM = [[0,.611],[.1,.612],[.2,.616],[.3,.622],[.4,.631],[.5,.644],[.6,.662],[.7,.687],[.8,.722],[.9,.781],[1,1]];
+const C0T = [[0,1.705],[.1,1.82],[.2,1.92],[.3,1.98],[.4,2.03],[.5,2.06],[.6,2.08],[.8,2.115],[1,2.137],[1.5,2.164],[2,2.175],[3,2.181]];
+const CHT = [[0,.79],[.2,.85],[.4,.90],[.6,.94],[.8,.97],[1,1],[1.2,1.025],[1.4,1.05],[1.6,1.07]];
+
+function seccionCond(d){
+  if (d.forma==='circ') return {a:d.D,w:d.D,A:Math.PI*d.D*d.D/4,P:Math.PI*d.D};
+  if (d.forma==='rect') return {a:d.h,w:d.b,A:d.b*d.h,P:2*(d.b+d.h)};
+  const r=d.b/2, m=Math.max(d.h-r,0); // hastiales + medio punto
+  return {a:d.h,w:d.b,A:d.b*m+Math.PI*r*r/2,P:d.b+2*m+Math.PI*r};
+}
+function areaHasta(d,y){
+  if (d.forma==='circ'){ const D=d.D,t=2*Math.acos(Math.max(-1,Math.min(1,1-2*y/D))); return D*D/8*(t-Math.sin(t)); }
+  if (d.forma==='rect') return d.b*y;
+  const r=d.b/2,m=Math.max(d.h-r,0);
+  if (y<=m) return d.b*y;
+  const u=Math.min(y-m,r); return d.b*m + u*Math.sqrt(r*r-u*u)+r*r*Math.asin(u/r);
+}
+// Longitud del conducto dentro del cuerpo de la presa
+const xArr=(p,h)=>-p.zu*(p.H-h), xAba=(p,h)=>p.c+p.zd*(p.H-h);
+const largoAuto=(p,d)=>Math.hypot(xAba(p,d.ho)-xArr(p,d.hi),d.hi-d.ho);
+
+function desague(p,d,NE,NA){
+  const s=seccionCond(d), cie=CIERRES[d.cierre], ap=d.cierre==='sin'?1:Math.min(Math.max(d.ap/100,0),1);
+  const L=d.auto?largoAuto(p,d):d.L, toma=d.disp==='toma';
+  const Av=s.A*(toma?1:d.av/100);
+  const cc=cie.g?interp(VM,ap):1, ce=d.Cd*cc*ap;
+  const Kf=toma?0:2*G*d.nM*d.nM*L/Math.pow(s.A/s.P,4/3);
+  const K=+d.ke+d.kr+(toma?0:d.kc)+Kf;
+  const sol=d.hi-s.a/2;
+  let ref;
+  if (toma) ref=sol+cc*ap*s.a;
+  else if (cie.g) ref=d.ho-s.a/2+ap*s.a/2;
+  else ref=d.ho;
+  const anegado=NA>ref; if (anegado) ref=NA;
+  const qOri=ne=>{ const H=ne-ref; return H>0&&ce>0?Math.sqrt(2*G*H/(1/(ce*Av)**2+K/s.A**2)):0; };
+  const Hi=NE-sol; let Q=0, libre=false;
+  if (Hi>0 && ap>0){
+    const lim=1.5*s.a;
+    if (Hi>=lim) Q=qOri(NE);
+    else {
+      libre=true;
+      const crit=h=>{ let m=0; for(let i=1;i<=60;i++){ const y=Math.min(h,s.a)*i/60; m=Math.max(m,areaHasta(d,y)*Math.sqrt(2*G*Math.max(h-y,0))); } return .95*m; };
+      const Q15=qOri(sol+lim), bajo=h=>Math.min(crit(h),Q15*Math.pow(h/lim,1.5));
+      Q=Hi<=s.a?bajo(Hi):bajo(s.a)+(Q15-bajo(s.a))*(Hi-s.a)/(lim-s.a);
+      if (NE<=ref && NA>=sol) Q=0; // sin desnivel respecto a aguas abajo
+    }
+  }
+  const H=Math.max(NE-ref,0), V=Q/s.A;
+  return {Q,V,H,K,Kf,L,A:s.A,a:s.a,w:s.w,mu:H>0?Q/(s.A*Math.sqrt(2*G*H)):0,ap,libre,anegado,sol,ref,
+          Vs:ce>0?Q/(ce*Av):0, sum:NE-(d.hi+s.a/2), sumMin:.7245*V*Math.sqrt(s.a)};
+}
+
+function luces(a){
+  if (a.dist){ const l=String(a.luces).split(/[;\s]+/).map(x=>parseFloat(x.replace(',','.'))).filter(x=>x>0); if (l.length) return l; }
+  return Array(Math.max(1,Math.round(a.nv)||1)).fill(a.luz);
+}
+const anchoAli=a=>{ const l=luces(a); return l.reduce((s,x)=>s+x,0)+(l.length-1)*a.bp; };
+function aliviadero(a,NE,NA){
+  const l=luces(a), on=l.map((_,i)=>!a.off[i]), ap=a.comp==='libre'?1:Math.min(Math.max(a.ap/100,0),1);
+  const clap=a.comp==='clapeta', zc=a.zc+(clap?a.hc*(1-ap):0);
+  const H=Math.max(NE-zc,0), P=Math.max(a.ubic==='presa'?a.zc:a.P,.01);
+  let C;
+  if (a.C>0) C=a.C;
+  else if (clap&&ap<1) C=1.90;
+  else if (a.perfil==='creager') C=interp(C0T,P/a.Hd)*interp(CHT,H/a.Hd);
+  else if (a.perfil==='gruesa') C=1.60;
+  else C=2/3*Math.sqrt(2*G)*(.602+.083*Math.min(H/P,2));
+  const hs=NA-zc, fs=hs>0&&H>0?(hs<H?Math.pow(1-Math.pow(hs/H,1.5),.385):0):1;
+  const kp=+a.Kp, ka=+a.Ka, tapa=Math.max(kp,ka);
+  const comp=a.comp==='taintor'||a.comp==='vertical', e=ap*a.hc;
+  let regula=false;
+  const vanos=l.map((Li,i)=>{
+    const lado=j=>j<0||j>=l.length?ka:on[j]?kp:tapa;
+    const Le=Math.max(Li-(lado(i-1)+lado(i+1))*H,0);
+    let Q=C*fs*Le*Math.pow(H,1.5);
+    if (comp&&ap<1&&H>e){ // con H ≤ e la lámina no toca la compuerta
+      const h=NE-Math.max(a.zc+e/2,NA), Qg=a.Cg*e*Li*Math.sqrt(2*G*Math.max(h,0));
+      if (Qg<Q){ Q=Qg; regula=true; }
+    }
+    if (!(ap>0)&&!clap) Q=0;
+    return {L:Li,Le,Q:on[i]?Q:0,on:on[i]};
+  });
+  return {vanos,C,H,P,zc,fs,e,regula,ap,N:l.length-1,Lu:l.reduce((s,x)=>s+x,0),W:anchoAli(a),Q:vanos.reduce((s,v)=>s+v.Q,0),
+          q:H>0?C*fs*Math.pow(H,1.5):0};
+}
+function calcular(S,NE){
+  const p=S.presa, r={fondo:[],inter:[],ali:[]};
+  for (const g of ['fondo','inter']) r[g]=S[g].map(d=>{
+    const u=desague(p,d,NE,S.NA), n=Math.max(1,Math.round(d.nc)||1);
+    const on=Array.from({length:n},(_,i)=>!d.off[i]);
+    return {...u,on,Q1:u.Q,Q:u.Q*on.filter(Boolean).length};
+  });
+  r.ali=S.ali.map(a=>aliviadero(a,NE,S.NA));
+  const sum=g=>r[g].reduce((s,x)=>s+x.Q,0);
+  r.Qf=sum('fondo'); r.Qi=sum('inter'); r.Qa=sum('ali');
+  const Hc=NE-p.H, Lc=Math.max(p.L-S.ali.filter(a=>a.ubic==='presa').reduce((s,a)=>s+anchoAli(a),0),0);
+  r.Qc=Hc>0?1.6*Lc*Math.pow(Hc,1.5):0; r.Lc=Lc;
+  r.Q=r.Qf+r.Qi+r.Qa+r.Qc;
+  return r;
+}
+/* fin del cálculo */
+
+/* ===================== ESTADO ===================== */
+let uid=1;
+const nuevoDes=(g,x={})=>({id:uid++,nombre:'',forma:'circ',D:1.5,b:2,h:2.5,nc:2,sep:5,x:80,hi:5,ho:5,disp:'salida',cierre:'bureau',Cd:.95,av:100,ap:100,auto:true,L:50,nM:.012,ke:'0.1',kr:.1,kc:0,off:[],...x});
+const nuevoAli=(x={})=>({id:uid++,nombre:'',ubic:'presa',x:110,gap:12,perfil:'creager',zc:44,Hd:4,P:4,nv:3,luz:12,dist:false,luces:'12; 12; 12',bp:3,Kp:'0.01',Ka:'0.1',comp:'libre',hc:4,ap:100,Cg:.68,C:0,off:[],...x});
+function ejemplo(){
+  uid=1;
+  return {proyecto:'',NE:47,NA:0,secc:0,
+    presa:{tipo:'gravedad',H:50,zu:.05,zd:.75,c:8,L:220,Lb:80,R:140,z0:0},
+    fondo:[nuevoDes('fondo',{nombre:'DF-1'})],
+    inter:[nuevoDes('inter',{nombre:'DI-1',forma:'rect',x:142,hi:25,ho:25,cierre:'taintor'})],
+    ali:[nuevoAli({nombre:'AL-1'})]};
+}
+let S=ejemplo(), R=null;
+const CLAVE='descarga-presas-v0';
+try{ const g=JSON.parse(localStorage.getItem(CLAVE)); if (g&&g.presa&&g.fondo&&g.inter&&g.ali){ S=g; uid=1+Math.max(0,...[...g.fondo,...g.inter,...g.ali].map(e=>e.id)); } }catch(e){}
+const guardar=()=>{ try{ localStorage.setItem(CLAVE,JSON.stringify(S)); }catch(e){} };
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f=(x,d=2)=>isFinite(x)?x.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'}):'—';
+const cota=h=>f(h+S.presa.z0);
+const nom=(g,e,i)=>e.nombre||GRUPO[g][2]+'-'+(i+1);
+
+/* ===================== FORMULARIO ===================== */
+const num=(k,t,v,st='any',min=0,cl='')=>`<label class="${cl}">${t}<input type="number" inputmode="decimal" step="${st}" ${min===null?'':`min="${min}"`} data-k="${k}" value="${v}"></label>`;
+const sel=(k,t,v,o,cl='')=>`<label class="${cl}">${t}<select data-k="${k}">${Object.entries(o).sort((a,b)=>isNaN(a[0])?0:a[0]-b[0]).map(([a,b])=>`<option value="${a}"${String(v)===a?' selected':''}>${typeof b==='string'?b:b.n}</option>`).join('')}</select></label>`;
+const txt=(k,t,v,cl='todo')=>`<label class="${cl}">${t}<input type="text" data-k="${k}" value="${esc(v)}"></label>`;
+const ck=(k,t,v)=>`<label class="ck todo"><input type="checkbox" data-k="${k}"${v?' checked':''}> ${t}</label>`;
+let abiertos=new Set();
+
+function formDes(g,d,i){
+  const k=g+'.'+i+'.', c=CIERRES[d.cierre], toma=d.disp==='toma';
+  return `<div class="campos">
+    ${txt(k+'nombre','Nombre',d.nombre,'')}${num(k+'nc','Número de conductos',d.nc,1,1)}
+    ${sel(k+'forma','Sección del conducto',d.forma,FORMAS,'todo')}
+    ${d.forma==='circ'?num(k+'D','Diámetro D (m)',d.D,.1):num(k+'b','Ancho b (m)',d.b,.1)+num(k+'h','Altura total h (m)',d.h,.1)}
+    <div class="sub">Situación</div>
+    ${num(k+'hi','Altura del eje en la toma, sobre el cauce (m)',d.hi,.5)}${num(k+'ho','Altura del eje en la salida, sobre el cauce (m)',d.ho,.5)}
+    ${num(k+'x','Distancia al estribo izquierdo (m)',d.x,1)}${d.nc>1?num(k+'sep','Separación entre ejes (m)',d.sep,.5):''}
+    <div class="sub">Órgano de cierre</div>
+    ${sel(k+'disp','Funcionamiento',d.disp,{salida:'Conducto en carga, cierre a la salida',toma:'Cierre en la toma, galería en lámina libre'},'todo')}
+    ${sel(k+'cierre','Tipo',d.cierre,CIERRES,'todo')}
+    ${num(k+'Cd','Coef. Cd a plena apertura',d.Cd,.01)}${d.cierre==='sin'?'':num(k+'ap','Apertura (%)',d.ap,5)}
+    ${toma?'':num(k+'av','Área del cierre respecto al conducto (%)',d.av,5,1,'todo')}
+    <div class="sub">Pérdidas de carga</div>
+    ${sel(k+'ke','Embocadura',d.ke,EMBOC,'todo')}
+    ${num(k+'kr','K rejilla',d.kr,.05)}${toma?'':num(k+'kc','K codos y otras',d.kc,.05)}
+    ${toma?'':num(k+'nM','Manning n',d.nM,.001,.001)+ck(k+'auto','Longitud del conducto según la geometría de la presa',d.auto)+(d.auto?`<p class="ayuda" data-largo="${g}.${i}"></p>`:num(k+'L','Longitud del conducto (m)',d.L,1))}
+    ${c.g||c.r||d.cierre==='sin'?'':'<p class="ayuda">Este cierre suele trabajar todo abierto o todo cerrado; la apertura parcial es solo orientativa.</p>'}
+    <div class="fila-bot"><button class="bot" type="button" data-dup="${g}.${i}">Duplicar</button><button class="bot peligro" type="button" data-del="${g}.${i}">Eliminar</button></div>
+  </div>`;
+}
+function formAli(a,i){
+  const k='ali.'+i+'.', ex=a.ubic!=='presa';
+  return `<div class="campos">
+    ${txt(k+'nombre','Nombre',a.nombre)}
+    ${sel(k+'ubic','Situación',a.ubic,UBIC,'todo')}
+    ${ex?num(k+'gap','Separación al estribo (m)',a.gap,1)+num(k+'P','Altura del umbral sobre el canal de aproximación P (m)',a.P,.5):num(k+'x','Distancia del centro al estribo izquierdo (m)',a.x,1,0,'todo')}
+    ${num(k+'zc','Altura del umbral sobre el cauce (m)',a.zc,.5)}${sel(k+'perfil','Perfil',a.perfil,PERFILES)}
+    ${a.perfil==='creager'?num(k+'Hd','Carga de diseño Hd (m)',a.Hd,.1,.1):''}${num(k+'C','Coef. C fijado a mano (0 = automático)',a.C,.01)}
+    <div class="sub">Vanos y pilas</div>
+    ${ck(k+'dist','Vanos de luces distintas',a.dist)}
+    ${a.dist?txt(k+'luces','Luces de los vanos, de izquierda a derecha (m), separadas por punto y coma',a.luces):num(k+'nv','Número de vanos',a.nv,1,1)+num(k+'luz','Luz libre de cada vano (m)',a.luz,.5)}
+    ${num(k+'bp','Ancho de las pilas (m)',a.bp,.1)}<p class="ayuda" style="grid-column:auto" data-pilas="${i}"></p>
+    ${sel(k+'Kp','Tajamar de las pilas',a.Kp,TAJAMAR,'todo')}
+    ${sel(k+'Ka','Estribos',a.Ka,ESTRIBO,'todo')}
+    <div class="sub">Control</div>
+    ${sel(k+'comp','Tipo de labio',a.comp,COMPA,'todo')}
+    ${a.comp==='libre'?'':num(k+'hc',a.comp==='clapeta'?'Altura de la clapeta (m)':'Altura de la compuerta (m)',a.hc,.1)+num(k+'ap',a.comp==='clapeta'?'Abatimiento (%)':'Apertura (%)',a.ap,5)}
+    ${a.comp==='taintor'||a.comp==='vertical'?num(k+'Cg','Coef. de desagüe bajo compuerta Cg',a.Cg,.01,0,'todo'):''}
+    <div class="fila-bot"><button class="bot" type="button" data-dup="ali.${i}">Duplicar</button><button class="bot peligro" type="button" data-del="ali.${i}">Eliminar</button></div>
+  </div>`;
+}
+function pintarForm(){
+  const p=S.presa, t=PRESAS[p.tipo];
+  const lista=(g,fn)=>`<div class="panel"><h2>${{fondo:2,inter:3,ali:4}[g]}. ${GRUPO[g][0]}</h2>${S[g].map((e,i)=>
+    `<details class="elem" style="--c:${COL[g]}" data-id="${e.id}"${abiertos.has(e.id)?' open':''}><summary><span data-nom="${g}.${i}">${esc(nom(g,e,i))}</span> <small data-res="${g}.${i}"></small></summary>${fn(g,e,i)}</details>`).join('')}
+    <button class="bot anadir" type="button" data-add="${g}">+ Añadir ${GRUPO[g][1].toLowerCase()}</button></div>`;
+  $('form').innerHTML=`
+    <div class="panel"><h2>1. Presa</h2><div class="campos">
+      ${txt('proyecto','Nombre de la presa o del proyecto (sale en el informe)',S.proyecto)}
+      ${sel('presa.tipo','Tipo de presa',p.tipo,PRESAS,'todo')}
+      ${num('presa.H','Altura sobre el cauce, sin cimientos (m)',p.H,1,1)}${num('presa.c','Ancho de coronación (m)',p.c,.5)}
+      ${num('presa.zu','Talud aguas arriba (H:V)',p.zu,.05)}${num('presa.zd','Talud aguas abajo (H:V)',p.zd,.05)}
+      ${num('presa.L','Longitud de coronación (m)',p.L,5,1)}${num('presa.Lb','Ancho del fondo del valle (m)',p.Lb,5)}
+      ${t.arco?num('presa.R','Radio en planta (m)',p.R,5,1):''}${num('presa.z0','Cota del cauce (m s. n. m.)',p.z0,1,null)}
+      ${num('NA','Calado aguas abajo (m)',S.NA,.5)}
+      <p class="ayuda">Las alturas se miden desde el cauce al pie de la presa. Con la cota del cauce, la tabla y los croquis las muestran como cotas. Al cambiar el tipo se proponen taludes y ancho habituales, que puedes modificar.</p>
+      <div class="fila-bot"><button class="bot" type="button" data-reset>Restablecer el ejemplo</button></div>
+    </div></div>
+    ${lista('fondo',formDes)}${lista('inter',formDes)}${lista('ali',(g,a,i)=>formAli(a,i))}`;
+  document.querySelectorAll('details.elem').forEach(d=>d.addEventListener('toggle',()=>abiertos[d.open?'add':'delete'](+d.dataset.id)));
+}
+const REPINTA=/tipo$|forma$|disp$|cierre$|auto$|ubic$|perfil$|dist$|comp$|\.nc$/;
+function poner(ruta,v){ const a=ruta.split('.'); let o=S; while(a.length>1) o=o[a.shift()]; o[a[0]]=v; return o; }
+function alEditar(e){
+  const el=e.target, k=el.dataset.k; if (!k) return;
+  if (el.tagName==='SELECT' ? e.type!=='change' : el.type==='checkbox' ? e.type!=='change' : e.type==='change'&&!REPINTA.test(k)) return;
+  let v=el.type==='checkbox'?el.checked:el.value;
+  if (el.type==='number'){ v=parseFloat(el.value); if (!isFinite(v)||(el.min!==''&&v<+el.min)){ el.setAttribute('aria-invalid','true'); el.style.borderColor='var(--error)'; return; } el.style.borderColor=''; el.removeAttribute('aria-invalid'); }
+  const o=poner(k,v);
+  if (k==='presa.tipo'){ const t=PRESAS[v]; Object.assign(o,{zu:t.zu,zd:t.zd,c:t.c}); if (t.arco&&o.R<o.L*.4) o.R=Math.round(o.L*.65); }
+  if (/\.cierre$/.test(k)) o.Cd=CIERRES[v].cd;
+  if (/\.comp$/.test(k)) o.Cg=v==='vertical'?.65:.68;
+  if (REPINTA.test(k)&&e.type==='change'){ pintarForm(); const n=document.querySelector(`[data-k="${k}"]`); if (n) n.focus({preventScroll:true}); }
+  todo();
+}
+$('form').addEventListener('input',alEditar);
+$('form').addEventListener('change',alEditar);
+$('form').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if (!b) return; const d=b.dataset;
+  if (d.add){ const g=d.add, n=S[g].length+1, H=S.presa.H, L=S.presa.L, r=x=>Math.round(x*2)/2;
+    const x=g==='ali'?nuevoAli({nombre:'AL-'+n,zc:r(H*.88),x:r(L/2),Hd:Math.max(r(H*.08),.5),...(PRESAS[S.presa.tipo].mat?{ubic:'izq'}:{})})
+      :nuevoDes(g,{nombre:GRUPO[g][2]+'-'+n,x:r(L/2),hi:r(H*(g==='fondo'?.1:.5)),ho:r(H*(g==='fondo'?.1:.5))});
+    S[g].push(x); abiertos.add(x.id);
+  } else if (d.del){ const [g,i]=d.del.split('.'); S[g].splice(+i,1); }
+  else if (d.dup){ const [g,i]=d.dup.split('.'); const c=JSON.parse(JSON.stringify(S[g][+i])); c.id=uid++; c.nombre=GRUPO[g][2]+'-'+(S[g].length+1); if (c.ubic==='izq') c.ubic='der'; else if (c.ubic==='der') c.ubic='izq'; else c.x+=15; S[g].push(c); abiertos.add(c.id); }
+  else if ('reset' in d){ if (b.dataset.seguro!=='1'){ b.dataset.seguro='1'; b.textContent='Se perderán tus datos: pulsa otra vez'; b.classList.add('peligro'); return; } S=ejemplo(); abiertos.clear(); }
+  else return;
+  pintarForm(); todo();
+});
+$('neR').oninput=()=>{ S.NE=+$('neR').value; todo('r'); };
+$('neN').oninput=()=>{ const v=parseFloat($('neN').value)-S.presa.z0; if (v>=0){ S.NE=v; todo('n'); } };
+$('selSec').onchange=()=>{ S.secc=+$('selSec').value; todo(); };
+document.querySelectorAll('[data-todo]').forEach(b=>b.onclick=()=>{ for (const g of ['fondo','inter','ali']) S[g].forEach((e,i)=>grupoOn(g,i,b.dataset.todo==='1')); todo(); });
+const nUn=(g,e)=>g==='ali'?luces(e).length:Math.max(1,Math.round(e.nc)||1);
+function grupoOn(g,i,on){ S[g][i].off=Array(nUn(g,S[g][i])).fill(!on); }
+$('tabla').addEventListener('change',e=>{
+  const id=e.target.id, [g,i,j]=e.target.dataset.on.split('.');
+  if (j===undefined) grupoOn(g,+i,e.target.checked); else S[g][+i].off[+j]=!e.target.checked;
+  todo(); const n=$(id); if (n) n.focus({preventScroll:true});
+});
+
+/* ===================== RESULTADOS ===================== */
+const suelo=x=>{ const p=S.presa, m=Math.max((p.L-Math.min(p.Lb,p.L))/2,1e-6), d=Math.min(x,p.L-x); return d>=m?0:p.H*Math.min(1-d/m,1); };
+function avisos(){
+  const p=S.presa, t=PRESAS[p.tipo], A=[], g=(m)=>A.push([1,m]), w=(m)=>A.push([0,m]);
+  if (S.NE>p.H) g(`El embalse supera la coronación en ${f(S.NE-p.H)} m: vierte sobre la presa. El caudal sobre coronación es orientativo.`);
+  else if (p.H-S.NE<1) w(`El resguardo hasta coronación es de solo ${f(p.H-S.NE)} m.`);
+  if (S.NA>=S.NE) g('El nivel aguas abajo alcanza o supera el del embalse: no hay desagüe.');
+  if (t.arco&&p.L/p.R>2.8) g('El radio en planta es demasiado pequeño para la longitud de coronación. Auméntalo.');
+  for (const q of ['fondo','inter']) S[q].forEach((d,i)=>{
+    const r=R[q][i], N=nom(q,d,i), activo=r.on.some(Boolean);
+    if (d.hi-r.a/2<0||d.ho-r.a/2<0) w(`${N}: parte del conducto queda por debajo del cauce.`);
+    if (d.hi+r.a/2>p.H||d.ho+r.a/2>p.H) g(`${N}: el conducto queda por encima de la coronación.`);
+    if (d.ho>d.hi+.01) w(`${N}: la salida está más alta que la toma.`);
+    if (d.forma==='bov'&&d.h<d.b/2) g(`${N}: la altura total debe ser al menos la mitad del ancho (bóveda de medio punto).`);
+    const an=(r.on.length-1)*d.sep/2+r.w/2;
+    if (d.x-an<0||d.x+an>p.L) g(`${N}: queda fuera de la longitud de coronación.`);
+    else if (Math.max(suelo(d.x-an),suelo(d.x+an))>d.hi-r.a/2+.01) w(`${N}: a esa distancia del estribo la ladera está más alta que el conducto; iría en túnel por el terreno. Revisa la longitud.`);
+    if (r.on.length>1&&d.sep<r.w) g(`${N}: los conductos se solapan; aumenta la separación entre ejes.`);
+    if (!activo) return;
+    if (r.Q1===0) w(`${N}: no desagua con este nivel.`);
+    else if (r.libre) w(`${N}: la toma no está bien sumergida; el caudal es una aproximación.`);
+    else if (r.sum<r.sumMin) w(`${N}: sumergencia de ${f(r.sum,1)} m sobre la toma, inferior a los ${f(r.sumMin,1)} m recomendables para evitar vórtices (Gordon).`);
+    if (r.anegado&&r.Q1>0) w(`${N}: la salida está anegada por el nivel aguas abajo.`);
+  });
+  const enP=[];
+  S.ali.forEach((a,i)=>{
+    const r=R.ali[i], N=nom('ali',a,i), on=r.vanos.some(v=>v.on);
+    if (a.ubic==='presa'){
+      if (t.mat) g(`${N}: en una presa de materiales sueltos el aliviadero no debe ir sobre el cuerpo de la presa. Pásalo a una margen.`);
+      if (a.x-r.W/2<0||a.x+r.W/2>p.L) g(`${N}: con ${f(r.W,1)} m de ancho total no cabe en la coronación.`);
+      enP.forEach(o=>{ if (Math.abs(o.x-a.x)<(o.W+r.W)/2) g(`${N} se solapa con ${o.N}.`); });
+      enP.push({x:a.x,W:r.W,N});
+    }
+    if (a.zc>=p.H) g(`${N}: el umbral está a la altura de la coronación o por encima.`);
+    if (!on) { if ((a.comp==='taintor'||a.comp==='vertical')&&S.NE>a.zc+a.hc) g(`${N}: el agua rebasaría por encima de las compuertas cerradas.`); return; }
+    if ((a.comp==='taintor'||a.comp==='vertical')&&r.regula&&S.NE>a.zc+a.hc+r.e) g(`${N}: el agua rebasaría por encima de las compuertas.`);
+    if (r.H<=0) w(`${N}: el embalse está por debajo del umbral, no vierte.`);
+    if (a.perfil==='creager'&&!(a.C>0)&&r.H>1.6*a.Hd) w(`${N}: la carga supera 1,6 veces la de diseño; el coeficiente C queda fuera del rango de las gráficas.`);
+    else if (a.perfil==='creager'&&r.H>1.33*a.Hd) w(`${N}: la carga supera 1,33 veces la de diseño; comprueba las presiones negativas en el perfil.`);
+    if (r.vanos.some(v=>v.on&&v.Le<.7*v.L)) w(`${N}: las contracciones reducen más de un 30 % la luz de algún vano; la fórmula pierde validez.`);
+    if (r.fs<1) w(`${N}: vertido anegado por aguas abajo (factor ${f(r.fs)}).`);
+  });
+  $('pAvisos').hidden=!A.length;
+  $('avisos').innerHTML=A.sort((a,b)=>b[0]-a[0]).map(([k,m])=>`<li class="${k?'grave':''}">${esc(m)}</li>`).join('');
+}
+const geoDes=d=>`${d.forma==='circ'?'Ø '+f(d.D):f(d.b)+' × '+f(d.h)+(d.forma==='bov'?' bóveda':'')} m`;
+function tabla(){
+  const cas=(ref,on,mix,t)=>`<input type="checkbox" id="on-${ref.replace(/\./g,'-')}" data-on="${ref}"${on?' checked':''}${mix?' data-mix':''} aria-label="Activar ${esc(t)}"><span class="est">${mix?'Parcial':on?'Sí':'No'}</span>`;
+  let h=`<thead><tr><th>Activo</th><th>Conducción</th><th>Tipo y geometría</th><th>Cota eje / umbral (m)</th><th>Carga H (m)</th><th>Coef.</th><th>Luz eficaz (m)</th><th>Velocidad o caudal unitario</th><th>Caudal (m³/s)</th></tr></thead><tbody>`;
+  for (const g of ['fondo','inter']) S[g].forEach((d,i)=>{
+    const r=R[g][i], N=nom(g,d,i), k=r.on.filter(Boolean).length;
+    const fila=(ref,on,mix,n,q,gr)=>`<tr class="${gr?'grupo':''}${on||mix?'':' off'}" style="--c:${COL[g]}"><td>${cas(ref,on,mix,n)}</td><td>${esc(n)}</td><td>${gr?CIERRES[d.cierre].n+' · ':''}${geoDes(d)}</td><td>${cota(d.ho)}</td><td>${f(r.H)}</td><td>µ = ${f(r.mu,3)}</td><td>—</td><td>${f(on||mix?r.V:0)} m/s</td><td>${f(q)}</td></tr>`;
+    h+=fila(g+'.'+i,k===r.on.length,k>0&&k<r.on.length,N,r.Q,1);
+    if (r.on.length>1) r.on.forEach((o,j)=>h+=fila(`${g}.${i}.${j}`,o,0,`${N} · conducto ${j+1}`,o?r.Q1:0,0));
+  });
+  S.ali.forEach((a,i)=>{
+    const r=R.ali[i], N=nom('ali',a,i), k=r.vanos.filter(v=>v.on).length, n=r.vanos.length;
+    const cC=r.regula?`Cg = ${f(a.Cg,3)}`:`C = ${f(r.C,3)}`;
+    h+=`<tr class="grupo${k?'':' off'}" style="--c:${COL.ali}"><td>${cas('ali.'+i,k===n,k>0&&k<n,N)}</td><td>${esc(N)}</td><td>${PERFILES[a.perfil].split(' (')[0]} · ${n} ${n>1?'vanos':'vano'}, ${r.N} ${r.N===1?'pila':'pilas'} · L′ = ${f(r.Lu)} m</td><td>${cota(r.zc)}</td><td>${f(r.H)}</td><td>${cC}</td><td>${f(r.vanos.reduce((s,v)=>s+(v.on?v.Le:0),0))}</td><td>${f(k?r.Q/Math.max(r.vanos.reduce((s,v)=>s+(v.on?v.L:0),0),1e-9):0)} m³/s/m</td><td>${f(r.Q)}</td></tr>`;
+    if (n>1) r.vanos.forEach((v,j)=>h+=`<tr class="${v.on?'':'off'}"><td>${cas(`ali.${i}.${j}`,v.on,0,N+' vano '+(j+1))}</td><td>${esc(N)} · vano ${j+1}</td><td>Luz ${f(v.L)} m</td><td>${cota(r.zc)}</td><td>${f(r.H)}</td><td>${cC}</td><td>${f(v.on?v.Le:0)}</td><td>${f(v.Q/v.L)} m³/s/m</td><td>${f(v.Q)}</td></tr>`);
+  });
+  if (R.Qc>0) h+=`<tr class="alerta"><td></td><td>Sobre coronación</td><td>Vertido no deseado · L = ${f(R.Lc)} m</td><td>${cota(S.presa.H)}</td><td>${f(S.NE-S.presa.H)}</td><td>C = 1,600</td><td>${f(R.Lc)}</td><td>—</td><td>${f(R.Qc)}</td></tr>`;
+  h+=`<tr class="total"><td></td><td>Total</td><td></td><td></td><td></td><td></td><td></td><td></td><td>${f(R.Q)}</td></tr></tbody>`;
+  $('tabla').innerHTML=h;
+  document.querySelectorAll('[data-mix]').forEach(c=>c.indeterminate=true);
+}
+function tiles(){
+  const D=[['Caudal total',f(R.Q),'m³/s',1],['Desagües de fondo',f(R.Qf),'m³/s'],['Desagües intermedios',f(R.Qi),'m³/s'],['Aliviaderos',f(R.Qa),'m³/s'],['Cota del embalse',cota(S.NE),'m'],['Resguardo a coronación',f(S.presa.H-S.NE),'m']];
+  $('tiles').innerHTML=D.map(([n,v,u,d])=>`<div class="dato${d?' destacado':''}"><span>${n}</span><b>${v}</b> ${u}</div>`).join('');
+}
+function informe(){
+  const p=S.presa, fila=(a,b)=>`<tr><td>${esc(a)}</td><td colspan="2">${esc(b)}</td></tr>`;
+  let h=`<h2>${S.proyecto?esc(S.proyecto)+' · ':''}Datos de entrada</h2><table class="t datos"><tbody>`;
+  h+=fila('Presa',`${PRESAS[p.tipo].n}. Altura sobre el cauce ${f(p.H)} m; coronación de ${f(p.c)} m de ancho y ${f(p.L)} m de longitud${PRESAS[p.tipo].arco?`, radio en planta ${f(p.R)} m`:''}; taludes ${f(p.zu)}H:1V aguas arriba y ${f(p.zd)}H:1V aguas abajo; fondo del valle ${f(p.Lb)} m. Cota del cauce ${f(p.z0)} m.`);
+  h+=fila('Niveles',`Embalse a cota ${cota(S.NE)} m. Calado aguas abajo ${f(S.NA)} m.`);
+  for (const g of ['fondo','inter']) S[g].forEach((d,i)=>{ const r=R[g][i];
+    h+=fila(nom(g,d,i),`${GRUPO[g][1]}: ${r.on.length} ud. ${FORMAS[d.forma].toLowerCase()}, ${geoDes(d)}. Eje a cota ${cota(d.hi)} en la toma y ${cota(d.ho)} en la salida. ${CIERRES[d.cierre].n}, ${d.disp==='toma'?'cierre en la toma y galería en lámina libre':'cierre a la salida'}, Cd = ${f(d.Cd)}${d.cierre==='sin'?'':`, apertura ${f(d.ap,0)} %`}${d.disp==='toma'?'':`, área del cierre ${f(d.av,0)} %. Longitud ${f(r.L)} m, n = ${f(d.nM,3)}`}. Pérdidas ΣK = ${f(r.K,3)}.`); });
+  S.ali.forEach((a,i)=>{ const r=R.ali[i];
+    h+=fila(nom('ali',a,i),`${UBIC[a.ubic]}. Perfil ${PERFILES[a.perfil].toLowerCase()}, umbral a cota ${cota(a.zc)} m, P = ${f(r.P)} m${a.perfil==='creager'?`, Hd = ${f(a.Hd)} m`:''}. Vanos de ${r.vanos.map(v=>f(v.L)).join(' / ')} m; ${r.N} pilas de ${f(a.bp)} m, Kp = ${f(+a.Kp)}, Ka = ${f(+a.Ka)}. ${COMPA[a.comp]}${a.comp==='libre'?'':`, altura ${f(a.hc)} m, ${a.comp==='clapeta'?'abatimiento':'apertura'} ${f(a.ap,0)} %`}.`); });
+  $('datosInf').innerHTML=h+'</tbody></table>';
+  $('pieInf').textContent=`Informe generado el ${new Date().toLocaleString('es-ES')} con una versión de pruebas. Desagües: ecuación de la energía con pérdidas localizadas y de Manning. Aliviaderos: Q = C·Le·H^(3/2), Le = L′ − 2·(N·Kp + Ka)·H.`;
+}
+
+/* ===================== CROQUIS ===================== */
+const pt=a=>a.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' ');
+const T=(x,y,t,o='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="12.5" fill="#1d2733" ${o}>${esc(t)}</text>`;
+const flecha=(x1,y1,x2,y2,c,w=2)=>{ const a=Math.atan2(y2-y1,x2-x1),k=5+w; return `<line x1="${x1}" y1="${y1}" x2="${x2-k*.7*Math.cos(a)}" y2="${y2-k*.7*Math.sin(a)}" stroke="${c}" stroke-width="${w}"/><polygon fill="${c}" points="${pt([[x2,y2],[x2-k*1.5*Math.cos(a-.4),y2-k*1.5*Math.sin(a-.4)],[x2-k*1.5*Math.cos(a+.4),y2-k*1.5*Math.sin(a+.4)]])}"/>`; };
+// Separa verticalmente etiquetas que se pisan
+function separar(E,paso,ymin,ymax){ E.sort((a,b)=>a.y-b.y); let u=ymin-paso; E.forEach(e=>{ e.yt=Math.max(e.y,u+paso); u=e.yt; }); let v=ymax+paso; for (let i=E.length-1;i>=0;i--){ E[i].yt=Math.min(E[i].yt,v-paso); v=E[i].yt; } return E; }
+
+// Perfil de vertido [x,z] desde la cresta hacia aguas abajo, hasta la cota zf
+function perfilVert(a,x0,zd,zf){
+  const P=[]; const Hd=a.perfil==='creager'?a.Hd:Math.max(R.ali[S.ali.indexOf(a)].H,1), w=a.perfil==='gruesa'?2.5*Hd:a.perfil==='delgada'?.25:0;
+  if (w) P.push([x0,a.zc],[x0+w,a.zc]);
+  const o=x0+w, m=1/Math.max(zd,.12); let x=0, z=a.zc;
+  if (a.perfil==='creager') P.push([x0-.28*Hd,a.zc-.12*Hd],[x0-.17*Hd,a.zc-.035*Hd]);
+  for (let i=0;i<=400;i++){ x=i*Hd*.05; z=a.zc-.5*Math.pow(x,1.85)/Math.pow(Hd,.85); if (z<=zf){ P.push([o+x,zf]); return P; } P.push([o+x,z]); if (.925*Math.pow(x/Hd,.85)>=m) break; }
+  P.push([o+x+(z-zf)/m,zf]); return P;
+}
+function laminaVert(a,r,perf,X,Y,zf){
+  const q=Math.max(0,...r.vanos.map(v=>v.Q/v.L)); if (!(q>0)) return '';
+  const cr=perf.filter(b=>b[0]>=X.x0-1e-6), top=[]; const base=[];
+  const comp=(a.comp==='taintor'||a.comp==='vertical')&&r.regula;
+  for (let i=0;i<cr.length;i++){
+    const [x,z]=cr[i], y=Math.max(S.NE-z,.01), k=cr[Math.min(i+1,cr.length-1)], j=cr[Math.max(i-1,0)];
+    const ag=Math.abs((k[1]-j[1])/((k[0]-j[0])||1e-6)), arr=x<X.x0+1e-6&&comp;
+    let d=q/(Math.sqrt(2*G*y)*.95)*Math.min(Math.sqrt(1+ag*ag),3);
+    const lim=comp?r.e:.78*r.H; d=arr?r.e:Math.min(d,lim); if (!arr) d+=(lim-d)*Math.exp(-Math.max(x-X.x0,0)/(.5*r.H));
+    base.push([X(x),Y(z)]); top.push([X(x),Y(z+d)]);
+  }
+  return `<polygon points="${pt([...base,...top.reverse()])}" fill="#5aa9e6" fill-opacity=".75"/>`;
+}
+function dibComp(a,r,x0,X,Y,s){
+  const on=r.vanos.some(v=>v.on), ap=on?r.ap:0, zb=a.zc+ap*a.hc, zt=zb+a.hc, c='#0b7a75';
+  if (a.comp==='vertical') return `<line x1="${X(x0)}" x2="${X(x0)}" y1="${Y(zb)}" y2="${Y(zt)}" stroke="${c}" stroke-width="4"/>`;
+  if (a.comp==='taintor'){ const Rr=1.15*a.hc, zp=a.zc+.4*a.hc, cx=x0+Rr, a0=Math.asin((a.zc-zp)/Rr), a1=Math.asin(Math.min((a.zc+a.hc-zp)/Rr,1)), g=ap*(a1-a0)*1.05, P=[]; for (let i=0;i<=12;i++){ const t=a0+(a1-a0)*i/12+g; P.push([X(cx-Rr*Math.cos(t)),Y(zp+Rr*Math.sin(t))]); }
+    return `<polyline points="${pt(P)}" fill="none" stroke="${c}" stroke-width="4"/><path d="M${pt([P[2]])}L${X(cx)},${Y(zp)}L${pt([P[10]])}" fill="none" stroke="${c}" stroke-width="1.3"/><circle cx="${X(cx)}" cy="${Y(zp)}" r="3" fill="${c}"/>`; }
+  if (a.comp==='clapeta'){ const h=a.hc*(1-ap), w=Math.sqrt(Math.max(a.hc**2-h*h,0)); return `<line x1="${X(x0)}" y1="${Y(a.zc)}" x2="${X(x0+w)}" y2="${Y(a.zc+h)}" stroke="${c}" stroke-width="4"/>`; }
+  return '';
+}
+
+function dibSeccion(){
+  const p=S.presa, t=PRESAS[p.tipo], H=p.H, W=960, enP=S.ali.map((a,i)=>({a,i})).filter(o=>o.a.ubic==='presa');
+  $('selSecL').style.display=enP.length>1?'':'none';
+  if (!enP.some(o=>o.i===S.secc)) S.secc=enP.length?enP[0].i:0;
+  $('selSec').innerHTML=enP.map(o=>`<option value="${o.i}"${o.i===S.secc?' selected':''}>${esc(nom('ali',o.a,o.i))}</option>`).join('');
+  const act=enP.find(o=>o.i===S.secc);
+  const xi=-p.zu*H, xf=p.c+p.zd*H, ml=Math.max(.55*H,.28*(xf-xi)), mr=Math.max(.9*H,.25*(xf-xi)), zt=Math.max(H,S.NE)*1.12, zb=-.12*H;
+  const wEt=190, s=Math.min((W-wEt)/(xf-xi+ml+mr),620/(zt-zb)), an=(xf-xi+ml+mr)*s, ox=(W-wEt-an)/2;
+  const hD=(zt-zb)*s, nE=S.fondo.length+S.inter.length+(act?1:0), HH=Math.max(hD+18,nE*20+70,240), top=HH-hD-18;
+  const X=x=>ox+(x-xi+ml)*s, Y=z=>top+(zt-z)*s; const xL=ox, xR=ox+an;
+  let o=`<defs><clipPath id="cs"><rect x="${xL}" y="0" width="${an}" height="${HH}"/></clipPath><pattern id="ray" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#e9e3d8"/><line y2="8" stroke="#c9bfae" stroke-width="1.5"/></pattern></defs><g clip-path="url(#cs)">`;
+  o+=`<rect x="${xL}" y="${Y(0)}" width="${an}" height="${HH-Y(0)}" fill="url(#ray)"/>`;
+  const NE=S.NE, xa=z=>xArr(p,Math.min(z,H));
+  o+=`<polygon points="${pt([[xL,Y(0)],[X(xi),Y(0)],[X(xa(NE)),Y(NE)],[xL,Y(NE)]])}" fill="#5aa9e6" fill-opacity=".45"/>`;
+  if (S.NA>0) o+=`<polygon points="${pt([[X(xf),Y(0)],[xR,Y(0)],[xR,Y(S.NA)],[X(xAba(p,Math.min(S.NA,H))),Y(S.NA)]])}" fill="#5aa9e6" fill-opacity=".45"/>`;
+  const cuerpo=[[X(xi),Y(0)],[X(0),Y(H)],[X(p.c),Y(H)],[X(xf),Y(0)]];
+  const relleno=t.mat?'#e2d6bf':act?'#eef1f5':'#cdd5dd';
+  o+=`<polygon points="${pt(cuerpo)}" fill="${relleno}" stroke="#1d2733" stroke-width="1.8"${act?' stroke-dasharray="6 4"':''}/>`;
+  if (p.tipo==='nucleo') o+=`<polygon points="${pt([[X(p.c/2-.2*H),Y(0)],[X(p.c*.3),Y(H*.97)],[X(p.c*.7),Y(H*.97)],[X(p.c/2+.2*H),Y(0)]])}" fill="#a98762" stroke="#6e5337"/>`;
+  if (p.tipo==='pantalla') o+=`<line x1="${X(xi)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(H)}" stroke="#5d6b7a" stroke-width="6"/>`;
+  if (p.tipo==='contraf'){ const e=Math.min(p.c*.5,.1*H); o+=`<polygon points="${pt([[X(xi),Y(0)],[X(0),Y(H)],[X(e*.6),Y(H)],[X(xi+e*1.4),Y(0)]])}" fill="#9aa7b4" stroke="#1d2733"/>`; }
+  const et=[];
+  if (act){
+    const {a,i}=act, r=R.ali[i], x0=xArr(p,a.zc)+(a.perfil==='creager'?.28*a.Hd:0), perf=perfilVert(a,x0,p.zd,0);
+    const xl=perf[0], ks=perf.findIndex(([x,z])=>x>xAba(p,z)+.01), maz=ks<0?perf:[...perf.slice(0,Math.max(ks,1)),[xAba(p,perf[ks][1]),perf[ks][1]],[xf,0]]; // si el perfil se sale de la presa, cae libre
+    const cu=[[X(xi),Y(0)],[X(xArr(p,xl[1])),Y(xl[1])],...maz.map(([x,z])=>[X(x),Y(z)])];
+    o+=`<polygon points="${pt(cu)}" fill="${t.mat?'#d9c9a8':'#c3ccd6'}" fill-opacity=".9" stroke="#1d2733" stroke-width="1.8"/>`;
+    const XX=Object.assign(x=>X(x),{x0}); o+=laminaVert(a,r,perf,XX,Y,0);
+    if (r.vanos.some(v=>v.on)&&NE>a.zc) o+=`<polygon points="${pt([[X(xArr(p,xl[1])),Y(xl[1])],...perf.filter(b=>b[0]<=x0).map(([x,z])=>[X(x),Y(z)]),[X(x0),Y(r.regula?NE:NE-.22*r.H)],[X(xa(NE)),Y(NE)]])}" fill="#5aa9e6" fill-opacity=".45"/>`;
+    o+=dibComp(a,r,x0,X,Y,s);
+    const m=perf[Math.floor(perf.length*.55)]; et.push({y:Y(m[1]),x:X(m[0]),c:COL.ali,t:`${nom('ali',a,i)}: ${f(r.Q,1)} m³/s`});
+  }
+  // Conductos
+  for (const g of ['fondo','inter']) S[g].forEach((d,i)=>{
+    const r=R[g][i], on=r.on.some(Boolean), c=COL[g], x1=xArr(p,d.hi), x2=xAba(p,d.ho), e=Math.max(r.a*s,3.5), flu=on&&r.Q1>0;
+    o+=`<line x1="${X(x1)}" y1="${Y(d.hi)}" x2="${X(x2)}" y2="${Y(d.ho)}" stroke="${c}" stroke-width="${e+3}" stroke-opacity="${on?1:.45}"/><line x1="${X(x1)-1}" y1="${Y(d.hi)}" x2="${X(x2)+1}" y2="${Y(d.ho)}" stroke="${flu?'#8cc6f2':'#fff'}" stroke-width="${e}"/>`;
+    const [vx,vz]=d.disp==='toma'?[x1,d.hi]:[x2,d.ho];
+    if (d.cierre!=='sin') o+=`<rect x="${X(vx)-3.5}" y="${Y(vz)-e/2-6}" width="7" height="${e+12}" fill="${on&&r.ap>0?'#fff':c}" stroke="${c}" stroke-width="1.6"/>`;
+    if (flu){ // trayectoria balística del chorro
+      const V=Math.max(d.disp==='toma'?r.V:r.Vs,.5), zf=Math.max(S.NA,e/2/s), J=[]; for (let k=0;k<=30;k++){ const tt=k/30*Math.sqrt(2*Math.max(d.ho-zf,0)/G); J.push([X(x2+V*tt),Y(d.ho-G*tt*tt/2)]); } const u=J[J.length-1]; if (u[0]<xR) J.push([xR,u[1]]);
+      o+=`<polyline points="${pt(J)}" fill="none" stroke="#3d92d6" stroke-opacity=".7" stroke-width="${Math.max(e*.8,3)}"/>`; }
+    et.push({y:Y(d.ho),x:X(x2),c,t:`${nom(g,d,i)}: ${f(r.Q,1)} m³/s`});
+  });
+  o+=`<line x1="${xL}" x2="${X(xi)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#7a6a50" stroke-width="1.5"/><line x1="${X(xf)}" x2="${xR}" y1="${Y(0)}" y2="${Y(0)}" stroke="#7a6a50" stroke-width="1.5"/></g>`;
+  separar(et,19,24,HH-14).forEach(e=>{ o+=`<path d="M${e.x},${e.y}L${xR+4},${e.yt}h8" fill="none" stroke="${e.c}" stroke-width="1" stroke-dasharray="3 3"/><text x="${xR+16}" y="${e.yt+4}" font-size="13" font-weight="600" fill="${e.c}">${esc(e.t)}</text>`; });
+  // Cotas
+  o+=`<path d="M${xL+14},${Y(NE)-9}h12l-6,9z" fill="#1f6feb"/>`+T(xL+30,Y(NE)-5,`N.E. ${cota(NE)}`,'style="fill:#1f6feb" font-weight="600"');
+  o+=T(X(p.c/2),Y(H)-20,`Coronación ${cota(H)}`,'text-anchor="middle"')+T(X(p.c/2),Y(H)-6,`c = ${f(p.c,1)} m`,'text-anchor="middle" style="fill:#5d6b7a"');
+  const xc=Math.max(X(xi)-22,xL+12);
+  o+=`<path d="M${xc-5},${Y(0)}h10M${xc-5},${Y(H)}h10M${xc},${Y(0)}V${Y(H)}" stroke="#5d6b7a" fill="none"/>`+`<text transform="translate(${xc-6},${Y(H/2)}) rotate(-90)" text-anchor="middle" font-size="12.5" fill="#5d6b7a">H = ${f(H,1)} m</text>`;
+  o+=T(xL+8,HH-10,`Cauce ${cota(0)} · cimientos no representados`,'style="fill:#5d6b7a"');
+  if (hD>200){ o+=T(X(xArr(p,H*.33))+8,Y(H*.33),`${f(p.zu)}:1`,'style="fill:#5d6b7a"'); }
+  o+=T(X(p.c+p.zd*H*.8)+12,Y(H*.2)-6,`${f(p.zd)}:1`,'style="fill:#5d6b7a"');
+  $('seccion').setAttribute('viewBox',`0 0 ${W} ${HH.toFixed(0)}`); $('seccion').innerHTML=o;
+}
+function dibExentos(){
+  $('exentos').innerHTML=S.ali.map((a,i)=>a.ubic==='presa'?'':`<h2 style="margin:18px 0 8px">Sección del aliviadero exento ${esc(nom('ali',a,i))}</h2><div class="rueda">${secExento(a,R.ali[i])}</div>`).join('');
+}
+function secExento(a,r){
+  const W=960, Hm=Math.max(r.H,a.comp==='libre'?0:a.hc,a.Hd*.6), P=Math.max(a.P,.3), zb=a.zc-P-Math.max(.8*P,2), zt=a.zc+Hm*1.5+(a.comp==='taintor'||a.comp==='vertical'?r.ap*a.hc:0);
+  const s=Math.min(300/(zt-zb),30), xw=W/s, x0=xw*.4, X=x=>x*s, Y=z=>12+(zt-z)*s, HH=24+(zt-zb)*s;
+  const perf=perfilVert(a,x0,1,a.zc-P), fin=perf[perf.length-1], zf=a.zc-P, xb=x0-(a.perfil==='creager'?.28*a.Hd:0);
+  const pen=.08, xr=xw; const zr=zf-pen*(xr-fin[0]);
+  let o='';
+  if (S.NE>zf) o+=`<rect x="0" y="${Y(S.NE)}" width="${X(xb)}" height="${Y(zf)-Y(S.NE)}" fill="#5aa9e6" fill-opacity=".45"/>`;
+  o+=`<polygon points="${pt([[0,Y(zf)],[X(xb),Y(zf)],[X(fin[0]),Y(zf)],[X(xr),Y(zr)],[X(xr),HH],[0,HH]])}" fill="#e9e3d8"/>`;
+  o+=`<polygon points="${pt([[X(xb),Y(zf)],...perf.map(([x,z])=>[X(x),Y(z)])])}" fill="#c3ccd6" stroke="#1d2733" stroke-width="1.8"/><path d="M0,${Y(zf)}H${X(xb)}M${X(fin[0])},${Y(zf)}L${X(xr)},${Y(zr)}" stroke="#1d2733" stroke-width="2"/>`;
+  if (r.Q>0){ const q=Math.max(...r.vanos.map(v=>v.Q/v.L)), full=[...perf,[xr,zr]]; o+=laminaVert(a,r,full,Object.assign(x=>X(x),{x0}),Y,zf);
+    o+=`<polygon points="${pt([[X(xb),Y(perf[0][1])],...perf.filter(b=>b[0]<=x0).map(([x,z])=>[X(x),Y(z)]),[X(x0),Y(r.regula?S.NE:S.NE-.22*r.H)],[X(xb),Y(S.NE)]])}" fill="#5aa9e6" fill-opacity=".45"/>`; }
+  o+=dibComp(a,r,x0,X,Y,s);
+  o+=T(14,Y(S.NE)-6,`N.E. ${cota(S.NE)}`,'style="fill:#1f6feb" font-weight="600"');
+  o+=`<path d="M${X(xb)-26},${Y(zf)}V${Y(a.zc)}m-5,0h10M${X(xb)-31},${Y(zf)}h10" stroke="#5d6b7a" fill="none"/>`+T(X(xb)-34,(Y(zf)+Y(a.zc))/2+4,`P = ${f(a.P,1)} m`,'text-anchor="end" style="fill:#5d6b7a"');
+  o+=T(X(Math.min(fin[0]+.5,xw*.62)),Y(a.zc)-Hm*s*.5-4,`Umbral ${cota(a.zc)} · H = ${f(r.H)} m · Q = ${f(r.Q,1)} m³/s`,`style="fill:${COL.ali}" font-weight="600"`);
+  o+=T(W-10,HH-8,'Rápida esquemática','text-anchor="end" style="fill:#5d6b7a"');
+  return `<svg viewBox="0 0 ${W} ${HH.toFixed(0)}" role="img" aria-label="Sección del aliviadero exento">${o}</svg>`;
+}
+
+function dibPlanta(){
+  const p=S.presa, H=p.H, L=p.L, arco=PRESAS[p.tipo].arco, W=960, Rr=Math.max(p.R,L/2.9);
+  const M=(x,y)=>{ if (!arco) return [x,y]; const t=(x-L/2)/Rr; return [L/2+(Rr-y)*Math.sin(t),Rr-(Rr-y)*Math.cos(t)]; };
+  const NN=36, xs=Array.from({length:NN+1},(_,i)=>L*i/NN), lb=Math.min(p.Lb,L), x1=(L-lb)/2, xx=[...new Set([...xs,x1,L-x1])].sort((a,b)=>a-b);
+  const pie=x=>M(x,p.c+p.zd*(H-suelo(x))), cab=x=>M(x,-p.zu*(H-suelo(x)));
+  const est0=M(0,p.c/2), est1=M(L,p.c/2), yPie=Math.max(...xx.map(x=>pie(x)[1])), yCab=Math.min(...xx.map(x=>cab(x)[1]));
+  const ext=Math.max(.16*L,.5*H), yMin=yCab-ext*.8, yMax=yPie+ext*1.3;
+  // Exentos: posición fuera de los estribos
+  const EX=[]; let gi=0, gd=0;
+  S.ali.forEach((a,i)=>{ if (a.ubic==='presa') return; const w=R.ali[i].W, izq=a.ubic==='izq'; let xc;
+    if (izq){ xc=est0[0]-gi-a.gap-w/2; gi+=a.gap+w; } else { xc=est1[0]+gd+a.gap+w/2; gd+=a.gap+w; }
+    EX.push({a,i,w,xc,izq,yc:izq?est0[1]:est1[1]}); });
+  const xMin=Math.min(est0[0],cab(0)[0])-gi-L*.07, xMax=Math.max(est1[0],cab(L)[0])+gd+L*.07;
+  const s=Math.min((W-20)/(xMax-xMin),640/(yMax-yMin)), an=(xMax-xMin)*s, ox=(W-an)/2, aS=([x,y])=>[ox+(x-xMin)*s,alto+26+(yMax-y)*s];
+  // Etiquetas en filas, arriba (aguas abajo)
+  const ET=[]; for (const g of ['fondo','inter']) S[g].forEach((d,i)=>ET.push({x:M(d.x,xAba(p,d.ho)),c:COL[g],t:`${nom(g,d,i)}: ${f(R[g][i].Q,1)} m³/s`}));
+  S.ali.forEach((a,i)=>{ const e=EX.find(q=>q.i===i); ET.push({x:e?[e.xc,e.yc+p.c+p.zd*H*.25]:M(a.x,xAba(p,a.zc)),c:COL.ali,t:`${nom('ali',a,i)}: ${f(R.ali[i].Q,1)} m³/s`}); });
+  const filas=[]; ET.forEach(e=>{ const w=e.t.length*7.4+14, cx=Math.min(Math.max(ox+(e.x[0]-xMin)*s,w/2+4),W-w/2-4); let k=0; while (filas[k]&&filas[k].some(([a,b])=>cx-w/2<b&&cx+w/2>a)) k++; (filas[k]=filas[k]||[]).push([cx-w/2,cx+w/2]); e.cx=cx; e.k=k; });
+  const alto=filas.length*20+4, HH=alto+36+(yMax-yMin)*s;
+  const Q=a=>aS(a);
+  let o=`<rect y="${alto}" width="${W}" height="${HH-alto}" fill="#eee9dd"/>`;
+  // Embalse y cauce
+  const xn=S.NE>=H?0:x1*(1-S.NE/H), za=Math.min(S.NE,H), wl=xx.filter(x=>x>=xn&&x<=L-xn), orilla=[xn,...wl,L-xn].map(x=>M(x,-p.zu*(H-Math.max(za,suelo(x)))));
+  const vaso=[[orilla[0][0]-ext*.1,yMin-5],...orilla,[orilla[orilla.length-1][0]+ext*.1,yMin-5]];
+  const rio=lb*.45, xm=L/2; const Lq=R.Q-R.Qc>0||S.NA>0;
+  const cauce=[[xm-lb/2,pie(xm-lb/2)[1]],...xx.filter(x=>x>=x1&&x<=L-x1).map(pie),[xm+lb/2,pie(xm+lb/2)[1]],[xm+rio/2+lb*.1,yMax+5],[xm-rio/2-lb*.1,yMax+5]];
+  o+=`<polygon points="${pt(cauce.map(Q))}" fill="${Lq?'#a9d3f3':'#ddd5c3'}"/>`;
+  // Cuerpo
+  const mat=PRESAS[p.tipo].mat;
+  o+=`<polygon points="${pt([...xx.map(cab),...xx.map(pie).reverse()].map(Q))}" fill="${mat?'#e2d6bf':'#dfe4ea'}" stroke="#1d2733" stroke-width="1.2"/>`;
+  if (mat) for (let x=L*.02;x<L;x+=L/45){ const a=M(x,p.c), b=M(x,p.c+p.zd*(H-suelo(x))*.45); o+=`<line x1="${Q(a)[0]}" y1="${Q(a)[1]}" x2="${Q(b)[0]}" y2="${Q(b)[1]}" stroke="#b9a988" stroke-width="1"/>`; }
+  o+=`<polygon points="${pt(vaso.map(Q))}" fill="#5aa9e6" fill-opacity=".55"/>`;
+  o+=`<polygon points="${pt([...xx.map(x=>M(x,0)),...xx.map(x=>M(x,p.c)).reverse()].map(Q))}" fill="#9aa7b4" stroke="#1d2733" stroke-width="1.4"/>`;
+  // Conductos
+  for (const g of ['fondo','inter']) S[g].forEach((d,i)=>{ const r=R[g][i], n=r.on.length;
+    r.on.forEach((on,j)=>{ const x=d.x+(j-(n-1)/2)*d.sep, a=Q(M(x,xArr(p,d.hi))), b=Q(M(x,xAba(p,d.ho))), w=Math.max(r.w*s,2.5), fl=on&&r.Q1>0;
+      o+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${COL[g]}" stroke-width="${w}" stroke-dasharray="7 3" stroke-opacity="${on?1:.35}"/><circle cx="${b[0]}" cy="${b[1]}" r="${Math.max(w*.7,3)}" fill="${on?COL[g]:'#fff'}" stroke="${COL[g]}" stroke-width="1.5"/>`;
+      if (fl){ const c=Q(M(x,xAba(p,d.ho)+ext*(g==='fondo'?.45:.3))); o+=flecha(b[0],b[1],c[0],c[1],'#2f86cc',Math.min(Math.max(w*.7,2),7)); } }); });
+  // Aliviaderos en presa
+  S.ali.forEach((a,i)=>{ if (a.ubic!=='presa') return; const r=R.ali[i], y0=-p.zu*(H-a.zc), y1=x=>p.c+p.zd*(H-suelo(Math.min(Math.max(x,0),L))); let x=a.x-r.W/2;
+    const xa=x, xb=x+r.W; const cj=(u,v,ya,yb)=>{ const A=[],B=[]; for (let k=0;k<=8;k++){ const q=u+(v-u)*k/8; A.push(M(q,ya)); B.push(M(q,typeof yb==='function'?yb(q):yb)); } return [...A,...B.reverse()].map(Q); };
+    o+=`<polygon points="${pt(cj(xa,xb,y0,y1))}" fill="${r.Q>0?'#8cc6f2':'#f7f9fb'}" stroke="${COL.ali}" stroke-width="1.6"/>`;
+    r.vanos.forEach((v,j)=>{ o+=`<polygon points="${pt(cj(x,x+v.L,y0,y1))}" fill="${v.Q>0?'#8cc6f2':v.on?'#fff':'#c9d0d8'}"/>`; if (v.Q>0){ const m=x+v.L/2, e=Q(M(m,p.c*.6)), h=Q(M(m,y1(m)+ext*.22)); o+=flecha(e[0],e[1],h[0],h[1],'#1f6fb0',2.5); }
+      if (a.comp!=='libre'||!v.on){ const u=Q(M(x,p.c*.2)), w=Q(M(x+v.L,p.c*.2)); o+=`<line x1="${u[0]}" y1="${u[1]}" x2="${w[0]}" y2="${w[1]}" stroke="${COL.ali}" stroke-width="3"/>`; }
+      x+=v.L; if (j<r.N){ o+=`<polygon points="${pt(cj(x,x+a.bp,y0-Math.min(p.c*.25,2),p.c+p.zd*(H-a.zc)*1.6))}" fill="#3d4b5c"/>`; x+=a.bp; } });
+  });
+  // Aliviaderos exentos
+  EX.forEach(({a,i,w,xc,izq,yc})=>{ const r=R.ali[i], y0=yc-p.c/2, sg=izq?1:-1, xE=xm-sg*(rio/2*.9), yE=yMax-ext*.12, wf=Math.min(w*.7,rio*.45), yR=yPie+ext*.15;
+    const B=t=>{ const P0=[xc,y0+p.c],P1=[xc,yR],P2=[xE,yE]; const q=1-t; return [q*q*P0[0]+2*q*t*P1[0]+t*t*P2[0],q*q*P0[1]+2*q*t*P1[1]+t*t*P2[1]]; };
+    const I=[],D=[]; for (let k=0;k<=24;k++){ const t=k/24, c=B(t), d=B(Math.min(t+.01,1)), e=B(Math.max(t-.01,0)), dx=d[0]-e[0], dy=d[1]-e[1], n=Math.hypot(dx,dy)||1, h=(w+(wf-w)*Math.min(t*1.6,1))/2; I.push([c[0]-dy/n*h,c[1]+dx/n*h]); D.push([c[0]+dy/n*h,c[1]-dx/n*h]); }
+    const yA=yMin-5, xo=izq?orilla[0][0]-ext*.1:orilla[orilla.length-1][0]+ext*.1;
+    o+=`<polygon points="${pt([[xc-w/2,y0],[xc+w/2,y0],[izq?Math.max(xo+ext*.3,xc+w/2):xc+w/2+ext*.05,yA],[izq?xc-w/2-ext*.05:Math.min(xo-ext*.3,xc-w/2),yA]].map(Q))}" fill="#5aa9e6" fill-opacity="${S.NE>a.zc-a.P?.55:.12}"/>`;
+    o+=`<polygon points="${pt([...I,...D.reverse()].map(Q))}" fill="${r.Q>0?'#8cc6f2':'#f7f9fb'}" stroke="${COL.ali}" stroke-width="1.6"/>`;
+    let x=xc-w/2; const V=(u,v,ya,yb)=>pt([[u,ya],[v,ya],[v,yb],[u,yb]].map(Q));
+    r.vanos.forEach((v,j)=>{ o+=`<polygon points="${V(x,x+v.L,y0,y0+p.c)}" fill="${v.Q>0?'#8cc6f2':v.on?'#fff':'#c9d0d8'}" stroke="${COL.ali}" stroke-width="1"/>`; if (v.Q>0){ const e=Q([x+v.L/2,y0-p.c*.6]), h=Q([x+v.L/2,y0+p.c+ext*.15]); o+=flecha(e[0],e[1],h[0],h[1],'#1f6fb0',2.5); }
+      x+=v.L; if (j<r.N){ o+=`<polygon points="${V(x,x+a.bp,y0-Math.min(p.c*.25,2),y0+p.c*1.3)}" fill="#3d4b5c"/>`; x+=a.bp; } });
+    if (r.Q>0){ const u=Q(B(.72)), v=Q(B(.86)); o+=flecha(u[0],u[1],v[0],v[1],'#1f6fb0',3); }
+  });
+  // Etiquetas
+  o+=`<rect width="${W}" height="${alto}" fill="#fff"/>`;
+  ET.forEach(e=>{ const b=Q(e.x), y=16+e.k*20; o+=`<line x1="${e.cx}" y1="${y+4}" x2="${b[0]}" y2="${b[1]}" stroke="${e.c}" stroke-width="1" stroke-dasharray="3 3"/>`; });
+  ET.forEach(e=>{ o+=`<text x="${e.cx}" y="${16+e.k*20}" text-anchor="middle" font-size="13" font-weight="600" fill="${e.c}">${esc(e.t)}</text>`; });
+  const c0=Q([xMin,yMax]), g='font-size="12.5"';
+  o+=T(12,HH-12,'Margen izquierda','font-weight="600"')+T(W-12,HH-12,'Margen derecha','text-anchor="end" font-weight="600"')+T(W/2,HH-12,`Embalse · N.E. ${cota(S.NE)}`,'text-anchor="middle" style="fill:#1f5fa8" font-weight="600"');
+  o+=T(12,alto+18,'Aguas abajo ↑');
+  const LE=[1,2,5,10,20,50,100,200,500].filter(v=>v*s<150).pop()||1; o+=`<path d="M${W-20-LE*s},${alto+24}v5h${LE*s}v-5" fill="none" stroke="#1d2733" stroke-width="1.5"/>`+T(W-20-LE*s/2,alto+20,`${LE} m`,'text-anchor="middle"');
+  $('planta').setAttribute('viewBox',`0 0 ${W} ${HH.toFixed(0)}`); $('planta').innerHTML=o;
+}
+
+function dibCurva(){
+  const W=960,HH=360,ml=66,mr=120,mt=16,mb=46, n=90, top=Math.max(S.presa.H,S.NE), P=[];
+  for (let i=0;i<=n;i++){ const z=top*i/n, r=calcular(S,z); P.push([z,r.Q,r.Qf,r.Qi,r.Qa]); }
+  const paso=v=>{ const e=Math.pow(10,Math.floor(Math.log10(v/5))),m=v/5/e; return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*e; };
+  const qm=Math.max(...P.map(a=>a[1]),R.Q,.1)*1.04, X=q=>ml+q/qm*(W-ml-mr), Y=z=>HH-mb-z/top*(HH-mt-mb); let o='';
+  const pq=paso(qm), pz=paso(top), dec=v=>v<1?2:v%1?1:0;
+  for (let q=0;q<=qm;q+=pq) o+=`<line x1="${X(q)}" x2="${X(q)}" y1="${mt}" y2="${HH-mb}" stroke="#e6ebf0"/>`+T(X(q),HH-mb+17,f(q,dec(pq)),'text-anchor="middle" style="fill:#5d6b7a"');
+  for (let z=0;z<=top+1e-6;z+=pz) o+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(z)}" y2="${Y(z)}" stroke="#e6ebf0"/>`+T(ml-8,Y(z)+4,f(z+S.presa.z0,dec(pz)),'text-anchor="end" style="fill:#5d6b7a"');
+  const ser=[['Fondo',2,COL.fondo,2,'7 3'],['Intermedios',3,COL.inter,2,'2 3'],['Aliviaderos',4,COL.ali,2,'10 3 2 3'],['Total',1,'#1f6feb',3,'']];
+  ser.forEach(([,k,c,w,d])=>{ if (k===1||P.some(a=>a[k]>0)) o+=`<polyline fill="none" stroke="${c}" stroke-width="${w}"${d?` stroke-dasharray="${d}"`:''} points="${pt(P.map(a=>[X(a[k]),Y(a[0])]))}"/>`; });
+  o+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(S.NE)}" y2="${Y(S.NE)}" stroke="#1d2733" stroke-dasharray="4 4"/>`+T(W-mr+8,Y(S.NE)+4,`N.E. ${cota(S.NE)}`,'font-weight="600"');
+  o+=`<circle cx="${X(R.Q)}" cy="${Y(S.NE)}" r="5" fill="#1f6feb" stroke="#fff" stroke-width="2"/>`;
+  o+=T((ml+W-mr)/2,HH-8,'Caudal (m³/s)','text-anchor="middle"')+`<text transform="translate(15,${(mt+HH-mb)/2}) rotate(-90)" text-anchor="middle" font-size="12.5" fill="#1d2733">Cota del embalse (m)</text>`;
+  $('curva').setAttribute('viewBox',`0 0 ${W} ${HH}`); $('curva').innerHTML=o;
+  $('leyC').innerHTML=[...ser].reverse().map(([t,,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+'<span>Con las conducciones activas en la tabla</span>';
+}
+
+/* ===================== TODO ===================== */
+function todo(origen){
+  R=calcular(S,S.NE);
+  const max=Math.ceil(S.presa.H*1.06); $('neR').max=max; if (origen!=='r') $('neR').value=S.NE; if (origen!=='n') $('neN').value=+(S.NE+S.presa.z0).toFixed(2);
+  tiles(); avisos(); tabla(); informe(); dibSeccion(); dibExentos(); dibPlanta(); dibCurva();
+  for (const g of ['fondo','inter','ali']) S[g].forEach((e,i)=>{ const r=document.querySelector(`[data-res="${g}.${i}"]`), n=document.querySelector(`[data-nom="${g}.${i}"]`); if (r) r.textContent=`· ${f(R[g][i].Q)} m³/s`; if (n) n.textContent=nom(g,e,i);
+    const l=document.querySelector(`[data-largo="${g}.${i}"]`); if (l) l.textContent=`Longitud: ${f(R[g][i].L)} m.`;
+    if (g==='ali'){ const q=document.querySelector(`[data-pilas="${i}"]`); if (q) q.textContent=`${R.ali[i].N} ${R.ali[i].N===1?'pila':'pilas'}; ancho total ${f(R.ali[i].W,1)} m`; } });
+  guardar();
+}
+pintarForm(); todo();
+</script>
+<script src="../comun/versiones.js"></script>
+<script src="../comun/comun.js"></script>
+</body>
+</html>
