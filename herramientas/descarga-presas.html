@@ -22,7 +22,14 @@
   .campos .todo{grid-column:1/-1}
   .campos label{display:block;font-size:.82rem;line-height:1.25;color:var(--suave)}
   .campos label.ck{display:flex;gap:8px;align-items:center;color:var(--texto);min-height:32px}
-  .campos input:not([type=checkbox]),.campos select{display:block;width:100%;margin-top:4px;padding:8px 9px;border:1px solid var(--linea);border-radius:8px;font-size:.95rem;background:#fff;color:var(--texto)}
+  .campos input:not([type=checkbox]),.campos select,.campos textarea{display:block;width:100%;margin-top:4px;padding:8px 9px;border:1px solid var(--linea);border-radius:8px;font-size:.95rem;background:#fff;color:var(--texto)}
+  .campos textarea{resize:vertical;font-family:ui-monospace,Consolas,monospace;line-height:1.4}
+  .cre{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
+  .cre .t td,.cre .t th{text-align:right!important;padding:4px 7px}
+  .cre h3{grid-column:1/-1;margin:6px 0 0;font-size:.95rem}
+  .cre p{grid-column:1/-1;margin:0;font-size:.85rem;color:var(--suave);line-height:1.45}
+  .cre tr.umb td{background:#e6f4f3;font-weight:650}.cre tr.fuera td{color:#8a96a3}
+  @media (max-width:760px){.cre{grid-template-columns:minmax(0,1fr)}}
   input[type=checkbox]{width:18px;height:18px;accent-color:var(--acento);cursor:pointer;flex:none}
   .campos .sub{grid-column:1/-1;font-size:.8rem;font-weight:650;color:var(--texto);border-top:1px solid var(--linea);padding-top:10px;margin-top:2px}
   .ayuda{grid-column:1/-1;margin:0;font-size:.79rem;color:var(--suave);line-height:1.4}
@@ -67,7 +74,7 @@
   .metodo summary{cursor:pointer;font-weight:650}
   .metodo li{margin:5px 0}
   .solo-informe{display:none}
-  .bot:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8fb8ff;outline-offset:1px}
+  .bot:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8fb8ff;outline-offset:1px}
   @media (max-width:980px){main{grid-template-columns:minmax(0,1fr);padding:14px 12px 30px}}
   @media print{
     @page{margin:14mm}
@@ -77,6 +84,7 @@
     .panel{border:0;padding:8px 0;break-inside:avoid}
     .panel.larga{break-inside:auto}
     .t tr{break-inside:avoid}
+    h2,h3{break-after:avoid}.cre{break-inside:avoid}#pCreager{break-inside:auto}
     .rueda{overflow:visible}.rueda svg{min-width:0}
     .t{font-size:8.5pt}.t th{font-size:7.5pt}.t td,.t th{padding:4px 5px}
     .t td:first-child input{display:none}.est{display:inline}
@@ -120,6 +128,7 @@
       <div class="rueda"><svg id="seccion" role="img" aria-label="Croquis de la sección transversal"></svg></div>
       <div id="exentos"></div>
     </div>
+    <div class="panel larga" id="pCreager"><h2>Perfil Creager: sección original y coordenadas</h2><div id="creager"></div></div>
     <div class="panel">
       <h2>Planta</h2>
       <div class="rueda"><svg id="planta" role="img" aria-label="Croquis de la planta"></svg></div>
@@ -133,15 +142,16 @@
       <ul>
         <li><b>Desagües en carga:</b> Q = √[ 2g·H / ( 1/(Cd·Av)² + ΣK/A² ) ]. H es el desnivel entre el embalse y el eje de salida (o el nivel aguas abajo, si la anega). ΣK suma embocadura, rejilla, codos y otras pérdidas, y el rozamiento de Manning, 2g·n²·L/Rh<sup>4/3</sup>.</li>
         <li><b>Cierre en la toma (galería en lámina libre):</b> solo cuentan las pérdidas hasta la compuerta y H se mide hasta la vena contraída. Hay que comprobar aparte que la galería no entra en carga.</li>
-        <li><b>Órgano de cierre:</b> Cd a plena apertura según valores publicados por el USBR (ver fuentes), editable. En compuertas parcialmente abiertas se aplica la contracción de Von Mises; en válvulas, una ley lineal con la apertura, que es una aproximación: usa la curva del fabricante.</li>
+        <li><b>Órgano de cierre:</b> Cd a plena apertura según valores publicados por el USBR (ver fuentes), editable. En compuertas parcialmente abiertas se aplica la contracción de Von Mises; en válvulas, una ley lineal con la apertura, que es una aproximación, o la <b>curva del fabricante</b> si la introduces (Cd, K o Kv). La curva se interpola linealmente en términos de coeficiente de caudal; K y Kv se convierten con c = 1/√(1+K) y K = 200·(3600·A/Kv)².</li>
         <li><b>Toma poco sumergida:</b> si el agua no cubre la embocadura se limita al caudal crítico de la sección, con transición hasta 1,5 veces su altura.</li>
         <li><b>Aliviaderos:</b> Q = C·Le·H<sup>3/2</sup>, con Le = L′ − 2·(N·Kp + Ka)·H. El reparto por vanos resta a cada uno la contracción de sus dos lados. Un vano cerrado actúa como estribo para el contiguo (criterio propio, del lado de la seguridad).</li>
+        <li><b>Perfil Creager:</b> el croquis de la sección usa la tabla original de coordenadas y, más allá de ella, Y = 0,47·X<sup>1,8</sup>/Hd<sup>0,8</sup>.</li>
         <li><b>Coeficiente C:</b> perfil Creager, C₀ según P/Hd y corrección por H/Hd (lectura aproximada de las figuras de <i>Design of Small Dams</i>); pared delgada, fórmula de Rehbock; pared gruesa, C = 1,60. Se puede fijar a mano.</li>
         <li><b>Compuertas de aliviadero:</b> Q = Cg·e·L·√(2g·h), con h hasta el centro de la abertura; nunca más que el vertido libre. Al 100 % se supone fuera de la lámina.</li>
         <li><b>Anegamiento por aguas abajo:</b> corrección de Villemonte en vertederos (aproximada en perfiles Creager).</li>
         <li><b>No se considera:</b> laminación de la avenida, velocidad de aproximación, aireación, cavitación, disipación de energía, capacidad de la rápida ni aliviaderos en pozo o laberinto.</li>
       </ul>
-      <p>Fuentes: USBR, <i>Design of Small Dams</i> (3.ª ed., 1987) y <a href="https://www.usbr.gov/tsc/techreferences/hydraulics_lab/pubs/PAP/PAP-0164.pdf">PAP-0164</a> (coeficientes de válvulas y compuertas).</p>
+      <p>Fuentes: USBR, <i>Design of Small Dams</i> (3.ª ed., 1987) y <a href="https://www.usbr.gov/tsc/techreferences/hydraulics_lab/pubs/PAP/PAP-0164.pdf">PAP-0164</a> (coeficientes de válvulas y compuertas). Tabla del perfil Creager: <a href="https://topodata.com/wp-content/uploads/2019/10/FICHATECNICA_OBRASDEEXCEDENCIAS.pdf">ficha técnica «Obras de excedencias»</a> (perfil) y <a href="https://estructurando.net/2014/05/20/creager-otra-curva-interesante-para-usar-en-una-estructura/">Estructurando</a> (láminas).</p>
     </details>
     <p class="solo-informe" id="pieInf" style="font-size:.8rem"></p>
   </section>
@@ -198,6 +208,40 @@ const VM = [[0,.611],[.1,.612],[.2,.616],[.3,.622],[.4,.631],[.5,.644],[.6,.662]
 const C0T = [[0,1.705],[.1,1.82],[.2,1.92],[.3,1.98],[.4,2.03],[.5,2.06],[.6,2.08],[.8,2.115],[1,2.137],[1.5,2.164],[2,2.175],[3,2.181]];
 const CHT = [[0,.79],[.2,.85],[.4,.90],[.6,.94],[.8,.97],[1,1],[1.2,1.025],[1.4,1.05],[1.6,1.07]];
 
+// Perfil Creager original para Hd = 1 m, paramento vertical: x, y del perfil,
+// y de la lámina inferior, y de la lámina superior. Origen de x en el paramento
+// de aguas arriba; y hacia abajo desde el umbral.
+const CREAGER = [[0,.126,.126,-.831],[.1,.036,.036,-.803],[.2,.007,.007,-.772],[.3,0,0,-.740],[.4,.007,.007,-.702],[.6,.060,.063,-.620],[.8,.142,.153,-.511],[1,.257,.267,-.380],[1.2,.397,.410,-.219],[1.4,.565,.590,-.030],[1.7,.870,.920,.305],[2,1.220,1.310,.693],[2.5,1.960,2.100,1.500],[3,2.820,3.110,2.500],[3.5,3.820,4.260,3.660],[4,4.930,5.610,5.000],[4.5,6.220,7.150,6.540]];
+const XCR=.3; // posición del umbral en la tabla
+function creager(x,k=1){ // interpolación cúbica de la tabla; más allá, Y = 0,47·X^1,8 desde el umbral
+  const t=CREAGER, n=t.length-1;
+  if (x>=t[n][0]) return k===1?.47*Math.pow(x-XCR,1.8):t[n][k];
+  let i=0; while (x>t[i+1][0]) i++;
+  const pd=j=>j<=0?(t[1][k]-t[0][k])/(t[1][0]-t[0][0]):j>=n?(t[n][k]-t[n-1][k])/(t[n][0]-t[n-1][0]):(t[j+1][k]-t[j-1][k])/(t[j+1][0]-t[j-1][0]);
+  const h=t[i+1][0]-t[i][0], u=(x-t[i][0])/h;
+  return (2*u**3-3*u*u+1)*t[i][k]+(u**3-2*u*u+u)*h*pd(i)+(3*u*u-2*u**3)*t[i+1][k]+(u**3-u*u)*h*pd(i+1);
+}
+const tangencia=zd=>XCR+Math.pow(1/(zd*.846),1.25); // x/Hd donde el perfil toma el talud de aguas abajo
+
+// Curva del fabricante: cada dato se convierte en un coeficiente c tal que Q = c·A·√(2g·h),
+// con h la energía aguas arriba de la válvula. K y Kv son pérdidas en línea: c = 1/√(1+K).
+const CTIPO = {cd:'Coeficiente de desagüe Cd',k:'Coeficiente de pérdidas K (ζ)',kv:'Coeficiente de caudal Kv (m³/h a 1 bar)'};
+const usaCurva=d=>d.coef==='fab'&&!CIERRES[d.cierre].g&&d.cierre!=='sin';
+// Admite 0,85 · 0.85 · 14.000,5 y, en Kv, 14.000 con punto de millares
+const leerNum=(x,mil)=>parseFloat((/\..*,/.test(x)||(mil&&/^\d{1,3}(\.\d{3})+$/.test(x))?x.replace(/\./g,''):x).replace(',','.'));
+function curvaFab(d,Av){
+  const pts=[]; let malas=0;
+  String(d.curva||'').split(/\n/).forEach(l=>{ if (!l.trim()) return;
+    const c=l.trim().split(/[;\t]+\s*|,\s+|\s+/).filter(Boolean).map(x=>/^[\d.,]+$/.test(x.replace(/[%°]$/,''))?leerNum(x.replace(/[%°]$/,''),d.cTipo==='kv'):NaN);
+    const a=c[0]/(d.cUni==='grados'?90:100), v=c[1];
+    if (c.length<2||!(a>=0&&a<=1.0001)||!(v>=0)||(d.cTipo==='kv'&&v===0&&a>0)) { malas++; return; }
+    const K=d.cTipo==='k'?v:200*Math.pow(3600*Av/v,2);
+    pts.push({a,v,c:d.cTipo==='cd'?v:a===0||!isFinite(K)?0:1/Math.sqrt(1+K)}); });
+  pts.sort((x,y)=>x.a-y.a);
+  return {pts,malas,ok:pts.filter(q=>q.a>0).length>=2};
+}
+function coefCurva(cv,ap){ const T=cv.pts.map(q=>[q.a,q.c]); if (T[0][0]>0) T.unshift([0,0]); return interp(T,ap); }
+
 function seccionCond(d){
   if (d.forma==='circ') return {a:d.D,w:d.D,A:Math.PI*d.D*d.D/4,P:Math.PI*d.D};
   if (d.forma==='rect') return {a:d.h,w:d.b,A:d.b*d.h,P:2*(d.b+d.h)};
@@ -219,7 +263,7 @@ function desague(p,d,NE,NA){
   const s=seccionCond(d), cie=CIERRES[d.cierre], ap=d.cierre==='sin'?1:Math.min(Math.max(d.ap/100,0),1);
   const L=d.auto?largoAuto(p,d):d.L, toma=d.disp==='toma';
   const Av=s.A*(toma?1:d.av/100);
-  const cc=cie.g?interp(VM,ap):1, ce=d.Cd*cc*ap;
+  const cc=cie.g?interp(VM,ap):1, cv=usaCurva(d)?curvaFab(d,Av):null, fab=!!cv&&cv.ok, ce=fab?coefCurva(cv,ap):d.Cd*cc*ap;
   const Kf=toma?0:2*G*d.nM*d.nM*L/Math.pow(s.A/s.P,4/3);
   const K=+d.ke+d.kr+(toma?0:d.kc)+Kf;
   const sol=d.hi-s.a/2;
@@ -243,7 +287,7 @@ function desague(p,d,NE,NA){
   }
   const H=Math.max(NE-ref,0), V=Q/s.A;
   return {Q,V,H,K,Kf,L,A:s.A,a:s.a,w:s.w,mu:H>0?Q/(s.A*Math.sqrt(2*G*H)):0,ap,libre,anegado,sol,ref,
-          Vs:ce>0?Q/(ce*Av):0, sum:NE-(d.hi+s.a/2), sumMin:.7245*V*Math.sqrt(s.a)};
+          Vs:ce>0?Q/((fab&&d.cTipo!=='cd'?1:ce)*Av):0, ce, cv, fab, Av, sum:NE-(d.hi+s.a/2), sumMin:.7245*V*Math.sqrt(s.a)};
 }
 
 function luces(a){
@@ -298,7 +342,7 @@ function calcular(S,NE){
 
 /* ===================== ESTADO ===================== */
 let uid=1;
-const nuevoDes=(g,x={})=>({id:uid++,nombre:'',forma:'circ',D:1.5,b:2,h:2.5,nc:2,sep:5,x:80,hi:5,ho:5,disp:'salida',cierre:'bureau',Cd:.95,av:100,ap:100,auto:true,L:50,nM:.012,ke:'0.1',kr:.1,kc:0,off:[],...x});
+const nuevoDes=(g,x={})=>({id:uid++,nombre:'',forma:'circ',D:1.5,b:2,h:2.5,nc:2,sep:5,x:80,hi:5,ho:5,disp:'salida',cierre:'bureau',Cd:.95,av:100,ap:100,auto:true,L:50,nM:.012,ke:'0.1',kr:.1,kc:0,coef:'tipo',cTipo:'cd',cUni:'pct',fabr:'',curva:'',off:[],...x});
 const nuevoAli=(x={})=>({id:uid++,nombre:'',ubic:'presa',x:110,gap:12,perfil:'creager',zc:44,Hd:4,P:4,nv:3,luz:12,dist:false,luces:'12; 12; 12',bp:3,Kp:'0.01',Ka:'0.1',comp:'libre',hc:4,ap:100,Cg:.68,C:0,off:[],...x});
 function ejemplo(){
   uid=1;
@@ -310,7 +354,7 @@ function ejemplo(){
 }
 let S=ejemplo(), R=null;
 const CLAVE='descarga-presas-v0';
-try{ const g=JSON.parse(localStorage.getItem(CLAVE)); if (g&&g.presa&&g.fondo&&g.inter&&g.ali){ S=g; uid=1+Math.max(0,...[...g.fondo,...g.inter,...g.ali].map(e=>e.id)); } }catch(e){}
+try{ const g=JSON.parse(localStorage.getItem(CLAVE)); if (g&&g.presa&&g.fondo&&g.inter&&g.ali){ S=g; for (const q of ['fondo','inter']) S[q]=S[q].map(d=>nuevoDes(q,d)); uid=1+Math.max(0,...[...g.fondo,...g.inter,...g.ali].map(e=>e.id)); } }catch(e){}
 const guardar=()=>{ try{ localStorage.setItem(CLAVE,JSON.stringify(S)); }catch(e){} };
 
 const $=id=>document.getElementById(id);
@@ -338,13 +382,21 @@ function formDes(g,d,i){
     <div class="sub">Órgano de cierre</div>
     ${sel(k+'disp','Funcionamiento',d.disp,{salida:'Conducto en carga, cierre a la salida',toma:'Cierre en la toma, galería en lámina libre'},'todo')}
     ${sel(k+'cierre','Tipo',d.cierre,CIERRES,'todo')}
-    ${num(k+'Cd','Coef. Cd a plena apertura',d.Cd,.01)}${d.cierre==='sin'?'':num(k+'ap','Apertura (%)',d.ap,5)}
+    ${c.g||d.cierre==='sin'?'':sel(k+'coef','Coeficiente de la válvula',d.coef,{tipo:'Según el tipo (Cd y ley lineal)',fab:'Curva del fabricante'},'todo')}
+    ${usaCurva(d)?'':num(k+'Cd','Coef. Cd a plena apertura',d.Cd,.01)}${d.cierre==='sin'?'':num(k+'ap','Apertura (%)',d.ap,5)}
     ${toma?'':num(k+'av','Área del cierre respecto al conducto (%)',d.av,5,1,'todo')}
+    ${usaCurva(d)?`<div class="sub">Curva del fabricante</div>
+    ${txt(k+'fabr','Fabricante y modelo (sale en el informe)',d.fabr)}
+    ${sel(k+'cTipo','Dato que da la curva',d.cTipo,CTIPO,'todo')}
+    ${sel(k+'cUni','Apertura en',d.cUni,{pct:'Porcentaje (0–100 %)',grados:'Grados (0–90°)'},'todo')}
+    <label class="todo">Puntos de la curva: apertura y valor, uno por línea. Puedes pegar dos columnas de Excel.<textarea data-k="${k}curva" rows="7" spellcheck="false" placeholder="${d.cUni==='grados'?'15':'20'}   ${{cd:'0,15',k:'60',kv:'1200'}[d.cTipo]}&#10;${d.cUni==='grados'?'45':'50'}   ${{cd:'0,48',k:'8',kv:'4500'}[d.cTipo]}&#10;${d.cUni==='grados'?'90':'100'}   ${{cd:'0,85',k:'0,4',kv:'14000'}[d.cTipo]}">${esc(d.curva)}</textarea></label>
+    <div class="todo" data-curva="${g}.${i}"></div>
+    <p class="ayuda">${d.cTipo==='cd'?'Cd referido a la sección de la válvula y a la energía total aguas arriba: Q = Cd·A·√(2g·H). Si el fabricante usa otra definición, conviértelo antes.':'Se toma como pérdida medida con la válvula intercalada en tubería, y se le suma la energía cinética de salida. '+(d.cTipo==='k'?'K referido a la velocidad en la sección de la válvula.':'')}</p>`:''}
     <div class="sub">Pérdidas de carga</div>
     ${sel(k+'ke','Embocadura',d.ke,EMBOC,'todo')}
     ${num(k+'kr','K rejilla',d.kr,.05)}${toma?'':num(k+'kc','K codos y otras',d.kc,.05)}
     ${toma?'':num(k+'nM','Manning n',d.nM,.001,.001)+ck(k+'auto','Longitud del conducto según la geometría de la presa',d.auto)+(d.auto?`<p class="ayuda" data-largo="${g}.${i}"></p>`:num(k+'L','Longitud del conducto (m)',d.L,1))}
-    ${c.g||c.r||d.cierre==='sin'?'':'<p class="ayuda">Este cierre suele trabajar todo abierto o todo cerrado; la apertura parcial es solo orientativa.</p>'}
+    ${c.g||c.r||d.cierre==='sin'||usaCurva(d)?'':'<p class="ayuda">Este cierre suele trabajar todo abierto o todo cerrado; la apertura parcial es solo orientativa.</p>'}
     <div class="fila-bot"><button class="bot" type="button" data-dup="${g}.${i}">Duplicar</button><button class="bot peligro" type="button" data-del="${g}.${i}">Eliminar</button></div>
   </div>`;
 }
@@ -389,7 +441,7 @@ function pintarForm(){
     ${lista('fondo',formDes)}${lista('inter',formDes)}${lista('ali',(g,a,i)=>formAli(a,i))}`;
   document.querySelectorAll('details.elem').forEach(d=>d.addEventListener('toggle',()=>abiertos[d.open?'add':'delete'](+d.dataset.id)));
 }
-const REPINTA=/tipo$|forma$|disp$|cierre$|auto$|ubic$|perfil$|dist$|comp$|\.nc$/;
+const REPINTA=/tipo$|forma$|disp$|cierre$|auto$|ubic$|perfil$|dist$|comp$|coef$|cTipo$|cUni$|\.nc$/;
 function poner(ruta,v){ const a=ruta.split('.'); let o=S; while(a.length>1) o=o[a.shift()]; o[a[0]]=v; return o; }
 function alEditar(e){
   const el=e.target, k=el.dataset.k; if (!k) return;
@@ -447,6 +499,16 @@ function avisos(){
     if (d.x-an<0||d.x+an>p.L) g(`${N}: queda fuera de la longitud de coronación.`);
     else if (Math.max(suelo(d.x-an),suelo(d.x+an))>d.hi-r.a/2+.01) w(`${N}: a esa distancia del estribo la ladera está más alta que el conducto; iría en túnel por el terreno. Revisa la longitud.`);
     if (r.on.length>1&&d.sep<r.w) g(`${N}: los conductos se solapan; aumenta la separación entre ejes.`);
+    if (r.cv){
+      if (!r.fab) g(`${N}: la curva del fabricante necesita al menos dos puntos válidos. Mientras tanto se usa Cd = ${f(d.Cd)} con ley lineal.`);
+      else {
+        const u=r.cv.pts[r.cv.pts.length-1].a, pr=r.cv.pts.find(q=>q.a>0).a;
+        if (r.ap>u+1e-6) w(`${N}: la curva del fabricante termina al ${f(u*100,0)} % de apertura; por encima se mantiene el último valor.`);
+        else if (r.ap>0&&r.ap<pr-1e-6) w(`${N}: la curva del fabricante empieza al ${f(pr*100,0)} % de apertura; por debajo se interpola hasta cero.`);
+        if (d.cTipo==='cd'&&r.cv.pts.some(q=>q.v>1)) w(`${N}: la curva tiene valores de Cd mayores que 1. Comprueba que el dato es Cd y no K o Kv.`);
+      }
+      if (r.cv.malas) w(`${N}: hay ${r.cv.malas} ${r.cv.malas===1?'línea':'líneas'} de la curva que no se ${r.cv.malas===1?'ha':'han'} podido leer.`);
+    }
     if (!activo) return;
     if (r.Q1===0) w(`${N}: no desagua con este nivel.`);
     else if (r.libre) w(`${N}: la toma no está bien sumergida; el caudal es una aproximación.`);
@@ -480,7 +542,7 @@ function tabla(){
   let h=`<thead><tr><th>Activo</th><th>Conducción</th><th>Tipo y geometría</th><th>Cota eje / umbral (m)</th><th>Carga H (m)</th><th>Coef.</th><th>Luz eficaz (m)</th><th>Velocidad o caudal unitario</th><th>Caudal (m³/s)</th></tr></thead><tbody>`;
   for (const g of ['fondo','inter']) S[g].forEach((d,i)=>{
     const r=R[g][i], N=nom(g,d,i), k=r.on.filter(Boolean).length;
-    const fila=(ref,on,mix,n,q,gr)=>`<tr class="${gr?'grupo':''}${on||mix?'':' off'}" style="--c:${COL[g]}"><td>${cas(ref,on,mix,n)}</td><td>${esc(n)}</td><td>${gr?CIERRES[d.cierre].n+' · ':''}${geoDes(d)}</td><td>${cota(d.ho)}</td><td>${f(r.H)}</td><td>µ = ${f(r.mu,3)}</td><td>—</td><td>${f(on||mix?r.V:0)} m/s</td><td>${f(q)}</td></tr>`;
+    const fila=(ref,on,mix,n,q,gr)=>`<tr class="${gr?'grupo':''}${on||mix?'':' off'}" style="--c:${COL[g]}"><td>${cas(ref,on,mix,n)}</td><td>${esc(n)}</td><td>${gr?CIERRES[d.cierre].n+(r.fab?' (curva fabr.)':'')+' · ':''}${geoDes(d)}</td><td>${cota(d.ho)}</td><td>${f(r.H)}</td><td>µ = ${f(r.mu,3)}</td><td>—</td><td>${f(on||mix?r.V:0)} m/s</td><td>${f(q)}</td></tr>`;
     h+=fila(g+'.'+i,k===r.on.length,k>0&&k<r.on.length,N,r.Q,1);
     if (r.on.length>1) r.on.forEach((o,j)=>h+=fila(`${g}.${i}.${j}`,o,0,`${N} · conducto ${j+1}`,o?r.Q1:0,0));
   });
@@ -505,7 +567,7 @@ function informe(){
   h+=fila('Presa',`${PRESAS[p.tipo].n}. Altura sobre el cauce ${f(p.H)} m; coronación de ${f(p.c)} m de ancho y ${f(p.L)} m de longitud${PRESAS[p.tipo].arco?`, radio en planta ${f(p.R)} m`:''}; taludes ${f(p.zu)}H:1V aguas arriba y ${f(p.zd)}H:1V aguas abajo; fondo del valle ${f(p.Lb)} m. Cota del cauce ${f(p.z0)} m.`);
   h+=fila('Niveles',`Embalse a cota ${cota(S.NE)} m. Calado aguas abajo ${f(S.NA)} m.`);
   for (const g of ['fondo','inter']) S[g].forEach((d,i)=>{ const r=R[g][i];
-    h+=fila(nom(g,d,i),`${GRUPO[g][1]}: ${r.on.length} ud. ${FORMAS[d.forma].toLowerCase()}, ${geoDes(d)}. Eje a cota ${cota(d.hi)} en la toma y ${cota(d.ho)} en la salida. ${CIERRES[d.cierre].n}, ${d.disp==='toma'?'cierre en la toma y galería en lámina libre':'cierre a la salida'}, Cd = ${f(d.Cd)}${d.cierre==='sin'?'':`, apertura ${f(d.ap,0)} %`}${d.disp==='toma'?'':`, área del cierre ${f(d.av,0)} %. Longitud ${f(r.L)} m, n = ${f(d.nM,3)}`}. Pérdidas ΣK = ${f(r.K,3)}.`); });
+    h+=fila(nom(g,d,i),`${GRUPO[g][1]}: ${r.on.length} ud. ${FORMAS[d.forma].toLowerCase()}, ${geoDes(d)}. Eje a cota ${cota(d.hi)} en la toma y ${cota(d.ho)} en la salida. ${CIERRES[d.cierre].n}, ${d.disp==='toma'?'cierre en la toma y galería en lámina libre':'cierre a la salida'}, ${r.fab?`curva del fabricante${d.fabr?' '+d.fabr:''} (${CTIPO[d.cTipo]}: ${r.cv.pts.map(q=>f(q.a*(d.cUni==='grados'?90:100),0)+(d.cUni==='grados'?'°':' %')+' → '+q.v.toLocaleString('es-ES',{maximumFractionDigits:3})).join('; ')}), coeficiente aplicado ${f(r.ce,3)}`:'Cd = '+f(d.Cd)}${d.cierre==='sin'?'':`, apertura ${f(d.ap,0)} %`}${d.disp==='toma'?'':`, área del cierre ${f(d.av,0)} %. Longitud ${f(r.L)} m, n = ${f(d.nM,3)}`}. Pérdidas ΣK = ${f(r.K,3)}.`); });
   S.ali.forEach((a,i)=>{ const r=R.ali[i];
     h+=fila(nom('ali',a,i),`${UBIC[a.ubic]}. Perfil ${PERFILES[a.perfil].toLowerCase()}, umbral a cota ${cota(a.zc)} m, P = ${f(r.P)} m${a.perfil==='creager'?`, Hd = ${f(a.Hd)} m`:''}. Vanos de ${r.vanos.map(v=>f(v.L)).join(' / ')} m; ${r.N} pilas de ${f(a.bp)} m, Kp = ${f(+a.Kp)}, Ka = ${f(+a.Ka)}. ${COMPA[a.comp]}${a.comp==='libre'?'':`, altura ${f(a.hc)} m, ${a.comp==='clapeta'?'abatimiento':'apertura'} ${f(a.ap,0)} %`}.`); });
   $('datosInf').innerHTML=h+'</tbody></table>';
@@ -524,8 +586,9 @@ function perfilVert(a,x0,zd,zf){
   const P=[]; const Hd=a.perfil==='creager'?a.Hd:Math.max(R.ali[S.ali.indexOf(a)].H,1), w=a.perfil==='gruesa'?2.5*Hd:a.perfil==='delgada'?.25:0;
   if (w) P.push([x0,a.zc],[x0+w,a.zc]);
   const o=x0+w, m=1/Math.max(zd,.12); let x=0, z=a.zc;
-  if (a.perfil==='creager') P.push([x0-.28*Hd,a.zc-.12*Hd],[x0-.17*Hd,a.zc-.035*Hd]);
-  for (let i=0;i<=400;i++){ x=i*Hd*.05; z=a.zc-.5*Math.pow(x,1.85)/Math.pow(Hd,.85); if (z<=zf){ P.push([o+x,zf]); return P; } P.push([o+x,z]); if (.925*Math.pow(x/Hd,.85)>=m) break; }
+  const cre=a.perfil==='creager', yy=u=>cre?creager(XCR+u):.5*Math.pow(u,1.85), ut=cre?tangencia(1/m)-XCR:Math.pow(m/.925,1/.85); // u = x/Hd desde el umbral
+  if (cre) for (let u=-XCR;u<-.01;u+=.05) P.push([x0+u*Hd,a.zc-creager(XCR+u)*Hd]);
+  for (let u=0;;u=Math.min(u+.05,ut)){ x=u*Hd; z=a.zc-yy(u)*Hd; if (z<=zf){ P.push([o+x,zf]); return P; } P.push([o+x,z]); if (u>=ut) break; }
   P.push([o+x+(z-zf)/m,zf]); return P;
 }
 function laminaVert(a,r,perf,X,Y,zf){
@@ -573,7 +636,7 @@ function dibSeccion(){
   if (p.tipo==='contraf'){ const e=Math.min(p.c*.5,.1*H); o+=`<polygon points="${pt([[X(xi),Y(0)],[X(0),Y(H)],[X(e*.6),Y(H)],[X(xi+e*1.4),Y(0)]])}" fill="#9aa7b4" stroke="#1d2733"/>`; }
   const et=[];
   if (act){
-    const {a,i}=act, r=R.ali[i], x0=xArr(p,a.zc)+(a.perfil==='creager'?.28*a.Hd:0), perf=perfilVert(a,x0,p.zd,0);
+    const {a,i}=act, r=R.ali[i], x0=xArr(p,a.zc)+(a.perfil==='creager'?XCR*a.Hd:0), perf=perfilVert(a,x0,p.zd,0);
     const xl=perf[0], ks=perf.findIndex(([x,z])=>x>xAba(p,z)+.01), maz=ks<0?perf:[...perf.slice(0,Math.max(ks,1)),[xAba(p,perf[ks][1]),perf[ks][1]],[xf,0]]; // si el perfil se sale de la presa, cae libre
     const cu=[[X(xi),Y(0)],[X(xArr(p,xl[1])),Y(xl[1])],...maz.map(([x,z])=>[X(x),Y(z)])];
     o+=`<polygon points="${pt(cu)}" fill="${t.mat?'#d9c9a8':'#c3ccd6'}" fill-opacity=".9" stroke="#1d2733" stroke-width="1.8"/>`;
@@ -611,7 +674,7 @@ function dibExentos(){
 function secExento(a,r){
   const W=960, Hm=Math.max(r.H,a.comp==='libre'?0:a.hc,a.Hd*.6), P=Math.max(a.P,.3), zb=a.zc-P-Math.max(.8*P,2), zt=a.zc+Hm*1.5+(a.comp==='taintor'||a.comp==='vertical'?r.ap*a.hc:0);
   const s=Math.min(300/(zt-zb),30), xw=W/s, x0=xw*.4, X=x=>x*s, Y=z=>12+(zt-z)*s, HH=24+(zt-zb)*s;
-  const perf=perfilVert(a,x0,1,a.zc-P), fin=perf[perf.length-1], zf=a.zc-P, xb=x0-(a.perfil==='creager'?.28*a.Hd:0);
+  const perf=perfilVert(a,x0,1,a.zc-P), fin=perf[perf.length-1], zf=a.zc-P, xb=x0-(a.perfil==='creager'?XCR*a.Hd:0);
   const pen=.08, xr=xw; const zr=zf-pen*(xr-fin[0]);
   let o='';
   if (S.NE>zf) o+=`<rect x="0" y="${Y(S.NE)}" width="${X(xb)}" height="${Y(zf)-Y(S.NE)}" fill="#5aa9e6" fill-opacity=".45"/>`;
@@ -633,7 +696,7 @@ function dibPlanta(){
   const NN=36, xs=Array.from({length:NN+1},(_,i)=>L*i/NN), lb=Math.min(p.Lb,L), x1=(L-lb)/2, xx=[...new Set([...xs,x1,L-x1])].sort((a,b)=>a-b);
   const pie=x=>M(x,p.c+p.zd*(H-suelo(x))), cab=x=>M(x,-p.zu*(H-suelo(x)));
   const est0=M(0,p.c/2), est1=M(L,p.c/2), yPie=Math.max(...xx.map(x=>pie(x)[1])), yCab=Math.min(...xx.map(x=>cab(x)[1]));
-  const ext=Math.max(.16*L,.5*H), yMin=yCab-ext*.8, yMax=yPie+ext*1.3;
+  const ext=Math.max(.16*L,.5*H), yMin=yCab-ext*.8, yMax=Math.max(yPie+ext*1.3,S.ali.some(a=>a.ubic!=='presa')?est0[1]+p.c+ext*1.6:0);
   // Exentos: posición fuera de los estribos
   const EX=[]; let gi=0, gd=0;
   S.ali.forEach((a,i)=>{ if (a.ubic==='presa') return; const w=R.ali[i].W, izq=a.ubic==='izq'; let xc;
@@ -674,7 +737,7 @@ function dibPlanta(){
       x+=v.L; if (j<r.N){ o+=`<polygon points="${pt(cj(x,x+a.bp,y0-Math.min(p.c*.25,2),p.c+p.zd*(H-a.zc)*1.6))}" fill="#3d4b5c"/>`; x+=a.bp; } });
   });
   // Aliviaderos exentos
-  EX.forEach(({a,i,w,xc,izq,yc})=>{ const r=R.ali[i], y0=yc-p.c/2, sg=izq?1:-1, xE=xm-sg*(rio/2*.9), yE=yMax-ext*.12, wf=Math.min(w*.7,rio*.45), yR=yPie+ext*.15;
+  EX.forEach(({a,i,w,xc,izq,yc})=>{ const r=R.ali[i], y0=yc-p.c/2, sg=izq?1:-1, xE=xm-sg*(rio/2*.9), yE=yMax-ext*.12, wf=Math.min(w*.7,rio*.45), yR=Math.max(yPie+ext*.15,y0+p.c+ext*.8);
     const B=t=>{ const P0=[xc,y0+p.c],P1=[xc,yR],P2=[xE,yE]; const q=1-t; return [q*q*P0[0]+2*q*t*P1[0]+t*t*P2[0],q*q*P0[1]+2*q*t*P1[1]+t*t*P2[1]]; };
     const I=[],D=[]; for (let k=0;k<=24;k++){ const t=k/24, c=B(t), d=B(Math.min(t+.01,1)), e=B(Math.max(t-.01,0)), dx=d[0]-e[0], dy=d[1]-e[1], n=Math.hypot(dx,dy)||1, h=(w+(wf-w)*Math.min(t*1.6,1))/2; I.push([c[0]-dy/n*h,c[1]+dx/n*h]); D.push([c[0]+dy/n*h,c[1]-dx/n*h]); }
     const yA=yMin-5, xo=izq?orilla[0][0]-ext*.1:orilla[orilla.length-1][0]+ext*.1;
@@ -696,6 +759,40 @@ function dibPlanta(){
   $('planta').setAttribute('viewBox',`0 0 ${W} ${HH.toFixed(0)}`); $('planta').innerHTML=o;
 }
 
+// Sección original del perfil Creager (Hd = 1 m) y tabla escalada a la carga de diseño
+function dibCreager(){
+  const L=S.ali.map((a,i)=>({a,i})).filter(o=>o.a.perfil==='creager'); $('pCreager').hidden=!L.length;
+  $('creager').innerHTML=L.map(({a,i})=>{
+    const Hd=a.Hd, enP=a.ubic==='presa', xt=enP?tangencia(Math.max(S.presa.zd,.001)):Infinity, hay=xt<=4.5, yt=hay?creager(xt):0;
+    const W=460,HH=640,s=72,X=x=>78+x*s,Y=y=>104+y*s, us=[]; for (let u=0;u<=4.5001;u+=.05) us.push(u);
+    const c=k=>us.map(u=>[X(u),Y(creager(Math.min(u,4.4999),k))]).filter(q=>q[1]<=Y(6.6)); let o='';
+    for (let u=0;u<=4;u++) o+=`<line x1="${X(u)}" x2="${X(u)}" y1="${Y(-1.15)}" y2="${Y(6.6)}" stroke="#e6ebf0"/>`+T(X(u),Y(6.6)+17,f(u,0),'text-anchor="middle"')+T(X(u),Y(6.6)+33,f(u*Hd,1)+' m','text-anchor="middle" style="fill:#5d6b7a"');
+    for (let v=-1;v<=6;v++) o+=`<line x1="${X(0)}" x2="${X(4.6)}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e6ebf0"/>`+T(X(0)-(v<=0?46:8),Y(v)+4,f(v,0),'text-anchor="end"');
+    const pf=c(1), li=c(2), ls=c(3), nap=[...ls,...li.slice().reverse()];
+    o+=`<rect x="${X(-.55)}" y="${Y(.126)}" width="${.55*s}" height="${Y(6.6)-Y(.126)}" fill="#5aa9e6" fill-opacity=".3"/><polygon points="${pt([[X(-.55),Y(-1)],...ls,...li.slice().reverse(),[X(0),Y(.126)],[X(-.55),Y(.126)]])}" fill="#5aa9e6" fill-opacity=".3"/>`;
+    o+=`<polygon points="${pt([[X(0),Y(6.6)],[X(0),Y(.126)],...pf,[X(4.5),Y(6.6)]])}" fill="#c3ccd6" fill-opacity=".85"/>`;
+    o+=`<polyline points="${pt(ls)}" fill="none" stroke="#1f6feb" stroke-width="2"/><polyline points="${pt(li)}" fill="none" stroke="#1f6feb" stroke-width="1.6" stroke-dasharray="6 4"/><path d="M${X(0)},${Y(6.6)}V${Y(.126)}" stroke="#1d2733" stroke-width="2.4"/><polyline points="${pt(pf)}" fill="none" stroke="#1d2733" stroke-width="2.4"/>`;
+    CREAGER.forEach(q=>{ if (q[1]<=6.6) o+=`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="3" fill="#1d2733"/>`; });
+    if (hay){ const e=1/S.presa.zd, y2=Math.min(yt+1.5,6.5), y1=yt-.7; o+=`<line x1="${X(xt-.7/e)}" y1="${Y(y1)}" x2="${X(xt+(y2-yt)/e)}" y2="${Y(y2)}" stroke="${COL.fondo}" stroke-width="1.8" stroke-dasharray="7 4"/><circle cx="${X(xt)}" cy="${Y(yt)}" r="5" fill="${COL.fondo}" stroke="#fff" stroke-width="1.5"/>`+T(X(xt)-12,Y(yt)+18,'Tangencia','text-anchor="end" font-weight="600" style="fill:'+COL.fondo+'"'); }
+    o+=`<path d="M${X(-.35)},${Y(-1)}V${Y(0)}m-5,0h10M${X(-.35)-5},${Y(-1)}h10" stroke="#5d6b7a" fill="none"/><line x1="${X(-.42)}" x2="${X(.3)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#5d6b7a" stroke-dasharray="3 3"/>`+T(X(-.35)+7,Y(-.42),'Hd','style="fill:#5d6b7a"');
+    o+=T(X(1.55),Y(-.35),'Lámina superior','style="fill:#1f6feb" font-weight="600"')+T(X(.35),Y(-.12),'Umbral','font-weight="600"')+T(X(.2),Y(3.2),'Perfil (hormigón)','font-weight="600"')+T(X(3.35),Y(6.3),'','');
+    o+=T(X(2.3),HH-10,'x/Hd y x en metros','text-anchor="middle"')+`<text transform="translate(14,${Y(3)}) rotate(-90)" text-anchor="middle" font-size="12.5" fill="#1d2733">y/Hd (positivo hacia abajo)</text>`;
+    const filas=CREAGER.map(q=>`<tr class="${q[0]===XCR?'umb':q[0]>xt?'fuera':''}"><td>${f(q[0],1)}</td><td>${f(q[1],3)}</td><td>${f(q[2],3)}</td><td>${f(q[3],3)}</td><td>${f(q[0]*Hd)}</td><td>${f(q[1]*Hd,3)}</td><td>${cota(a.zc-q[1]*Hd)}</td></tr>`).join('');
+    return `<div class="cre"><h3>${esc(nom('ali',a,i))} · carga de diseño Hd = ${f(Hd)} m</h3>
+      <svg viewBox="0 0 ${W} ${HH}" role="img" aria-label="Sección original del perfil Creager">${o}</svg>
+      <div class="rueda"><table class="t"><thead><tr><th>x/Hd</th><th>y/Hd perfil</th><th>y/Hd lámina inferior</th><th>y/Hd lámina superior</th><th>x (m)</th><th>y perfil (m)</th><th>Cota (m)</th></tr></thead><tbody>${filas}</tbody></table></div>
+      <p>Tabla original para Hd = 1 m y paramento de aguas arriba vertical. El origen de x está en el paramento y el de y en el umbral (fila resaltada); la lámina inferior se dibuja a trazos. Las láminas son las del chorro teórico en caída libre: al final de la tabla quedan por debajo del hormigón, que en la práctica guía el agua. ${!enP?'':hay?`El perfil enlaza con el talud de aguas abajo (${f(S.presa.zd)}H:1V) en x = ${f(xt*Hd)} m, y = ${f(yt*Hd)} m (cota ${cota(a.zc-yt*Hd)}); las filas en gris quedan sustituidas por ese talud.`:'La tangencia con el talud de aguas abajo queda fuera de la tabla.'}</p></div>`;
+  }).join('');
+}
+// Curva de la válvula con el punto de trabajo, en el formulario
+function dibValvula(el,d,r){
+  if (!r.cv||!r.fab){ el.innerHTML='<p class="ayuda">Introduce al menos dos puntos para ver la curva.</p>'; return; }
+  const W=330,HH=190,T0=r.cv.pts.map(q=>[q.a,q.c]); if (T0[0][0]>0) T0.unshift([0,0]); const u=T0[T0.length-1]; if (u[0]<1) T0.push([1,u[1]]);
+  const m=Math.max(...T0.map(q=>q[1]),.1)*1.12, X=a=>44+a*(W-58), Y=c=>HH-36-c/m*(HH-52); let o='';
+  for (let k=0;k<=4;k++) o+=`<line x1="${X(k/4)}" x2="${X(k/4)}" y1="${Y(0)}" y2="${Y(m)}" stroke="#e6ebf0"/>`+T(X(k/4),HH-20,f(k*25,0),'text-anchor="middle" style="fill:#5d6b7a"')+(k%2?'':T(38,Y(m*k/4.48)+4,f(m*k/4.48,2),'text-anchor="end" style="fill:#5d6b7a"'));
+  o+=`<path d="M${X(0)},${Y(m)}V${Y(0)}H${X(1)}" fill="none" stroke="#1d2733"/><polyline points="${pt(T0.map(q=>[X(q[0]),Y(q[1])]))}" fill="none" stroke="#1f6feb" stroke-width="2.4"/>`+r.cv.pts.map(q=>`<circle cx="${X(q.a)}" cy="${Y(q.c)}" r="3" fill="#1f6feb"/>`).join('')+`<circle cx="${X(r.ap)}" cy="${Y(r.ce)}" r="5.5" fill="#c62828" stroke="#fff" stroke-width="2"/>`+T((44+W-14)/2,HH-4,'Apertura (%)','text-anchor="middle"');
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${HH}" role="img" aria-label="Curva de la válvula">${o}</svg><p class="ayuda">${r.cv.pts.length} puntos leídos. Coeficiente ${d.cTipo==='cd'?'Cd':'equivalente'} al ${f(r.ap*100,0)} % de apertura: <b>${f(r.ce,3)}</b> (punto rojo).</p>`;
+}
 function dibCurva(){
   const W=960,HH=360,ml=66,mr=120,mt=16,mb=46, n=90, top=Math.max(S.presa.H,S.NE), P=[];
   for (let i=0;i<=n;i++){ const z=top*i/n, r=calcular(S,z); P.push([z,r.Q,r.Qf,r.Qi,r.Qa]); }
@@ -717,9 +814,10 @@ function dibCurva(){
 function todo(origen){
   R=calcular(S,S.NE);
   const max=Math.ceil(S.presa.H*1.06); $('neR').max=max; if (origen!=='r') $('neR').value=S.NE; if (origen!=='n') $('neN').value=+(S.NE+S.presa.z0).toFixed(2);
-  tiles(); avisos(); tabla(); informe(); dibSeccion(); dibExentos(); dibPlanta(); dibCurva();
+  tiles(); avisos(); tabla(); informe(); dibSeccion(); dibExentos(); dibCreager(); dibPlanta(); dibCurva();
   for (const g of ['fondo','inter','ali']) S[g].forEach((e,i)=>{ const r=document.querySelector(`[data-res="${g}.${i}"]`), n=document.querySelector(`[data-nom="${g}.${i}"]`); if (r) r.textContent=`· ${f(R[g][i].Q)} m³/s`; if (n) n.textContent=nom(g,e,i);
     const l=document.querySelector(`[data-largo="${g}.${i}"]`); if (l) l.textContent=`Longitud: ${f(R[g][i].L)} m.`;
+    const v=document.querySelector(`[data-curva="${g}.${i}"]`); if (v) dibValvula(v,e,R[g][i]);
     if (g==='ali'){ const q=document.querySelector(`[data-pilas="${i}"]`); if (q) q.textContent=`${R.ali[i].N} ${R.ali[i].N===1?'pila':'pilas'}; ancho total ${f(R.ali[i].W,1)} m`; } });
   guardar();
 }
