@@ -64,6 +64,26 @@
   .avisos{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:.88rem;line-height:1.4}
   .avisos li{padding:8px 12px;border-radius:8px;background:#fff4e0;color:#7a4700}
   .avisos li.grave{background:#fdecec;color:#9b1c1c}
+  /* Modelo 3D */
+  .sim-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+  .sim-ctl label{display:flex;align-items:center;gap:6px;font-size:.85rem;cursor:pointer}
+  .sim-bot{display:flex;flex-wrap:wrap;gap:6px}
+  #sim{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:linear-gradient(#eaf1f8,#fbfcfd);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  #sim.real{background:linear-gradient(#5f9bd3,#a9cbe6 45%,#e3edf3)}
+  #sim:active{cursor:grabbing}
+  #sim:focus-visible{outline:3px solid #8fb8ff;outline-offset:2px}
+  #sim canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #sim-rotulos{position:absolute;inset:0;pointer-events:none}
+  #sim-rotulos[hidden]{display:none}
+  #sim-rotulos span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:2px 7px;border-radius:6px;background:#ffffffe6;border:1px solid #cfd7e0;font-size:.74rem;line-height:1.35;font-weight:500;font-variant-numeric:tabular-nums;color:#1d2733}
+  #sim-rotulos .agua{color:#1553b5;border-color:#a9c6f2;font-weight:650}
+  #sim-rotulos .fondo{border-color:var(--fon)}#sim-rotulos .fondo b{color:var(--fon)}
+  #sim-rotulos .inter{border-color:var(--int)}#sim-rotulos .inter b{color:var(--int)}
+  #sim-rotulos .ali{border-color:var(--ali)}#sim-rotulos .ali b{color:var(--ali)}
+  .sim-esc{display:flex;align-items:center;gap:8px;max-width:460px;margin-top:10px;font-size:.8rem;color:var(--suave);font-variant-numeric:tabular-nums}
+  #sim-barra{flex:1;height:12px;border-radius:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sim-nota{margin:8px 0 0;font-size:.8rem;line-height:1.4;color:var(--suave)}
+  @media (max-width:760px){#sim{aspect-ratio:1}#sim-rotulos span{font-size:.62rem;padding:1px 4px}}
   svg{display:block;width:100%;height:auto;font-family:var(--letra)}
   .rueda svg{min-width:680px}
   svg text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
@@ -130,6 +150,26 @@
     <div class="panel">
       <h2>Planta</h2>
       <div class="rueda"><svg id="planta" role="img" aria-label="Croquis de la planta"></svg></div>
+    </div>
+    <div class="panel">
+      <div class="cab-panel"><h2>Modelo 3D</h2>
+        <div class="sim-ctl no-print">
+          <label><input type="checkbox" data-ver="lineas" checked> Líneas de corriente</label>
+          <label><input type="checkbox" data-ver="cotas" checked> Valores</label>
+          <button class="bot pri" type="button" id="sim-real" aria-pressed="false">Activar realismo</button>
+        </div></div>
+      <div id="sim" tabindex="0" role="group" aria-label="Modelo 3D de la presa. Arrastra o usa las flechas para girar."><div id="sim-rotulos"></div></div>
+      <p class="sim-nota" id="sim-aviso" hidden>Este navegador no puede mostrar gráficos 3D. El resto de resultados no se ven afectados.</p>
+      <div class="sim-bot no-print" style="margin-top:10px">
+        <button class="bot" type="button" id="sim-marcha">Pausar</button>
+        <button class="bot" type="button" data-vista="abajo">Desde aguas abajo</button>
+        <button class="bot" type="button" data-vista="arriba">Desde aguas arriba</button>
+        <button class="bot" type="button" id="sim-menos" aria-label="Alejar">−</button>
+        <button class="bot" type="button" id="sim-mas" aria-label="Acercar">+</button>
+      </div>
+      <div class="sim-esc"><span>Velocidad 0</span><div id="sim-barra"></div><span id="sim-max"></span></div>
+      <p class="sim-nota" id="sim-datos"></p>
+      <p class="sim-nota no-print">Arrastra para girar la vista. Las líneas de corriente son una representación aproximada, no un cálculo numérico del flujo: velocidad de sumidero cerca de las tomas, velocidad media en los conductos, tiro parabólico sin rozamiento del aire en los chorros y conservación de la energía en los vertidos.</p>
     </div>
     <div class="panel">
       <h2>Curva de desagüe (nivel – caudal)</h2>
@@ -818,9 +858,12 @@ function todo(origen){
     const v=document.querySelector(`[data-curva="${g}.${i}"]`); if (v) dibValvula(v,e,R[g][i]);
     if (g==='ali'){ const q=document.querySelector(`[data-pilas="${i}"]`); if (q) q.textContent=`${R.ali[i].N} ${R.ali[i].N===1?'pila':'pilas'}; ancho total ${f(R.ali[i].W,1)} m`; } });
   guardar();
+  if (window.THREE&&todo.lista) presa3d.actualizar();
 }
-pintarForm(); todo();
+pintarForm(); todo(); todo.lista=true;
 </script>
+<script src="../comun/three.min.js"></script>
+<script src="descarga-presas-3d.js"></script>
 <script src="../comun/versiones.js"></script>
 <script src="../comun/comun.js"></script>
 </body>

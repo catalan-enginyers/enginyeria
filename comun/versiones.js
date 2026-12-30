@@ -66,6 +66,7 @@ const VERSIONES = {
     nombre: "Descarga y vertido de presas",
     descripcion: "Caudal por desagües de fondo, desagües intermedios y aliviaderos según la geometría de la presa y el nivel del embalse.",
     historial: [
+      { version: 1, revision: 1, fecha: "30/12/2026", cambios: ["Modelo 3D de la presa con las líneas de corriente y los valores definidos, y botón para activar o quitar el aspecto realista. También sale en el informe."] },
       { version: 1, revision: 0, fecha: "30/12/2026", cambios: ["Primera versión publicada: deja de estar en pruebas. Sin cambios de cálculo."] },
       { version: 0, revision: 2, fecha: "30/12/2026", cambios: [
         "Perfil Creager: croquis de la sección original y tabla de coordenadas, escaladas a la carga de diseño y con el punto de tangencia. La sección de la presa se dibuja con esa tabla.",

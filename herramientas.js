@@ -58,7 +58,7 @@ const HERRAMIENTAS = [
   },
   {
     titulo: "Descarga y vertido de presas",
-    descripcion: "Caudal por cada desagüe de fondo, desagüe intermedio y vano de aliviadero según el nivel del embalse. Siete tipos de presa, pilas y contracciones, conducciones que se activan y desactivan, croquis de planta y sección, curva de desagüe e informe imprimible.",
+    descripcion: "Caudal por cada desagüe de fondo, desagüe intermedio y vano de aliviadero según el nivel del embalse. Siete tipos de presa, pilas y contracciones, conducciones que se activan y desactivan, croquis de planta y sección, modelo 3D, curva de desagüe e informe imprimible.",
     tematica: "Hidráulica",
     archivo: "herramientas/descarga-presas.html",
     icono: "presa",
