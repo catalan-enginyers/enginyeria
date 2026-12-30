@@ -17,7 +17,6 @@
   .panel h2{font-size:1rem;margin:0 0 10px}
   .cab-panel{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:10px}
   .cab-panel h2{margin:0}
-  .prueba{grid-column:1/-1;background:#fff4e0;border:1px solid #f0cf94;color:#7a4700;border-radius:10px;padding:10px 14px;font-size:.9rem;line-height:1.4}
   .campos{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
   .campos .todo{grid-column:1/-1}
   .campos label{display:block;font-size:.82rem;line-height:1.25;color:var(--suave)}
@@ -79,7 +78,7 @@
   @media print{
     @page{margin:14mm}
     main{display:block;padding:0}
-    .izq,.no-print,.prueba{display:none!important}
+    .izq,.no-print{display:none!important}
     .der{display:block}
     .panel{border:0;padding:8px 0;break-inside:avoid}
     .panel.larga{break-inside:auto}
@@ -103,7 +102,6 @@
 </header>
 
 <main>
-  <div class="prueba"><b>Versión de pruebas.</b> La herramienta se está validando: contrasta los resultados con un cálculo independiente antes de usarlos en un proyecto.</div>
   <section class="izq" id="form" aria-label="Datos de entrada"></section>
   <section class="der">
     <div class="panel">
@@ -571,7 +569,7 @@ function informe(){
   S.ali.forEach((a,i)=>{ const r=R.ali[i];
     h+=fila(nom('ali',a,i),`${UBIC[a.ubic]}. Perfil ${PERFILES[a.perfil].toLowerCase()}, umbral a cota ${cota(a.zc)} m, P = ${f(r.P)} m${a.perfil==='creager'?`, Hd = ${f(a.Hd)} m`:''}. Vanos de ${r.vanos.map(v=>f(v.L)).join(' / ')} m; ${r.N} pilas de ${f(a.bp)} m, Kp = ${f(+a.Kp)}, Ka = ${f(+a.Ka)}. ${COMPA[a.comp]}${a.comp==='libre'?'':`, altura ${f(a.hc)} m, ${a.comp==='clapeta'?'abatimiento':'apertura'} ${f(a.ap,0)} %`}.`); });
   $('datosInf').innerHTML=h+'</tbody></table>';
-  $('pieInf').textContent=`Informe generado el ${new Date().toLocaleString('es-ES')} con una versión de pruebas. Desagües: ecuación de la energía con pérdidas localizadas y de Manning. Aliviaderos: Q = C·Le·H^(3/2), Le = L′ − 2·(N·Kp + Ka)·H.`;
+  $('pieInf').textContent=`Informe generado el ${new Date().toLocaleString('es-ES')}. Desagües: ecuación de la energía con pérdidas localizadas y de Manning. Aliviaderos: Q = C·Le·H^(3/2), Le = L′ − 2·(N·Kp + Ka)·H.`;
 }
 
 /* ===================== CROQUIS ===================== */

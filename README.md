@@ -16,7 +16,7 @@ comun/              Lo que comparten todas las páginas
 herramientas/       Una página HTML por calculadora
   canal.html        Cálculo de canales (Manning), con simulación 3D del flujo
   caudales-temez.html  Caudales de cuenca por Témez (MDT ICGC, usos SIOSE, P0 de la 5.2-IC, mapas de lluvia del SMC)
-  descarga-presas.html  Descarga y vertido de presas: desagües y aliviaderos (en pruebas)
+  descarga-presas.html  Descarga y vertido de presas: desagües y aliviaderos
   viga-continua.html   Vigas continuas
   clasificacion-contratista.html  Clasificación del contratista (LCSP / RGLCAP), ES / CA
   planning-redaccion.html  Planning de redacción (Gantt, camino crítico, exportación a Excel, PDF y HTML)
